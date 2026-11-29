@@ -53,3 +53,7 @@ Individual model descriptions suggest a white-ground orange/blue treatment and a
 ### Frozen description clusters and custodian scoring (2026-11-28)
 
 A fresh analyst received only the opaque IDs and local model's per-image visual descriptions, made no tool calls, and froze four clusters: beige technical diagrams (10 files), light orange/blue ownership diagrams (6), illustrated comparisons (2), and grayscale slides (2). The analyst noted that the two small pairs could be variants rather than separate design systems. A separate custodian scored the unchanged assignments against the derivation key without opening or scoring holdouts. All 20 IDs were accounted for once and all 10 backend-sibling groups stayed intact. Each cluster was pure against the key, but one source family was split across the 6/2/2 clusters; therefore the predeclared exactly-two recovery criterion **failed**. The two practical operator choices combine those variants only after the key check; they are not a retroactive blind pass. The guide, operator decision, independent holdout recognition and intake handoff remain open.
+
+### Operator selection
+
+The operator explicitly selected **Choice B** for reference intake: beige ground, navy text and orange accents. This selects the family to draft; it does not approve a guide, change the frozen clustering result, or transfer that selection to skill 2's calibration decisions. Independent holdout recognition and the existing design-intake handoff remain open.
