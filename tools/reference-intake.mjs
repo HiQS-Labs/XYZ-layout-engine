@@ -126,7 +126,8 @@ export function checkpoint(root, config, existing) {
     owners.set(hash, g.id);
   }
   const fingerprint = digest(Buffer.from(JSON.stringify({ pins, config })));
-  if (existing) {
+  if (existing !== undefined) {
+    if (!existing || typeof existing !== 'object' || Array.isArray(existing) || Object.keys(existing).some(k => !['version', 'fingerprint', 'pins', 'config', 'batches'].includes(k))) throw Error('corrupt checkpoint');
     if (existing.fingerprint !== fingerprint) throw Error('inputs or configuration changed; reconcile before resume');
     if (existing.version !== 1 || JSON.stringify(existing.pins) !== JSON.stringify(pins) || JSON.stringify(existing.config) !== JSON.stringify(config) || !Array.isArray(existing.batches)) throw Error('corrupt checkpoint');
     const replay = { version: 1, fingerprint, pins, config, batches: [] };
