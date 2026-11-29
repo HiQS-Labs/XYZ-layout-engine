@@ -81,3 +81,38 @@ python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/pair-mask
 The diagnostic verifies publication and matching control text-box geometry, then uses all RGB differences of at least two levels as a fixed mask, independent of the baseline/candidate differences. The threshold retains visible antialiasing but cannot detect coverage quantized below two levels. Both controls change only within two pixels of the named boxes; every box has support. Playwright has channel-dependent differences, so the uniform-alpha check does not validate its compositing model. The fixed mask contains 25,593 Satori and 28,907 Playwright pixels. Rust/green counts within it are 18,672/0 and 0/18,601 for Satori, 20,260/0 and 0/20,031 for Playwright; remaining pixels are edge or unclassified, not proven opposite-color text. The subtitle support extends to y=132: two pixels outside its box on Satori and three on Playwright. These independent controls support the spill diagnosis for the comparison fixture; transfer controls were not produced and cannot establish its spill.
 
 This diagnostic does not establish the acceptance gate: it does not prove that every difference is glyph coverage, and the strict color classification does not classify antialiased pixels. The prior contrast probe includes foreground and remains invalid; no text-absent background render or reliable per-position contrast minimum is available here. Transfer masks, local contrast, independent judgments and actual approval remain open. The raw report includes hashes of its input images; those temporary inputs are not committed, so reproducing it requires the local artifacts described above.
+
+## Text-absent background and transfer controls at 967171a
+
+The minimum sampled WCAG ratios for solid rust `#8a3b20` / green `#2f5d27` are 6.498 / 6.524 (comparison Satori), 6.455 / 6.482 (comparison Playwright), and 6.397 / 6.423 (transfer on each backend). The full per-role minima, locations, RGB samples, independent color counts and image hashes are in `calibration/evidence/background-report.txt`. All 13 roles have control support. Transfer red/green masks contain 24,868 Satori and 28,263 Playwright pixels, with no support beyond two pixels outside the named boxes. Counts are classified within RGB distance 40; unclassified edge pixels remain explicit, so these are not proof of the proposed acceptance denominator.
+
+The background is a fresh `git archive b9a7ee187b9325f207346c62e7da963783931582` with only the four `color: palette.primary` expressions in its nutrition recipe replaced by `color: 'transparent'`. Same fixture, backend and local dependencies were used. All four background and control publications verified; bounds and textBoxes equal candidate/control geometry. Compared with the original baseline image, Satori differs only inside the independent control mask; Playwright has 110 comparison and 124 transfer pixels outside the >=2-level mask, all within padded text boxes and each differing by at most one channel level. Thus no pixel changes occur outside the padded target regions; this supports unchanged non-target imagery and geometry at raster resolution, but does not prove the identity of pixels hidden beneath glyphs independently of the scene. The mask excludes sub-two-level control differences, and may include other color-dependent effects within the padded boxes. The minima are for sampled mask positions and solid intended colors, not antialiased foreground pixels or a complete accessibility audit. Shared dependency bytes and independent visual judgments remain unverified; no approval or acceptance is claimed.
+
+Reproduce locally from the repository root with Node 22.22.3, installed locked dependencies and Python 3. The following creates a disposable archive under ignored `temp/gh108-background`; use a fresh directory if it exists. Preserve the original archived baseline and stage PNGs from the earlier replay, or regenerate them with the same fixture/backend using the unmodified archive and `render.mjs` runner. `temp/gh108-current/{fixture,transfer}.json` are copies of the committed calibration fixtures; `stage/{baseline,candidate}-{fixture,transfer}-{satori,playwright}.png` are the prior replay images. The receipt hashes detect mismatched inputs.
+
+```sh
+mkdir -p temp/gh108-current/stage
+cp examples/2026-10-13-nutrition-infographic/calibration/{fixture,transfer}.json temp/gh108-current/
+sed "s#../../../../tools/render.mjs#../../tools/render.mjs#" examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs > temp/gh108-current/run.mjs
+mkdir -p temp/gh108-background
+git archive b9a7ee187b9325f207346c62e7da963783931582 | tar -x -C temp/gh108-background
+ln -s "$PWD/node_modules" temp/gh108-background/node_modules
+mkdir -p temp/gh108-background/temp/gh108-current
+cp temp/gh108-current/{fixture,transfer}.json temp/gh108-background/temp/gh108-current/
+cp temp/gh108-current/run.mjs temp/gh108-background/temp/gh108-current/
+# Render the unmodified baseline and the candidate first.
+(cd temp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" 1; done; done)
+for f in fixture transfer; do for b in satori playwright; do
+  node temp/gh108-current/run.mjs "$f" "$b" 1
+  cp temp/gh108-background/temp/gh108-current/"$f"-"$b"-1/runs/*/render.png temp/gh108-current/stage/baseline-"$f"-"$b".png
+  cp temp/gh108-current/"$f"-"$b"-1/runs/*/render.png temp/gh108-current/stage/candidate-"$f"-"$b".png
+done; done
+python3 -c "from pathlib import Path; p=Path('temp/gh108-background/tools/recipes/nutrition.mjs'); s=p.read_text(); assert s.count('color: palette.primary') == 4; p.write_text(s.replace('color: palette.primary', \"color: 'transparent'\"))"
+(cd temp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" bg; done; done)
+python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
+python3 -c "import json,pathlib; p=pathlib.Path('temp/gh108-current'); d=json.loads((p/'transfer.json').read_text()); [(p/f'transfer-{n}.json').write_text(json.dumps({**d,'theme':{**d['theme'],'palette':{**d['theme']['palette'],'primaryOverride':c}}},indent=2)+'\\n') for n,c in [('red','#ff0000'),('green','#00ff00')]]"
+for f in red green transfer-red transfer-green; do for b in satori playwright; do node examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs "$f" "$b" 1; done; done
+python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/background-contrast.py > temp/gh108-current/background-report.txt
+```
+
+`run.mjs` is identical to `calibration/evidence/render.mjs` except its import points to `../../tools/render.mjs`; copy that committed runner and adjust its import when reconstructing `temp/gh108-current/run.mjs`. Do not run this procedure against production or publish the temporary recipe.

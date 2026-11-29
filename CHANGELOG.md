@@ -730,3 +730,4 @@ Added a versioned Fuel Well candidate brief, blind image pair preparation, three
 - GH-108: rendered local red and green override probes on both backends and recorded control counts and remaining measurement limitations.
 
 - GH-108: recorded a red/green control-pair mask diagnostic and subtitle spill evidence; contrast and acceptance remain unresolved.
+- GH-108: measured local text-absent backgrounds and transfer red/green controls on both backends; recorded per-role contrast, pixel comparison, reproduction and remaining mask limitations in the calibration result. Easy reversal: evidence scripts and receipt only; no production renderer change.
