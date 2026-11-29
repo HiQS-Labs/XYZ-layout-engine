@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: Evaluated — limitations open
 roadmap_exempt: true
 title: GH-108 custodian staging receipt
 created: 2026-11-28
@@ -14,7 +14,7 @@ goal: Record the mixed-deck pilot staging and its remaining boundaries.
 
 | What was just completed | What's next |
 |---|---|
-| Anonymous public inputs and controls were inventoried. | Adjudicate groups and establish drafting confinement before the blind pilot. |
+| Groups adjudicated; Choice B approved after single-use holdout evaluation. | Hand off the guide and explicitly report the failed clustering and isolation limits. |
 
 2026-11-28; base `af014dcdb3322c0609c1402e2ecd3e4e785a56c6`. Classification: public-pilot. No images were viewed. Custodian staging is local, mode 0700, outside the checkout; its location and mapping are retained by the custodian. It is not a sealed handoff.
 

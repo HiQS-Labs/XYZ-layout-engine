@@ -1,6 +1,6 @@
 ---
 title: Reference artwork family guide intake (issue 108, skill 1)
-status: Implementation — pilot pending
+status: Handoff approved — pilot limitations open
 created: 2026-11-28
 updated: 2026-11-28
 owner: Design lane
@@ -19,7 +19,7 @@ roadmap_exempt: true
 
 | What was just completed | What's next |
 |---|---|
-| Local helper implemented; final QA found boundary and verification gaps. | Verify fixes and coordinate the blind pilot and downstream holdout custody. |
+| Choice B guide approved; holdout evaluated before approval and blind clustering failed. | Hand off the approved guide and documented limitations; issue remains open. |
 
 ## Scope and bet
 
@@ -127,3 +127,7 @@ Checkpoint configuration now rejects extra fields, and resume validates pinned c
 ### Choice B guide draft (2026-11-28)
 
 The operator selected beige ground, navy text and orange accents for reference intake and later approved the unchanged guide hash for handoff. The exactly-two blind clustering result remains failed. The lane draft, pinned fixture, preflight and limitations are in `docs/gh108-reference-intake/`. Preflight exits 1 for unverified palette and font fidelity, unsupported connectors, and a missing deck header/footer in the probe; craft reports no findings. The initial draft was not rendered. Its receipt records an inadvertent exposure to two additional derivation descriptions, limiting isolation claims. The coordinator assigned the single-use holdout to this lane in response to the operator request; it was evaluated on the frozen draft before subsequent operator approval of the same hash. The holdouts are consumed and cannot serve as unseen downstream validation. See the holdout receipt and custodian receipt for limitations.
+
+### Shared intake ownership
+
+The operator assigned the reference-intake coordinator ownership of shared #108 intake and the RELEASES ledger. The issue-wide capture and generated database/dump therefore travel on this branch; the other skill lane owns its separate implementation.
