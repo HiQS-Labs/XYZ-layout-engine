@@ -1,0 +1,95 @@
+{
+  "id": "nutrition-infographic",
+  "width": 1000,
+  "height": 1000,
+  "theme": {
+    "background": "#fbfaf3",
+    "palette": {
+      "primary": "#8a3b20",
+      "secondary": "#7fb04a",
+      "text": "#1f2a1c",
+      "muted": "#3d4639",
+      "panelBorder": "#b9d79b",
+      "panelFill": "#f4f8ea",
+      "background": "#fbfaf3"
+    }
+  },
+  "sections": {
+    "header": {
+      "headline": "PACK A LUNCH",
+      "subtitle": "A few foods to take along",
+      "ornamentId": "leaf_small"
+    },
+    "hero": {
+      "illustrationId": "leaf_glow",
+      "callouts": [
+        {
+          "id": "callout_1",
+          "illustrationId": "balance_scale",
+          "title": "CHOOSE A MIX",
+          "text": "Combine foods you enjoy."
+        },
+        {
+          "id": "callout_2",
+          "illustrationId": "skip_spike",
+          "title": "SKIP THESE SNACKS",
+          "text": "Skip soda, chips and doughnuts."
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "item_1",
+        "illustrationId": "parfait_jar",
+        "title": "OATS AND FRUIT",
+        "caption": "Layer in a jar."
+      },
+      {
+        "id": "item_2",
+        "illustrationId": "snack_container",
+        "title": "NUTS AND GRAPES",
+        "caption": "Keep in a container."
+      },
+      {
+        "id": "item_3",
+        "illustrationId": "chicken_wrap",
+        "title": "CHICKEN WRAP",
+        "caption": "Slice before packing."
+      },
+      {
+        "id": "item_4",
+        "illustrationId": "water_bottle",
+        "title": "DRINKING WATER",
+        "caption": "Fill your bottle."
+      }
+    ],
+    "benefitsPanel": [
+      {
+        "id": "benefit_1",
+        "iconId": "icon_energy",
+        "text": "PICK FOODS"
+      },
+      {
+        "id": "benefit_2",
+        "iconId": "icon_focus",
+        "text": "FILL A BOX"
+      },
+      {
+        "id": "benefit_3",
+        "iconId": "icon_immunity",
+        "text": "BRING WATER"
+      },
+      {
+        "id": "benefit_4",
+        "iconId": "icon_wellbeing",
+        "text": "ENJOY LUNCH"
+      }
+    ],
+    "footer": {
+      "bannerText": "LUNCH TO GO",
+      "tagline": "Illustrative lunch ideas",
+      "ornamentId": "leaf_small",
+      "endIconId": "heart"
+    }
+  }
+}

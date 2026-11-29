@@ -1,0 +1,10 @@
+import {processRequest,publishArtifacts,verifyPublication} from '../../../../tools/render.mjs';
+import fs from 'node:fs/promises';
+const [fixture,backend,run]=process.argv.slice(2);
+const format=backend==='satori'?'png,svg,html,html-inline':'png,html,html-inline';
+const op=await processRequest({inputPath:`temp/gh108-current/${fixture}.json`,backend,format});
+const out=`temp/gh108-current/${fixture}-${backend}-${run}`;
+const pub=await publishArtifacts(op,out);
+const verified=await verifyPublication(out);
+await fs.writeFile(`${out}-evidence.json`,JSON.stringify({request:op.request,bounds:op.result.bounds,textBoxes:op.result.textBoxes,artifacts:op.artifacts.map(({name,sha256})=>({name,sha256})),verified},null,2));
+console.log(fixture,backend,run,pub.directory,verified.valid);

@@ -1,0 +1,56 @@
+fixture satori sha256 76a04f95c8aed73fddf45bb08774cbf4de2f60d40909b33f70a6fbe39cbd6949 b3c646657fae78e2c90ecb8c38c529c70f05aac97f12c896b7c4099207770258 b54db916fe8a4fff0040d133e263544e1b20518c679dc5db434bc288052bb09f 078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa 3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361
+header_headline mask 12371 control red/green core 10519 10519 background target 0 baseline rust/green/excluded 10573 0 1798 candidate rust/green/excluded 0 10573 1798 shares 0.000000 1.000000
+header_subtitle mask 2828 control red/green core 1428 1428 background target 0 baseline rust/green/excluded 1475 0 1353 candidate rust/green/excluded 0 1458 1370 shares 0.000000 1.000000
+callout_1_title mask 1153 control red/green core 767 767 background target 0 baseline rust/green/excluded 784 0 369 candidate rust/green/excluded 0 778 375 shares 0.000000 1.000000
+callout_2_title mask 1717 control red/green core 1103 1103 background target 0 baseline rust/green/excluded 1129 0 588 candidate rust/green/excluded 0 1124 593 shares 0.000000 1.000000
+item_1_title mask 719 control red/green core 467 461 background target 0 baseline rust/green/excluded 476 0 243 candidate rust/green/excluded 0 476 243 shares 0.000000 1.000000
+item_2_title mask 1394 control red/green core 884 884 background target 0 baseline rust/green/excluded 906 0 488 candidate rust/green/excluded 0 906 488 shares 0.000000 1.000000
+item_3_title mask 551 control red/green core 332 332 background target 0 baseline rust/green/excluded 343 0 208 candidate rust/green/excluded 0 343 208 shares 0.000000 1.000000
+item_4_title mask 632 control red/green core 406 406 background target 0 baseline rust/green/excluded 416 0 216 candidate rust/green/excluded 0 416 216 shares 0.000000 1.000000
+benefit_1 mask 789 control red/green core 456 456 background target 0 baseline rust/green/excluded 472 0 317 candidate rust/green/excluded 0 463 326 shares 0.000000 1.000000
+benefit_2 mask 718 control red/green core 391 391 background target 0 baseline rust/green/excluded 408 0 310 candidate rust/green/excluded 0 399 319 shares 0.000000 1.000000
+benefit_3 mask 753 control red/green core 426 426 background target 0 baseline rust/green/excluded 436 0 317 candidate rust/green/excluded 0 431 322 shares 0.000000 1.000000
+benefit_4 mask 887 control red/green core 503 503 background target 0 baseline rust/green/excluded 518 0 369 candidate rust/green/excluded 0 508 379 shares 0.000000 1.000000
+footer_text mask 1081 control red/green core 716 716 background target 0 baseline rust/green/excluded 736 0 345 candidate rust/green/excluded 0 726 355 shares 0.000000 1.000000
+fixture playwright sha256 c9556cc5d775d81502f6e3cd431a890f21d2b26bd566cf318a1c5198d81fa7cc 671cf3062a2634277796aab72615f8bec3e2b0ca47b58df88a6a2a0f938335d7 e5c080b44d3656306503b5011ac1fdd2364abbf9483024c4565bd3a317e93429 f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55 beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0
+header_headline mask 13467 control red/green core 11143 11742 background target 0 baseline rust/green/excluded 11160 0 2307 candidate rust/green/excluded 0 11143 2324 shares 0.000000 1.000000
+header_subtitle mask 3374 control red/green core 1765 2009 background target 0 baseline rust/green/excluded 1798 0 1576 candidate rust/green/excluded 0 1773 1601 shares 0.000000 1.000000
+callout_1_title mask 1333 control red/green core 806 909 background target 0 baseline rust/green/excluded 854 0 479 candidate rust/green/excluded 0 806 527 shares 0.000000 1.000000
+callout_2_title mask 2055 control red/green core 1228 1314 background target 0 baseline rust/green/excluded 1252 0 803 candidate rust/green/excluded 0 1228 827 shares 0.000000 1.000000
+item_1_title mask 845 control red/green core 499 537 background target 0 baseline rust/green/excluded 502 0 343 candidate rust/green/excluded 0 502 343 shares 0.000000 1.000000
+item_2_title mask 1668 control red/green core 1005 1065 background target 0 baseline rust/green/excluded 1012 0 656 candidate rust/green/excluded 0 1005 663 shares 0.000000 1.000000
+item_3_title mask 621 control red/green core 389 427 background target 0 baseline rust/green/excluded 392 0 229 candidate rust/green/excluded 0 389 232 shares 0.000000 1.000000
+item_4_title mask 739 control red/green core 447 490 background target 0 baseline rust/green/excluded 467 0 272 candidate rust/green/excluded 0 447 292 shares 0.000000 1.000000
+benefit_1 mask 909 control red/green core 494 551 background target 0 baseline rust/green/excluded 518 0 391 candidate rust/green/excluded 0 494 415 shares 0.000000 1.000000
+benefit_2 mask 802 control red/green core 428 477 background target 0 baseline rust/green/excluded 441 0 361 candidate rust/green/excluded 0 428 374 shares 0.000000 1.000000
+benefit_3 mask 836 control red/green core 470 531 background target 0 baseline rust/green/excluded 486 0 350 candidate rust/green/excluded 0 470 366 shares 0.000000 1.000000
+benefit_4 mask 986 control red/green core 553 649 background target 0 baseline rust/green/excluded 565 0 421 candidate rust/green/excluded 0 553 433 shares 0.000000 1.000000
+footer_text mask 1272 control red/green core 793 850 background target 0 baseline rust/green/excluded 813 0 459 candidate rust/green/excluded 0 793 479 shares 0.000000 1.000000
+transfer satori sha256 2f250a31ff3b7f97a804923dc5873ef368614915261e3ef753c38c52ee71da7c 17ae2640c207464c22de2b69e93bdd81cce835ce7b304506167c8052c7921556 24a6a6ca76bf743209333bc9e1349a79799714168885df159bda226e1ae5085c dcdc689fcf46089a0bd5611f4b46d14470dbb0dde8e854f891905111f74e7939 8f3f38a8e3b8b256a95a9091ceb02294713d58568be994e20025f7e5c3fa9e40
+header_headline mask 8791 control red/green core 7417 7417 background target 0 baseline rust/green/excluded 7454 0 1337 candidate rust/green/excluded 0 7454 1337 shares 0.000000 1.000000
+header_subtitle mask 2898 control red/green core 1455 1455 background target 0 baseline rust/green/excluded 1502 0 1396 candidate rust/green/excluded 0 1478 1420 shares 0.000000 1.000000
+callout_1_title mask 1196 control red/green core 732 732 background target 0 baseline rust/green/excluded 757 0 439 candidate rust/green/excluded 0 747 449 shares 0.000000 1.000000
+callout_2_title mask 1717 control red/green core 1103 1103 background target 0 baseline rust/green/excluded 1129 0 588 candidate rust/green/excluded 0 1124 593 shares 0.000000 1.000000
+item_1_title mask 1353 control red/green core 894 888 background target 0 baseline rust/green/excluded 907 0 446 candidate rust/green/excluded 0 907 446 shares 0.000000 1.000000
+item_2_title mask 1620 control red/green core 1010 1008 background target 0 baseline rust/green/excluded 1042 0 578 candidate rust/green/excluded 0 1042 578 shares 0.000000 1.000000
+item_3_title mask 1368 control red/green core 870 870 background target 0 baseline rust/green/excluded 897 0 471 candidate rust/green/excluded 0 897 471 shares 0.000000 1.000000
+item_4_title mask 1607 control red/green core 1022 1022 background target 0 baseline rust/green/excluded 1056 0 551 candidate rust/green/excluded 0 1056 551 shares 0.000000 1.000000
+benefit_1 mask 761 control red/green core 410 410 background target 0 baseline rust/green/excluded 429 0 332 candidate rust/green/excluded 0 420 341 shares 0.000000 1.000000
+benefit_2 mask 635 control red/green core 335 335 background target 0 baseline rust/green/excluded 345 0 290 candidate rust/green/excluded 0 337 298 shares 0.000000 1.000000
+benefit_3 mask 929 control red/green core 528 528 background target 0 baseline rust/green/excluded 552 0 377 candidate rust/green/excluded 0 539 390 shares 0.000000 1.000000
+benefit_4 mask 895 control red/green core 463 463 background target 0 baseline rust/green/excluded 475 0 420 candidate rust/green/excluded 0 471 424 shares 0.000000 1.000000
+footer_text mask 1098 control red/green core 710 710 background target 0 baseline rust/green/excluded 728 0 370 candidate rust/green/excluded 0 719 379 shares 0.000000 1.000000
+transfer playwright sha256 17f8aadd44c71996ff361165a61e8d3e325de79762520cd3d465790a10c48a81 3bd4a9c74ee4480e54c800fc96f024c020e77fa6ea60af0b9b12d4653b4a3144 ad5466e3a7b4bc51923685f2a5586d041af0bde4ce5071f4842bff4dc859d894 2306017f1aca8a02011d8df7e944c0d0ff73195466fd5f2399a465f730ecda97 ce4c19b7705daea97d8e6816552d55f62b885af82ec21ad3bba414382617c4e2
+header_headline mask 9590 control red/green core 7995 8318 background target 0 baseline rust/green/excluded 8002 0 1588 candidate rust/green/excluded 0 7995 1595 shares 0.000000 1.000000
+header_subtitle mask 3387 control red/green core 1824 2091 background target 0 baseline rust/green/excluded 1857 0 1530 candidate rust/green/excluded 0 1828 1559 shares 0.000000 1.000000
+callout_1_title mask 1396 control red/green core 838 907 background target 0 baseline rust/green/excluded 859 0 537 candidate rust/green/excluded 0 838 558 shares 0.000000 1.000000
+callout_2_title mask 2055 control red/green core 1228 1314 background target 0 baseline rust/green/excluded 1252 0 803 candidate rust/green/excluded 0 1228 827 shares 0.000000 1.000000
+item_1_title mask 1614 control red/green core 962 1048 background target 0 baseline rust/green/excluded 983 0 631 candidate rust/green/excluded 0 983 631 shares 0.000000 1.000000
+item_2_title mask 1899 control red/green core 1154 1254 background target 0 baseline rust/green/excluded 1193 0 706 candidate rust/green/excluded 0 1154 745 shares 0.000000 1.000000
+item_3_title mask 1579 control red/green core 935 1060 background target 0 baseline rust/green/excluded 988 0 591 candidate rust/green/excluded 0 935 644 shares 0.000000 1.000000
+item_4_title mask 1881 control red/green core 1131 1252 background target 0 baseline rust/green/excluded 1167 0 714 candidate rust/green/excluded 0 1131 750 shares 0.000000 1.000000
+benefit_1 mask 863 control red/green core 448 505 background target 0 baseline rust/green/excluded 467 0 396 candidate rust/green/excluded 0 448 415 shares 0.000000 1.000000
+benefit_2 mask 689 control red/green core 368 432 background target 0 baseline rust/green/excluded 393 0 296 candidate rust/green/excluded 0 368 321 shares 0.000000 1.000000
+benefit_3 mask 1056 control red/green core 578 654 background target 0 baseline rust/green/excluded 589 0 467 candidate rust/green/excluded 0 578 478 shares 0.000000 1.000000
+benefit_4 mask 989 control red/green core 530 604 background target 0 baseline rust/green/excluded 538 0 451 candidate rust/green/excluded 0 530 459 shares 0.000000 1.000000
+footer_text mask 1265 control red/green core 737 838 background target 0 baseline rust/green/excluded 771 0 494 candidate rust/green/excluded 0 737 528 shares 0.000000 1.000000
