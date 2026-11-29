@@ -726,3 +726,5 @@ Added a versioned Fuel Well candidate brief, blind image pair preparation, three
 
 - GH-108: replayed corrected calibration and transfer fixtures locally on both backends; published comparison images and recorded reproducibility, geometry and provisional color counts, with contrast and mask validation still outstanding.
 - GH-108: checked archived baseline bytes, investigated subtitle-edge changes and recorded independent per-image color counts; foreground controls and local contrast remain open.
+
+- GH-108: rendered local red and green override probes on both backends and recorded control counts and remaining measurement limitations.

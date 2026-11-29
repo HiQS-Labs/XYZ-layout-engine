@@ -50,3 +50,22 @@ A diagnostic `python3 temp/gh108-current/measure.py` used the union of the 13 na
 The outside-box changes all occur at y=132, immediately below the reported subtitle box: comparison Satori x=648–649, Playwright x=649–651; transfer Satori x=651–653, Playwright x=653–656. Their colors shift in the same direction as the text; this is consistent with subtitle glyph rasterization extending below its reported box, but has not been independently isolated. No other outside-box pixels changed in these comparisons.
 
 Background-specific contrast remains open. Sampling the modal unclassified box colors produces candidate ratios approximately 6.59–7.21:1 against green, but the backgrounds vary and these samples do not establish the actual background behind every glyph. Do not use those estimates as the contrast gate. Render controls, foreground isolation, exact local contrast, snapshot extras/dependencies, independent judges and approval remain unresolved. Scripts operate on local temporary artifacts; `render.mjs` expects fixture copies in `temp/gh108-current` and runs from the relevant checkout root.
+
+## Control probe at a6253eb
+
+Commands, from the checkout root, with the existing local `temp/gh108-current` directory:
+
+```sh
+python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
+for color in red green; do
+  for backend in satori playwright; do
+    node examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs "$color" "$backend" 1
+  done
+done
+python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py --measure > temp/gh108-current/controls-report.txt
+pnpm install --offline --frozen-lockfile --ignore-scripts
+```
+
+Each control render passed publication verification. The independent box/color probe found positive pixels in all 13 boxes and zero opposite-color pixels for both controls and backends; see `examples/2026-10-13-nutrition-infographic/calibration/evidence/controls-report.txt`. These strict saturated-color masks omit antialiased edges and do not validate the original rust/green classification denominator. At the reported subtitle spill coordinates, neither strict control predicate detected a pixel: antialiasing remains plausible but unproved, and padding is not justified by this probe. The all-pixel minimum contrast values (1.906–1.934) are conservative but include foreground, so they cannot establish actual background contrast. These are not evidence of a contrast failure either.
+
+The offline frozen install reported the lockfile up to date and skipped resolution; it did not independently hash installed packages or establish their historical state. The baseline snapshot shares this checkout's `node_modules` symlink. Therefore dependency byte integrity, foreground segmentation, subtitle isolation, contrast and the acceptance gates remain open. No candidate acceptance is claimed.
