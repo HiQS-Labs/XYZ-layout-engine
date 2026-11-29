@@ -1,0 +1,95 @@
+{
+  "id": "nutrition-infographic",
+  "width": 1000,
+  "height": 1000,
+  "theme": {
+    "background": "#fbfaf3",
+    "palette": {
+      "primary": "#8a3b20",
+      "secondary": "#7fb04a",
+      "text": "#1f2a1c",
+      "muted": "#3d4639",
+      "panelBorder": "#b9d79b",
+      "panelFill": "#f4f8ea",
+      "background": "#fbfaf3"
+    }
+  },
+  "sections": {
+    "header": {
+      "headline": "PLAN A SIMPLE MEAL",
+      "subtitle": "Choose foods for the day",
+      "ornamentId": "leaf_small"
+    },
+    "hero": {
+      "illustrationId": "leaf_glow",
+      "callouts": [
+        {
+          "id": "callout_1",
+          "illustrationId": "balance_scale",
+          "title": "BUILD A PLATE",
+          "text": "Pair grains, vegetables and protein."
+        },
+        {
+          "id": "callout_2",
+          "illustrationId": "skip_spike",
+          "title": "PACK A SNACK",
+          "text": "Choose a snack to take along."
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "item_1",
+        "illustrationId": "parfait_jar",
+        "title": "YOGURT",
+        "caption": "Add oats and berries."
+      },
+      {
+        "id": "item_2",
+        "illustrationId": "snack_container",
+        "title": "FRUIT AND NUTS",
+        "caption": "Pack a small portion."
+      },
+      {
+        "id": "item_3",
+        "illustrationId": "chicken_wrap",
+        "title": "WRAP",
+        "caption": "Fill and roll."
+      },
+      {
+        "id": "item_4",
+        "illustrationId": "water_bottle",
+        "title": "WATER",
+        "caption": "Bring a bottle."
+      }
+    ],
+    "benefitsPanel": [
+      {
+        "id": "benefit_1",
+        "iconId": "icon_energy",
+        "text": "PLAN AHEAD"
+      },
+      {
+        "id": "benefit_2",
+        "iconId": "icon_focus",
+        "text": "PACK FOOD"
+      },
+      {
+        "id": "benefit_3",
+        "iconId": "icon_immunity",
+        "text": "ADD WATER"
+      },
+      {
+        "id": "benefit_4",
+        "iconId": "icon_wellbeing",
+        "text": "TAKE A BREAK"
+      }
+    ],
+    "footer": {
+      "bannerText": "MAKE A PLAN",
+      "tagline": "Illustrative food guide",
+      "ornamentId": "leaf_small",
+      "endIconId": "heart"
+    }
+  }
+}

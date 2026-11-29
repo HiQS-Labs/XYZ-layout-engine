@@ -720,3 +720,5 @@ Added a responsive Forge landing-page benchmark with a pinned source handout, ma
 ### GH-96 · Editorial judgment benchmark pilot
 
 Added a versioned Fuel Well candidate brief, blind image pair preparation, three calibration controls and a compact evidence report. See the [editorial evaluation instructions](examples/2026-11-21-imaging-layer-pipeline/evaluation/v2/README.md).
+
+- GH-108: prepared an unpublished nutrition 5.0.0 calibration candidate and local comparison; approval and measurement gates remain incomplete (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
