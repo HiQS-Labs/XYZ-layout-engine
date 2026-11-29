@@ -105,3 +105,7 @@ This is a plan only; no implementation, pilot, cloud transmission, guide approva
 - **Blind discovery and helper:** accepted post-freeze two-family scoring without a count hint and a small deterministic helper. Avoid prescribing implementation internals beyond the observable contracts.
 - **Privacy:** accepted distinction between public pilot and private inputs, including cloud viewers and a viable local inference alternative. Recording public pilot provider is provenance, not a claim that public files require private-data consent. Implementation is independent of pilot authorization.
 - **Earlier resolved findings:** retained correct same-topic sources, intake schema distinction, test budget and no universal perceptual threshold; no additional framework, lock or PDF rasterizer is justified by the evidence.
+
+### Implementation progress (2026-11-28)
+
+A safety-first workflow entry point now records the approved privacy, isolation and handoff gates. It explicitly marks itself incomplete: no inventory/split/checkpoint helper, inference, operator selection, sealed receipt or pilot exists yet. Baseline `node tools/intake.mjs capabilities` succeeded and reports recipe 1.0.6. The graph index points at a different checkout and excludes `tools/`; the plan and local source were used for this lane. Continue by implementing and verifying the helper and focused interruption canary before attempting the pilot. A blind pilot additionally needs demonstrable filesystem and network confinement and coordinator agreement on holdout custody.
