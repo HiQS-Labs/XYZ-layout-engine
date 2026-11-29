@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-28 — GH-108 style calibration candidate
+
+- GH-108: prepared an unpublished nutrition 5.0.0 calibration candidate and local comparison; approval and measurement gates remain incomplete (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
+- GH-108: recorded two blind visual ballots, room hashes and reproducibility limits; operator decision and remaining measurement gates stay open.
+- GH-108: clarified the calibration fixture's snack illustration copy and diagnosed the canary cascade; fresh comparison evidence remains outstanding (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
+
+- GH-108: replayed corrected calibration and transfer fixtures locally on both backends; published comparison images and recorded reproducibility, geometry and provisional color counts, with contrast and mask validation still outstanding.
+- GH-108: checked archived baseline bytes, investigated subtitle-edge changes and recorded independent per-image color counts; foreground controls and local contrast remain open.
+
+- GH-108: rendered local red and green override probes on both backends and recorded control counts and remaining measurement limitations.
+
+- GH-108: recorded a red/green control-pair mask diagnostic and subtitle spill evidence; contrast and acceptance remain unresolved.
+- GH-108: measured local text-absent backgrounds and transfer red/green controls on both backends; recorded per-role contrast, pixel comparison, reproduction and remaining mask limitations in the calibration result. Easy reversal: evidence scripts and receipt only; no production renderer change.
+
 ## 2026-11-26 — Forge scroll benchmark follow-up (#104, #105)
 
 Linked the example from the README and required written reader answers for facts marked correct.
@@ -720,15 +734,3 @@ Added a responsive Forge landing-page benchmark with a pinned source handout, ma
 ### GH-96 · Editorial judgment benchmark pilot
 
 Added a versioned Fuel Well candidate brief, blind image pair preparation, three calibration controls and a compact evidence report. See the [editorial evaluation instructions](examples/2026-11-21-imaging-layer-pipeline/evaluation/v2/README.md).
-
-- GH-108: prepared an unpublished nutrition 5.0.0 calibration candidate and local comparison; approval and measurement gates remain incomplete (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
-- GH-108: recorded two blind visual ballots, room hashes and reproducibility limits; operator decision and remaining measurement gates stay open.
-- GH-108: clarified the calibration fixture's snack illustration copy and diagnosed the canary cascade; fresh comparison evidence remains outstanding (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
-
-- GH-108: replayed corrected calibration and transfer fixtures locally on both backends; published comparison images and recorded reproducibility, geometry and provisional color counts, with contrast and mask validation still outstanding.
-- GH-108: checked archived baseline bytes, investigated subtitle-edge changes and recorded independent per-image color counts; foreground controls and local contrast remain open.
-
-- GH-108: rendered local red and green override probes on both backends and recorded control counts and remaining measurement limitations.
-
-- GH-108: recorded a red/green control-pair mask diagnostic and subtitle spill evidence; contrast and acceptance remain unresolved.
-- GH-108: measured local text-absent backgrounds and transfer red/green controls on both backends; recorded per-role contrast, pixel comparison, reproduction and remaining mask limitations in the calibration result. Easy reversal: evidence scripts and receipt only; no production renderer change.

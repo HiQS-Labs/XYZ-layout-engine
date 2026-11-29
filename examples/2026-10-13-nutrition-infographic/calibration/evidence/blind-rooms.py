@@ -1,5 +1,5 @@
 import pathlib, hashlib, secrets, json, subprocess, struct, shutil
-root=pathlib.Path.cwd(); out=pathlib.Path('/tmp/visual-evaluation-rooms'); private=pathlib.Path('/tmp/gh108-eval-private'); out.mkdir(exist_ok=False)
+root=pathlib.Path.cwd(); out=pathlib.Path('/tmp/visual-evaluation-rooms'); private=pathlib.Path('/tmp/gh108-eval-private'); out.mkdir(exist_ok=False); private.mkdir(parents=True, exist_ok=True)
 stage=root/'temp/gh108-current/stage'; ref=root/'PROJECT/2-WORKING/layout-engine-reference.png'
 expected={'baseline-satori':'078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa','candidate-satori':'3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361','baseline-playwright':'f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55','candidate-playwright':'beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0'}
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
