@@ -123,3 +123,7 @@ Public non-blind smoke: `node tools/reference-intake.mjs inventory examples/2026
 ### Final QA remediation (2026-11-28)
 
 Checkpoint configuration now rejects extra fields, and resume validates pinned contents and replays committed batches. CLI output containment resolves symlinked parents, duplicate observations and invalid batch indices are rejected. The existing canary exercises CLI inventory, init, commit, status and adjacent batch resume, including rejected symlink output and corrupt checkpoint. A separate synthetic `node --input-type=module -e '…'` invocation exercised the actual `split` CLI: exit 0, four holdout and two derivation groups. This is not an isolated blind pilot or a helper interruption test; those acceptance and sealed-handoff evidence remain open. `utils/pdda/pdda.sh hardcoded-paths` exited 0 after correcting the historical receipt path.
+
+### Choice B guide draft (2026-11-28)
+
+The operator selected beige ground, navy text and orange accents for reference intake; this is not guide approval. The exactly-two blind clustering result remains failed. The lane draft, pinned fixture, preflight and limitations are in `PROJECT/2-WORKING/gh108-reference-intake/`. Preflight exits 1 for unverified reference font fidelity and unsupported connectors; craft reports no findings. No render or holdout evaluation was performed. The receipt records an inadvertent exposure to two additional derivation descriptions, limiting isolation claims. Custody and guide approval remain open.
