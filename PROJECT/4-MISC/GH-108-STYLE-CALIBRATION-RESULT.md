@@ -196,3 +196,15 @@ node tools/catalog.mjs export --check
 ```
 
 Compare `request.digests` and `request.catalog.verified` in each generated `*-evidence.json`; use the earlier baseline reconstruction commands for the archived baseline. Independent final QA and PR publication remain for the parent; no merge is authorized.
+
+### Follow-up smoke on illustration reuse
+
+Apply the [design-intake visual sign-off check](../../skills/design-intake/SKILL.md) when transferring a calibrated recipe to fresh copy. The picnic smoke illustrates why publication and palette evidence alone cannot approve a new composition.
+
+| Pair | Pictured meaning | Review |
+| --- | --- | --- |
+| `skip_spike` with “LEAVE ROOM / Choose treats after packing lunch.” | A red slash crosses soda, chips and a doughnut. | Failed. The copy encourages an action the illustration discourages. |
+| Same asset with “SKIP THESE EXTRAS / Leave soda, chips and doughnuts at home.” | Same prohibition and same three foods. | Passed visual inspection of the corrected callout. Both Satori and Playwright publications verified. |
+| Benefit icons paired with “LAYER / PORTION / ROLL / FILL” | Lightning, brain, shield and smile symbols give no clear instruction for those preparation steps. | Pending. The picnic composition as a whole is not signed off. Use preparation-specific artwork if those labels are retained. |
+
+The changed callout was editable test copy. For a fixed editorial message, change the illustration instead. This follow-up records a semantic review of the transfer example and leaves the approved nutrition calibration measurements intact.
