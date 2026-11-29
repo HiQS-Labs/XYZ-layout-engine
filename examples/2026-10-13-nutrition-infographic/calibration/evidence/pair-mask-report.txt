@@ -1,0 +1,36 @@
+
+ satori control sha256 76a04f95c8aed73fddf45bb08774cbf4de2f60d40909b33f70a6fbe39cbd6949 b3c646657fae78e2c90ecb8c38c529c70f05aac97f12c896b7c4099207770258
+mask 25593 nonuniform channel differential 0 outside padded boxes 0 examples [] []
+header_headline support 12428 outside box 57 extent (248, 37, 753, 100)
+header_subtitle support 2828 outside box 2 extent (342, 99, 659, 132)
+callout_1_title support 1153 outside box 0 extent (117, 447, 240, 463)
+callout_2_title support 1717 outside box 0 extent (735, 446, 905, 463)
+item_1_title support 719 outside box 0 extent (73, 872, 139, 889)
+item_2_title support 1394 outside box 0 extent (233, 872, 371, 889)
+item_3_title support 551 outside box 0 extent (471, 873, 520, 888)
+item_4_title support 632 outside box 0 extent (663, 873, 719, 888)
+benefit_1 support 789 outside box 0 extent (850, 713, 936, 726)
+benefit_2 support 718 outside box 0 extent (850, 769, 925, 783)
+benefit_3 support 753 outside box 0 extent (850, 825, 928, 838)
+benefit_4 support 887 outside box 0 extent (850, 881, 948, 894)
+footer_text support 1081 outside box 0 extent (351, 951, 477, 966)
+baseline sha256 078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa {'edge_or_other': 6921, 'rust': 18672}
+candidate sha256 3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361 {'edge_or_other': 6992, 'green': 18601}
+
+ playwright control sha256 c9556cc5d775d81502f6e3cd431a890f21d2b26bd566cf318a1c5198d81fa7cc 671cf3062a2634277796aab72615f8bec3e2b0ca47b58df88a6a2a0f938335d7
+mask 28907 nonuniform channel differential 9393 outside padded boxes 0 examples [(447, 35, (248, 216, 202), (205, 246, 189)), (448, 35, (249, 197, 184), (180, 247, 165)), (449, 35, (249, 180, 168), (155, 248, 143))] []
+header_headline support 13467 outside box 0 extent (246, 35, 754, 83)
+header_subtitle support 3374 outside box 3 extent (339, 99, 660, 132)
+callout_1_title support 1333 outside box 0 extent (116, 445, 241, 462)
+callout_2_title support 2055 outside box 0 extent (735, 445, 906, 462)
+item_1_title support 845 outside box 0 extent (73, 872, 139, 889)
+item_2_title support 1668 outside box 0 extent (231, 872, 371, 889)
+item_3_title support 621 outside box 0 extent (471, 872, 520, 888)
+item_4_title support 739 outside box 0 extent (662, 872, 719, 888)
+benefit_1 support 909 outside box 0 extent (850, 712, 937, 725)
+benefit_2 support 802 outside box 0 extent (850, 768, 925, 782)
+benefit_3 support 836 outside box 0 extent (850, 824, 928, 837)
+benefit_4 support 986 outside box 0 extent (850, 880, 949, 893)
+footer_text support 1272 outside box 0 extent (347, 949, 479, 965)
+baseline sha256 f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55 {'edge_or_other': 8647, 'rust': 20260}
+candidate sha256 beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0 {'edge_or_other': 8876, 'green': 20031}
