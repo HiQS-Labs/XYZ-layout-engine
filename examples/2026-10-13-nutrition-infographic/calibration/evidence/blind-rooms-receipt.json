@@ -1,0 +1,50 @@
+{
+  "baseline_commit": "b9a7ee187b9325f207346c62e7da963783931582",
+  "candidate_commit": "961fda37d963e0b5139a17f7fb085fc69382809d",
+  "method": "Random first order via secrets.randbelow; second order reverses it. PNG critical chunks retained; 400px width via macOS sips. SHA-256 of all room files below.",
+  "rooms": {
+    "playwright-order-1": {
+      "A-400.png": "09cdefeaf4aef1fb500f07d9fb1a262705310d001692228c8c5378cdc6b62764",
+      "A-native.png": "beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0",
+      "B-400.png": "52e483a301813719af1fbf4bc523e46f8711868e98f91466d87d95319c925f11",
+      "B-native.png": "f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55",
+      "BRIEF.txt": "cfe208eb653fbdeb016200a050ead88d4bc437f12f97ed6760ab341220c6aa57",
+      "reference-400.png": "60f8bfa0024a02b1809ad48913ae41eb406c8e047bc5bdec603f5b4e9405f52d",
+      "reference-native.png": "085585cf664b258bb4eb574c3d46882dd4ba92f41b6df820acfc463b4958682c"
+    },
+    "playwright-order-2": {
+      "A-400.png": "52e483a301813719af1fbf4bc523e46f8711868e98f91466d87d95319c925f11",
+      "A-native.png": "f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55",
+      "B-400.png": "09cdefeaf4aef1fb500f07d9fb1a262705310d001692228c8c5378cdc6b62764",
+      "B-native.png": "beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0",
+      "BRIEF.txt": "cfe208eb653fbdeb016200a050ead88d4bc437f12f97ed6760ab341220c6aa57",
+      "reference-400.png": "60f8bfa0024a02b1809ad48913ae41eb406c8e047bc5bdec603f5b4e9405f52d",
+      "reference-native.png": "085585cf664b258bb4eb574c3d46882dd4ba92f41b6df820acfc463b4958682c"
+    },
+    "satori-order-1": {
+      "A-400.png": "7c836888caf56f2bacd46c847f31363ac9696e62a3e11ffdbc3dda9134f21e1e",
+      "A-native.png": "078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa",
+      "B-400.png": "45a3a79fe63ac19fbef5bb2888d9e548b06bda16a7551bd00fab5183fb88d7b9",
+      "B-native.png": "3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361",
+      "BRIEF.txt": "cfe208eb653fbdeb016200a050ead88d4bc437f12f97ed6760ab341220c6aa57",
+      "reference-400.png": "60f8bfa0024a02b1809ad48913ae41eb406c8e047bc5bdec603f5b4e9405f52d",
+      "reference-native.png": "085585cf664b258bb4eb574c3d46882dd4ba92f41b6df820acfc463b4958682c"
+    },
+    "satori-order-2": {
+      "A-400.png": "45a3a79fe63ac19fbef5bb2888d9e548b06bda16a7551bd00fab5183fb88d7b9",
+      "A-native.png": "3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361",
+      "B-400.png": "7c836888caf56f2bacd46c847f31363ac9696e62a3e11ffdbc3dda9134f21e1e",
+      "B-native.png": "078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa",
+      "BRIEF.txt": "cfe208eb653fbdeb016200a050ead88d4bc437f12f97ed6760ab341220c6aa57",
+      "reference-400.png": "60f8bfa0024a02b1809ad48913ae41eb406c8e047bc5bdec603f5b4e9405f52d",
+      "reference-native.png": "085585cf664b258bb4eb574c3d46882dd4ba92f41b6df820acfc463b4958682c"
+    }
+  },
+  "source_sha256": {
+    "baseline-playwright": "f29aba1a5b59e09c992ba157665de54622db927a5705dc39c1ebc2eaec9b3a55",
+    "baseline-satori": "078a393d191a621fca5bfb94f92fa4bc71fd41742f0460d37ea05e22e5e98bfa",
+    "candidate-playwright": "beb611be040c9c22023b6db51ded8619aa0a12395864a566fb16e94897e37fb0",
+    "candidate-satori": "3a1c1b94587b4106490844bdf5aa0cc00b68fc2518f0eaf22b2231a5c8d7d361",
+    "reference": "c4a7c925096c886ae61de95c7800e1977b33966348286bf309e40b43e52f212b"
+  }
+}
