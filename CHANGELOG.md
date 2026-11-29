@@ -722,3 +722,4 @@ Added a responsive Forge landing-page benchmark with a pinned source handout, ma
 Added a versioned Fuel Well candidate brief, blind image pair preparation, three calibration controls and a compact evidence report. See the [editorial evaluation instructions](examples/2026-11-21-imaging-layer-pipeline/evaluation/v2/README.md).
 
 - GH-108: prepared an unpublished nutrition 5.0.0 calibration candidate and local comparison; approval and measurement gates remain incomplete (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
+- GH-108: clarified the calibration fixture's snack illustration copy and diagnosed the canary cascade; fresh comparison evidence remains outstanding (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
