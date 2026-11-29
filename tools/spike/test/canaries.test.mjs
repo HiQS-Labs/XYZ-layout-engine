@@ -13,6 +13,7 @@ import { processRequest, selectedRun, selectedSpikeRun, toDocument, publishArtif
 import { normalizeRequest } from '../../request.mjs';
 import { validateNutrition, version as nutritionVersion } from '../../recipes/nutrition.mjs';
 import { inspectPng } from '../assets.mjs';
+import { inventory, atomicWrite } from '../../reference-intake.mjs';
 
 const SPIKE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMMITTED = path.join(SPIKE, 'output');
@@ -52,6 +53,25 @@ async function assertOfflineExport(distribution, standalone, family) {
 }
 
 test('guards: render pipeline breaks on a clean checkout', async () => {
+  // Inventory must account for a duplicate, unsupported file and symlink without following it.
+  const intake = mkdtempSync(path.join(os.tmpdir(), 'gh108-inventory-'));
+  try {
+    writeFileSync(path.join(intake, 'a.png'), 'not a PNG');
+    cpSync(path.join(intake, 'a.png'), path.join(intake, 'b.png'));
+    writeFileSync(path.join(intake, 'c.svg'), '<svg/>');
+    symlinkSync(path.join(intake, 'a.png'), path.join(intake, 'link.png'));
+    const rows = inventory(intake).entries;
+    assert.equal(rows.length, 4);
+    assert.equal(rows[0].sha256, rows[1].sha256);
+    assert.equal(rows[0].reason, 'PNG decoding not implemented');
+    assert.equal(rows[2].reason, 'unsupported format');
+    assert.equal(rows[3].reason, 'not a regular file');
+    const checkpoint = path.join(FRESH, 'inventory.json');
+    atomicWrite(checkpoint, rows);
+    assert.deepEqual(JSON.parse(readFileSync(checkpoint)), rows);
+    rmSync(checkpoint);
+  } finally { rmSync(intake, { recursive: true, force: true }); }
+
   const root = path.resolve(SPIKE, '..', '..');
   const srcCheck = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(path.join(SPIKE, 'render.mjs'))}); await import(${JSON.stringify(path.join(root, 'tools/render.mjs'))});`], { env: { ...process.env, SPIKE_OUTPUT_ROOT: FRESH }, encoding: 'utf8' });
   assert.equal(srcCheck.status, 0, srcCheck.stderr);

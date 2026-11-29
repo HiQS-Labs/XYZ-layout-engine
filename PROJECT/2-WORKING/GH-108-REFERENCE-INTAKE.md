@@ -109,3 +109,7 @@ This is a plan only; no implementation, pilot, cloud transmission, guide approva
 ### Implementation progress (2026-11-28)
 
 A safety-first workflow entry point now records the approved privacy, isolation and handoff gates. It explicitly marks itself incomplete: no inventory/split/checkpoint helper, inference, operator selection, sealed receipt or pilot exists yet. Baseline `node tools/intake.mjs capabilities` succeeded and reports recipe 1.0.6. The graph index points at a different checkout and excludes `tools/`; the plan and local source were used for this lane. Continue by implementing and verifying the helper and focused interruption canary before attempting the pilot. A blind pilot additionally needs demonstrable filesystem and network confinement and coordinator agreement on holdout custody.
+
+### Partial inventory implementation (2026-11-28)
+
+`node tools/reference-intake.mjs inventory examples/2026-10-29-talk-deck ${TMPDIR}gh108-inventory-smoke.json` exited 0 on Node v22.22.3; it accounted for 47 entries as unsupported or PNG decoding not implemented. This public, non-blind smoke is not a pilot. The inventory hashes bounded regular files and records skipped entries; it does not yet validate PNG readability, group, split, checkpoint batches or resume. The existing canary is extended for duplicate hashes, unsupported inputs, symlink rejection and atomic output. Full implementation and pilot acceptance remain open.
