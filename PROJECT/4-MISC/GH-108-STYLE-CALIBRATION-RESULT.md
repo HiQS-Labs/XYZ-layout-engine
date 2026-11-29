@@ -177,3 +177,22 @@ The parent reports that fresh, separate Agy sessions recovered the missing ballo
 Agy candidate QA returned **Approved for presentation** at `d17b422` ([review thread](t3-thread://v2/db6aa116-1535-467d-980c-c14ffbf45c9e/thread:delegated-task:command%3Amcp%3Af1dff1d1-7717-4b92-9eac-4c6c0993621c%3Adelegate-task%3A7dda42d7-8f4a-4f61-99cf-e89ba71e4eae)). The thread was unavailable to re-read when this receipt was updated; the link follows the existing delegated-thread format. This is a presentation QA verdict, not operator approval or candidate acceptance.
 
 **Decisions for operator review:** decide whether to approve the proposed rule and comparison, including the post-hoc classified-core v2 denominator and thresholds; review the transfer headline's AS-12.6 exception and the reference exceptions in the family guide. V1's full-foreground gate remains unproven, v2 excludes unclassified and subthreshold pixels, contrast is sampled, and transfer is not a holdout. The recovered isolated-order ballots are reported above with their provenance limitation; catalog verification and canaries remain blocked by unpublished 5.0.0. No catalog publication or acceptance is claimed.
+
+### Operator approval and local publication — 2026-11-28
+
+The operator explicitly approved the presented nutrition candidate for catalog publication and final QA, including the revised family DESIGN.md, nutrition@5.0.0, the classified-core v2 comparison and its disclosed limitations. Earlier pending statements record historical checkpoints. This approval does not establish the unproven v1 full-foreground gate, complete accessibility, a transfer holdout, or independent final QA. The reference gray warning, transfer headline AS-12.6 exception, sampled contrast, exclusions and ballot provenance limitations remain as described above.
+
+Before `node tools/catalog.mjs publish nutrition 5.0.0`, SHA-256 was `0872b57a096615e21b41ebf2a2e0f4e1e9bdc098e03ac77d7c00e8925537f34d` for the recipe, `45047955ccae551722c80beac08922a49f31a3a4870cc0d9558b9a6e45435375` for the finalized guide, and `08fd3338e13e7e20fbf5ef3a0d0d514266c7a974d52188a3422885c8e1f8ad24` for the blind-room receipt; all three matched after publication. Catalog content digest is `f9ad016635f5d59314f5ba94deea26a5b3323a72d58638d801e769d9704f2558`. `verify` returned valid and `export --check` canonical. Two renders per fixture/override/transfer and backend had identical output digests, verified publications and `catalog.verified: true`; fixture and transfer candidate and baseline PNGs matched the previously staged images, and override matched its prior render. Historical baseline was archived from `b9a7ee187b9325f207346c62e7da963783931582`. The full test suite passed 4/4 (44.8s); PDDA reported zero errors and 43 warnings. Local raw evidence remains in `temp/gh108-current/` and `/tmp/gh108-final-baseline/`.
+
+Reproduce the current smoke from the repository root after installing locked dependencies:
+
+```sh
+mkdir -p temp/gh108-current
+cp examples/2026-10-13-nutrition-infographic/calibration/{fixture,transfer}.json temp/gh108-current/
+python3 -c 'import json,pathlib; p=pathlib.Path("temp/gh108-current"); d=json.loads((p/"fixture.json").read_text()); d["theme"]["palette"]["primaryOverride"]="#8a3b20"; (p/"override.json").write_text(json.dumps(d,indent=2)+"\n")'
+for f in fixture override transfer; do for b in satori playwright; do for n in smoke1 smoke2; do node examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs "$f" "$b" "$n"; done; done; done
+node tools/catalog.mjs verify
+node tools/catalog.mjs export --check
+```
+
+Compare `request.digests` and `request.catalog.verified` in each generated `*-evidence.json`; use the earlier baseline reconstruction commands for the archived baseline. Independent final QA and PR publication remain for the parent; no merge is authorized.
