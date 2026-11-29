@@ -140,6 +140,43 @@ test('guards: render pipeline breaks on a clean checkout', async () => {
   } finally { rmSync(intake, { recursive: true, force: true }); }
 
   const root = path.resolve(SPIKE, '..', '..');
+  // GH-108: render the same rust-primary fixture with and without an explicit override.
+  {
+    const { buildNutritionScene } = await import('../../recipes/nutrition.mjs');
+    const { getFonts } = await import('../assets.mjs');
+    const { Resvg } = await import('@resvg/resvg-js');
+    const fixture = JSON.parse(readFileSync(path.join(SPIKE, '../../examples/2026-10-13-nutrition-infographic/calibration/transfer.json')));
+    assert.equal(fixture.theme.palette.primary, '#8a3b20');
+    const overridden = structuredClone(fixture);
+    overridden.theme.palette.primaryOverride = '#ff0000';
+    await validateNutrition(fixture);
+    await validateNutrition(overridden);
+    for (const value of ['red', '#12345g', '', null, '#fff', '#11223344']) {
+      const invalid = structuredClone(fixture); invalid.theme.palette.primaryOverride = value;
+      await assert.rejects(validateNutrition(invalid), /primaryOverride/);
+    }
+    const unknown = structuredClone(fixture); unknown.theme.palette.surprise = '#123456';
+    await assert.rejects(validateNutrition(unknown), /surprise/);
+    const fonts = await getFonts();
+    const raster = async input => {
+      const scene = await buildNutritionScene(input);
+      const { svg } = await renderSatori(scene, fonts, 1000, 1000);
+      return Buffer.from(new Resvg(svg).render().pixels);
+    };
+    const green = await raster(fixture), rust = await raster(overridden);
+    // Count opaque exact-color pixels: the rendered text must actually contain each color.
+    const count = (pixels, rgb) => {
+      let n = 0;
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i] === rgb[0] && pixels[i + 1] === rgb[1] && pixels[i + 2] === rgb[2] && pixels[i + 3] === 255) n++;
+      return n;
+    };
+    assert.ok(count(green, [47, 93, 39]) > 100, 'default green text missing');
+    assert.ok(count(rust, [255, 0, 0]) > 100, 'override red text missing');
+    for (const [pixels, rgb] of [[green, [138, 59, 32]], [green, [255, 0, 0]], [rust, [47, 93, 39]], [rust, [138, 59, 32]]]) assert.equal(count(pixels, rgb), 0);
+    assert.notDeepEqual(green, rust, 'override did not change rendered pixels');
+    console.log('# GH-108 default green, override pixels and validation passed');
+  }
   const srcCheck = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(path.join(SPIKE, 'render.mjs'))}); await import(${JSON.stringify(path.join(root, 'tools/render.mjs'))});`], { env: { ...process.env, SPIKE_OUTPUT_ROOT: FRESH }, encoding: 'utf8' });
   assert.equal(srcCheck.status, 0, srcCheck.stderr);
   assert.deepEqual(readdirSync(FRESH), [], 'imports wrote output');

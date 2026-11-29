@@ -3,7 +3,7 @@ import { NUTRITION_TEXT_IDS, NUTRITION_CONTAINMENT } from '../spike/scene.mjs';
 import { resolveIllustration } from '../spike/assets.mjs';
 import { invalid, LIMITS, readPinnedPngs, validateFixtureShape } from '../request.mjs';
 
-export const version = '4.1.0';
+export const version = '5.0.0';
 export const name = 'nutrition';
 export const FONT = {
   family: 'Barlow Condensed',
@@ -97,6 +97,10 @@ function groundShadowUri(id) {
 export async function validate(fixture) {
   const shape = JSON.parse(await fs.readFile(new URL('../spike/fixture.json', import.meta.url), 'utf8'));
   shape.sections.header.caption = ''; // Only optional delivered text field.
+  // The override is optional; preserve strict validation of all other fields.
+  if (fixture?.theme?.palette && Object.hasOwn(fixture.theme.palette, 'primaryOverride')) {
+    shape.theme.palette.primaryOverride = '';
+  }
   validateFixtureShape(fixture, shape);
   if (fixture.width * fixture.height > LIMITS.renderPixels) throw invalid('fixture.width', 'render area exceeds budget');
   return fixture;
@@ -147,6 +151,7 @@ function groundedImg(slotId, assetId, src, { width, height }) {
 export async function buildScene(fixture, sizes = {}) {
   const s = { ...DEFAULT_SIZES, ...sizes };
   const { palette } = fixture.theme;
+  const primaryText = palette.primaryOverride ?? '#2f5d27';
   const { header, hero, items, benefitsPanel, footer } = fixture.sections;
   const pinnedPngs = await readPinnedPngs(EXAMPLE, 'provenance.json', PNG_IDS);
   const budget = { bytes: 0, pixels: 0 };
@@ -163,7 +168,7 @@ export async function buildScene(fixture, sizes = {}) {
   const iconImages = await Promise.all(benefitsPanel.map(b => R(b.iconId)));
 
   const headline = {
-    color: palette.primary,
+    color: primaryText,
     fontWeight: 700,
     textTransform: 'uppercase',
     textAlign: 'center',
@@ -220,7 +225,7 @@ export async function buildScene(fixture, sizes = {}) {
                   ],
                 },
               },
-              text('h2', 'header_subtitle', header.subtitle, { color: palette.primary, fontWeight: 400, marginTop: -14, letterSpacing: 0.8, textAlign: 'center', lineHeight: 1.2, maxWidth: 860 }, s),
+              text('h2', 'header_subtitle', header.subtitle, { color: primaryText, fontWeight: 400, marginTop: -14, letterSpacing: 0.8, textAlign: 'center', lineHeight: 1.2, maxWidth: 860 }, s),
               header.caption ? text('p', 'header_caption', header.caption, { ...body, maxWidth: 640 }, s) : null,
             ],
           },
@@ -284,7 +289,7 @@ export async function buildScene(fixture, sizes = {}) {
                       style: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8 },
                       children: [
                         img(`${b.id}_icon`, iconImages[i], { width: 42, height: 42 }),
-                        text('span', b.id, b.text, { color: palette.primary, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 1.2, maxWidth: 108 }, s),
+                        text('span', b.id, b.text, { color: primaryText, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3, lineHeight: 1.2, maxWidth: 108 }, s),
                       ],
                     },
                   })),
@@ -311,7 +316,7 @@ export async function buildScene(fixture, sizes = {}) {
             },
             children: [
               img(null, footerOrnament, { width: 28, height: 28 }),
-              text('span', 'footer_text', footer.bannerText, { color: palette.primary, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2.5, lineHeight: 1.2 }, s),
+              text('span', 'footer_text', footer.bannerText, { color: primaryText, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2.5, lineHeight: 1.2 }, s),
               { type: 'div', props: { style: { width: 2, height: 28, backgroundColor: palette.panelBorder } } },
               text('span', 'footer_tagline', footer.tagline, { color: palette.muted, lineHeight: 1.2 }, s),
               img(null, footerEnd, { width: 24, height: 24 }),
