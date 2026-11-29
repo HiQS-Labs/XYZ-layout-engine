@@ -1,0 +1,110 @@
+{
+  "id": "design-intake",
+  "schemaVersion": 1,
+  "width": 1200,
+  "height": 800,
+  "source": {
+    "path": "docs/gh108-reference-intake/DESIGN.md",
+    "sha256": "bfd12ffb40650b0617c7613b0cb4fadc7e9abe32c5878cdfb707c259942de76f"
+  },
+  "requirements": [
+    {
+      "quote": "Use a light beige ground, dark navy text and orange accents to emphasize key steps.",
+      "feature": "solid-fill",
+      "target": null,
+      "status": "unsupported",
+      "reason": "Palette values are provisional; reference colors and complete role coverage are unverified."
+    },
+    {
+      "quote": "Use bold sans-serif headings and regular sans-serif body text, with a prominent title.",
+      "feature": "single-font",
+      "target": null,
+      "status": "unsupported",
+      "reason": "Reference font identity and metrics unknown; Barlow equivalence unverified."
+    },
+    {
+      "quote": "Arrange process stages left to right with labeled boxes and connecting arrows.",
+      "feature": "connectors",
+      "target": null,
+      "status": "unsupported",
+      "reason": "Adapter has no connector or arrow primitives."
+    },
+    {
+      "quote": "Use rectangular labeled boxes for distinct process stages.",
+      "feature": "absolute-layout",
+      "target": "elements",
+      "status": "mapped",
+      "reason": "Absolute rectangles and labels supported."
+    },
+    {
+      "quote": "Show a top header and footer with page number when the content calls for a deck.",
+      "feature": "text",
+      "target": null,
+      "status": "unsupported",
+      "reason": "The probe fixture does not implement a deck header, footer or page number."
+    }
+  ],
+  "settings": {
+    "palette": {
+      "paper": "#f2ebdb",
+      "ink": "#162b49",
+      "accent": "#df6b2c"
+    },
+    "fontFamily": "Barlow Condensed",
+    "type": {
+      "display": {
+        "size": 64,
+        "weight": 700,
+        "lineHeight": 1.2
+      },
+      "body": {
+        "size": 16,
+        "weight": 400,
+        "lineHeight": 1.2
+      }
+    },
+    "spacing": 8,
+    "cornerRadius": 0,
+    "borderWidth": 0
+  },
+  "artwork": {
+    "style": "No artwork specified in the reference descriptions.",
+    "items": []
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 48,
+      "y": 48,
+      "width": 1104,
+      "height": 96,
+      "text": "REFERENCE INTAKE",
+      "role": "display",
+      "color": "ink",
+      "align": "left"
+    },
+    {
+      "id": "stage",
+      "type": "rect",
+      "x": 48,
+      "y": 240,
+      "width": 320,
+      "height": 160,
+      "fill": "accent",
+      "stroke": "accent"
+    },
+    {
+      "id": "label",
+      "type": "text",
+      "x": 64,
+      "y": 288,
+      "width": 288,
+      "height": 48,
+      "text": "INPUT",
+      "role": "body",
+      "color": "ink",
+      "align": "left"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import { processRequest, selectedRun, selectedSpikeRun, toDocument, publishArtif
 import { normalizeRequest } from '../../request.mjs';
 import { validateNutrition, version as nutritionVersion } from '../../recipes/nutrition.mjs';
 import { inspectPng } from '../assets.mjs';
+import { inventory, atomicWrite, split, checkpoint, commitBatch } from '../../reference-intake.mjs';
 
 const SPIKE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const COMMITTED = path.join(SPIKE, 'output');
@@ -52,6 +53,92 @@ async function assertOfflineExport(distribution, standalone, family) {
 }
 
 test('guards: render pipeline breaks on a clean checkout', async () => {
+  // Inventory must account for a duplicate, unsupported file and symlink without following it.
+  const intake = mkdtempSync(path.join(os.tmpdir(), 'gh108-inventory-'));
+  try {
+    writeFileSync(path.join(intake, 'a.png'), 'not a PNG');
+    cpSync(path.join(intake, 'a.png'), path.join(intake, 'b.png'));
+    writeFileSync(path.join(intake, 'c.svg'), '<svg/>');
+    symlinkSync(path.join(intake, 'a.png'), path.join(intake, 'link.png'));
+    const rows = inventory(intake).entries;
+    assert.equal(rows.length, 4);
+    assert.equal(rows[0].sha256, rows[1].sha256);
+    assert.equal(rows[0].reason, 'invalid PNG signature');
+    assert.equal(rows[2].reason, 'unsupported format');
+    assert.equal(rows[3].reason, 'not a regular file');
+    const inventoryFile = path.join(FRESH, 'inventory.json');
+    atomicWrite(inventoryFile, rows);
+    assert.deepEqual(JSON.parse(readFileSync(inventoryFile)), rows);
+    rmSync(inventoryFile);
+    // A terminated worker cannot commit a partial batch; restart preserves committed work.
+    const fixture = path.resolve('examples/2026-10-29-talk-deck/renders');
+    const png = readdirSync(fixture).find(n => n.endsWith('.png'));
+    cpSync(path.join(fixture, png), path.join(intake, 'valid.png'));
+    const manifest = inventory(intake);
+    const good = manifest.entries.find(e => e.path === 'valid.png');
+    assert.equal(good.status, 'eligible');
+    const synthetic = { entries: Array.from({ length: 6 }, (_, i) => ({ id: String(i), sha256: String(i), status: 'eligible' })) };
+    const groups = synthetic.entries.map((e, i) => ({ id: e.id, family: i < 3 ? 'a' : 'b', ids: [e.id] }));
+    const result = split(synthetic, groups, 'seed');
+    assert.equal(result.holdout.length, 4);
+    assert.deepEqual(split(synthetic, groups, 'seed'), result);
+    const duplicate = structuredClone(synthetic); duplicate.entries[1].sha256 = duplicate.entries[0].sha256;
+    assert.throws(() => split(duplicate, groups, 'seed'), /duplicate/);
+    const distinct = new Set([good.sha256]);
+    for (const name of readdirSync(fixture).filter(n => n.endsWith('.png'))) {
+      const candidate = path.join(intake, `copy-${distinct.size}.png`);
+      cpSync(path.join(fixture, name), candidate);
+      const entry = inventory(intake).entries.find(e => e.path === path.basename(candidate));
+      if (entry.status === 'eligible' && !distinct.has(entry.sha256)) distinct.add(entry.sha256);
+      else rmSync(candidate);
+      if (distinct.size === 4) break;
+    }
+    assert.equal(distinct.size, 4);
+    const eligible = inventory(intake).entries.filter(e => e.status === 'eligible');
+    const config = { groups: eligible.map(e => ({ id: e.id, ids: [e.id] })) };
+    const cp = path.join(FRESH, 'resume.json');
+    const observations = eligible.map(e => ({ id: e.id, observation: 'inspected ' + e.id }));
+    assert.throws(() => checkpoint(intake, { ...config, holdout: [] }), /groups required/);
+    assert.throws(() => checkpoint(intake, { groups: config.groups.map(g => ({ ...g, family: 'secret' })) }), /invalid derivation/);
+    assert.throws(() => commitBatch(checkpoint(intake, config), 0, [...observations.slice(0, 2), observations[0]], []), /inspection/);
+    const cli = (...args) => spawnSync(process.execPath, [path.resolve('tools/reference-intake.mjs'), ...args], { encoding: 'utf8' });
+    const cfgFile = path.join(FRESH, 'config.json'), cliCp = path.join(FRESH, 'cli-checkpoint.json'), resFile = path.join(FRESH, 'result.json'), invFile = path.join(FRESH, 'cli-inventory.json');
+    writeFileSync(cfgFile, JSON.stringify(config));
+    assert.equal(cli('inventory', intake, invFile).status, 0);
+    assert.equal(cli('inventory', intake, path.join(intake, 'forbidden.json')).status, 1);
+    const alias = path.join(FRESH, 'alias'); symlinkSync(intake, alias);
+    assert.equal(cli('inventory', intake, path.join(alias, 'forbidden.json')).status, 1);
+    assert.equal(cli('init', intake, cfgFile, cliCp).status, 0);
+    assert.equal(cli('init', intake, cfgFile, cliCp).status, 1);
+    writeFileSync(resFile, JSON.stringify({ observations: observations.slice(0, 2), decisions: [] }));
+    assert.equal(cli('commit', intake, cfgFile, cliCp, ' ', resFile).status, 1);
+    assert.equal(cli('commit', intake, cfgFile, cliCp, '0', resFile).status, 0);
+    assert.equal(JSON.parse(cli('status', intake, cfgFile, cliCp).stdout).completedGroups, 2);
+    writeFileSync(resFile, JSON.stringify({ observations: observations.slice(2), decisions: [] }));
+    assert.equal(cli('commit', intake, cfgFile, cliCp, '1', resFile).status, 0);
+    assert.equal(JSON.parse(cli('status', intake, cfgFile, cliCp).stdout).completedGroups, 4);
+    const broken = JSON.parse(readFileSync(cliCp)); broken.batches = null; writeFileSync(cliCp, JSON.stringify(broken));
+    assert.equal(cli('status', intake, cfgFile, cliCp).status, 1);
+    for (const f of [cfgFile, cliCp, resFile, invFile, alias]) rmSync(f);
+    const first = commitBatch(checkpoint(intake, config), 0, observations.slice(0, 2), [{ decision: 'first' }]);
+    atomicWrite(cp, first);
+    // The worker dies after producing partial work but before its atomic commit.
+    const partial = path.join(FRESH, 'partial.json');
+    const child = spawnSync(process.execPath, ['-e', 'require("fs").writeFileSync(process.argv[1], "partial"); process.kill(process.pid, "SIGKILL")', partial]);
+    assert.equal(child.signal, 'SIGKILL');
+    assert.equal(readFileSync(partial, 'utf8'), 'partial');
+    const resumed = checkpoint(intake, config, JSON.parse(readFileSync(cp)));
+    assert.equal(resumed.batches.length, 1);
+    const committed = commitBatch(resumed, 1, observations.slice(2), [{ decision: 'second' }]);
+    atomicWrite(cp, committed);
+    const control = commitBatch(commitBatch(checkpoint(intake, config), 0, observations.slice(0, 2), [{ decision: 'first' }]), 1, observations.slice(2), [{ decision: 'second' }]);
+    assert.deepEqual(checkpoint(intake, config, JSON.parse(readFileSync(cp))), control);
+    assert.throws(() => commitBatch(committed, 0, [], []), /order/);
+    writeFileSync(path.join(intake, 'changed.svg'), 'changed');
+    assert.throws(() => checkpoint(intake, config, committed), /changed/);
+    rmSync(partial); rmSync(cp);
+  } finally { rmSync(intake, { recursive: true, force: true }); }
+
   const root = path.resolve(SPIKE, '..', '..');
   // GH-108: render the same rust-primary fixture with and without an explicit override.
   {
