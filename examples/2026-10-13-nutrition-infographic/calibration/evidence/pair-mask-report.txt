@@ -1,7 +1,7 @@
 
  satori control sha256 76a04f95c8aed73fddf45bb08774cbf4de2f60d40909b33f70a6fbe39cbd6949 b3c646657fae78e2c90ecb8c38c529c70f05aac97f12c896b7c4099207770258
 mask 25593 nonuniform channel differential 0 outside padded boxes 0 examples [] []
-header_headline support 12428 outside box 57 extent (248, 37, 753, 100)
+header_headline support 12371 outside box 0 extent (248, 37, 753, 84)
 header_subtitle support 2828 outside box 2 extent (342, 99, 659, 132)
 callout_1_title support 1153 outside box 0 extent (117, 447, 240, 463)
 callout_2_title support 1717 outside box 0 extent (735, 446, 905, 463)

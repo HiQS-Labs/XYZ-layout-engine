@@ -2,6 +2,8 @@
 
 ## 2026-11-28 — GH-108 style calibration candidate
 
+- GH-108: assigned control masks exclusively, measured muted and primary text against text-absent renders, and recorded the unresolved foreground denominator. Easy reversal: evidence and receipt only.
+
 - GH-108: prepared an unpublished nutrition 5.0.0 calibration candidate and local comparison; approval and measurement gates remain incomplete (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).
 - GH-108: recorded two blind visual ballots, room hashes and reproducibility limits; operator decision and remaining measurement gates stay open.
 - GH-108: clarified the calibration fixture's snack illustration copy and diagnosed the canary cascade; fresh comparison evidence remains outstanding (see `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`).

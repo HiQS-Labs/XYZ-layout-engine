@@ -1,8 +1,7 @@
 """Measure local GH108 controls and text-absent baseline; see result document for setup."""
 import pathlib, glob, json, math, hashlib, collections
-p=pathlib.Path(__file__); ns={}
-exec(p.with_name('measure.py').read_text().split('# Classification uses')[0],ns)
-png,ids=ns['png'],ns['ids']; root=pathlib.Path('temp/gh108-current'); bgroot=pathlib.Path('temp/gh108-background/temp/gh108-current')
+from png_helper import png, ids
+root=pathlib.Path('temp/gh108-current'); bgroot=pathlib.Path('temp/gh108-background/temp/gh108-current')
 def path(pattern):
  a=glob.glob(str(pattern)); assert len(a)==1,a
  return pathlib.Path(a[0])
@@ -28,13 +27,24 @@ for fixture in ('fixture','transfer'):
   maskset=set(mask); diff=[(x,y) for y in range(len(r)) for x in range(len(r[0])) if original[y][x]!=b[y][x] and (x,y) not in maskset]
   print('\n',fixture,backend,'hashes',*[hashlib.sha256(q.read_bytes()).hexdigest() for q in [*ps,bgp,base,cand]])
   print('mask',len(mask),'outside padded boxes',len(outside),'baseline/background differences outside mask',len(diff),'examples',diff[:8])
+  assigned={i:[] for i in boxes}
+  for x,y in mask:
+   matches=[i for i,box in boxes.items() if inside(x,y,box)]
+   assert matches, (x,y)
+   # Closest unpadded box, then declaration order for deterministic ties.
+   def distance(i):
+    box=boxes[i]; return max(box['x']-x,0,x-(box['x']+box['width']-1))**2 + max(box['y']-y,0,y-(box['y']+box['height']-1))**2
+   assigned[min(matches,key=distance)].append((x,y))
+  assert sum(map(len,assigned.values())) == len(mask)
+  assert all(max(abs(original[y][x][k]-b[y][x][k]) for k in range(3)) <= 1 and any(inside(x,y,v) for v in boxes.values()) for x,y in diff)
   for i,box in boxes.items():
-   points=[(x,y) for x,y in mask if inside(x,y,box)]; assert points
+   points=assigned[i]; assert points
    mins=[min((ratio(color,b[y][x]),x,y,b[y][x]) for x,y in points) for color in ((138,59,32),(47,93,39))]
+   assert all(m[0] >= 4.5 for m in mins), (i, mins)
    counts=[]
    for image in (original,candidate):
     counter=collections.Counter()
     for x,y in points:
      ds=[sum((image[y][x][k]-c[k])**2 for k in range(3))**.5 for c in ((138,59,32),(47,93,39))]; counter[('rust','green')[ds.index(min(ds))] if min(ds)<=40 else 'edge_or_other']+=1
     counts.append(dict(counter))
-   print(i,'pixels',len(points),'rust/green minima',mins,'baseline/candidate counts',counts)
+   print(i,'size/weight', ('66px/700' if i=='header_headline' else '36px/400' if i=='header_subtitle' else '19px/700' if i.startswith('benefit_') else '23px/700'),'pixels',len(points),'rust/green minima',mins,'baseline/candidate counts',counts)

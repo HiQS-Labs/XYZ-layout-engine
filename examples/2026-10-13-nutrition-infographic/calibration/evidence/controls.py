@@ -1,7 +1,5 @@
 import json, math, pathlib, glob, collections
-# Reuse the PNG decoder without running the older diagnostic.
-src = pathlib.Path(__file__).with_name('measure.py').read_text().split('# Classification uses')[0]
-exec(src)
+from png_helper import png, ids
 root=pathlib.Path('temp/gh108-current')
 base=json.loads(pathlib.Path('examples/2026-10-13-nutrition-infographic/calibration/fixture.json').read_text())
 for name,color in [('red','#ff0000'),('green','#00ff00')]:
