@@ -2,7 +2,7 @@
 
 ## 2026-11-28
 
-- GH-108: recorded operator approval and published the nutrition 5.0.0 catalog snapshot with its finalized family guide; retained diagnostic limitations and prior history. Easy reversal in Git.
+- GH-108: recorded operator approval and published the nutrition 5.0.0 catalog snapshot with its finalized family guide; retained diagnostic limitations and prior history. Costly to reverse once merged; the branch commit remains reversible.
 
 - Tightened GH-108 color controls and diagnostic retention, corrected reference evidence, and documented reproducibility and judging limitations. — GH-108 style calibration candidate
 

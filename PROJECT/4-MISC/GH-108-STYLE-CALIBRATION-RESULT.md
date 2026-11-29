@@ -1,6 +1,6 @@
-# GH-108 calibration candidate — incomplete
+# GH-108 style calibration — approved; final QA in progress
 
-Plan review: Agy approved 7455c892640424c125325f2cfb0edf1eeaa6cabb, [review](t3-thread://v2/db6aa116-1535-467d-980c-c14ffbf45c9e/thread:delegated-task:command%3Amcp%3Af1dff1d1-7717-4b92-9eac-4c6c0993621c%3Adelegate-task%3A1a4f4c80-ce25-496c-8172-d446a1935e4c). Local implementation is authorized; operator approval of the actual rule and comparison remains pending.
+Plan review: Agy approved 7455c892640424c125325f2cfb0edf1eeaa6cabb, [review](t3-thread://v2/db6aa116-1535-467d-980c-c14ffbf45c9e/thread:delegated-task:command%3Amcp%3Af1dff1d1-7717-4b92-9eac-4c6c0993621c%3Adelegate-task%3A1a4f4c80-ce25-496c-8172-d446a1935e4c). The operator approved the actual rule, recipe, comparison and disclosed limitations for catalog publication and final QA; see the publication checkpoint below.
 
 ## Proposed frozen standard
 
