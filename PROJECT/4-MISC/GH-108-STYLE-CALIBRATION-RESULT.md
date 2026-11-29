@@ -165,3 +165,11 @@ Verification of this draft: core-v2 completed successfully on all four combinati
 The transfer headline spans 34.7–35.0% of the canvas width, an AS-12.6 exception requiring operator review. All four blind rooms were judged in the same session, so order isolation is limited; judge 2 did not confirm 400px inspection.
 
 Earlier `measure.py` and `controls.py` probes and their reports are retained solely as historical diagnostics; their color-filtered denominator and contrast values are superseded by the background, muted, and core-v2 reports. Do not use them as acceptance evidence. Set `GH108_BG_ROOT` to the archived background render directory when using the current scripts.
+
+### Isolated-order rerun and review packet
+
+Separate Codex sessions `d7aed771-1fdd-4d84-b5b3-d57978dc31e6` and `42fa20ca-0795-4ecd-a720-bd86b5eec4e6` chose candidate B/A (Satori orders 1/2) and A/B (Playwright orders 1/2), and confirmed native and 400px inspection. Separate Agy sessions `2e6558df-f4fc-4e7d-a4ba-bedc67e294ba` and `2f27c081-c4f1-4abf-b555-65feb0a51bc4` abstained: a pre-tool hook denied image access outside the allowed workspace; neither inspected images. This rerun does not pass the two-judge isolation gate. The original ballots' same-session order limitation remains as recorded above.
+
+Agy candidate QA returned **Approved for presentation** at `d17b422` ([review thread](t3-thread://v2/db6aa116-1535-467d-980c-c14ffbf45c9e/thread:delegated-task:command%3Amcp%3Af1dff1d1-7717-4b92-9eac-4c6c0993621c%3Adelegate-task%3A7dda42d7-8f4a-4f61-99cf-e89ba71e4eae)). The thread was unavailable to re-read when this receipt was updated; the link follows the existing delegated-thread format. This is a presentation QA verdict, not operator approval or candidate acceptance.
+
+**Decisions for operator review:** decide whether to approve the proposed rule and comparison, including the post-hoc classified-core v2 denominator and thresholds; review the transfer headline's AS-12.6 exception and the reference exceptions in the family guide. V1's full-foreground gate remains unproven, v2 excludes unclassified and subthreshold pixels, contrast is sampled, and transfer is not a holdout. Independent two-judge isolated-order evidence remains incomplete; catalog verification and canaries remain blocked by unpublished 5.0.0. No catalog publication or acceptance is claimed.
