@@ -20,7 +20,7 @@ recipe together. Neither lane alone completes the issue.
 
 | What was just completed | What's next |
 |---|---|
-| Skill 1 plan received independent approval. | Implement and verify reference intake; coordinate the sealed holdout and skill 2 handoff. |
+| Choice B guide approved for handoff; holdout evaluated before approval. | Resolve failed blind family recovery and communicate the consumed holdout and intake gaps to skill 2. |
 
 The skill 1 plan is [GH-108-REFERENCE-INTAKE.md](../2-WORKING/GH-108-REFERENCE-INTAKE.md).
 Skill 2 is separately owned. Keep the issue open pending both pilots and the

@@ -2,6 +2,11 @@
   "ready": false,
   "unsupported": [
     {
+      "field": "requirements.0",
+      "message": "Palette values are provisional; reference colors and complete role coverage are unverified.",
+      "feature": "solid-fill"
+    },
+    {
       "field": "requirements.1",
       "message": "Reference font identity and metrics unknown; Barlow equivalence unverified.",
       "feature": "single-font"
@@ -10,6 +15,11 @@
       "field": "requirements.2",
       "message": "Adapter has no connector or arrow primitives.",
       "feature": "connectors"
+    },
+    {
+      "field": "requirements.4",
+      "message": "The probe fixture does not implement a deck header, footer or page number.",
+      "feature": "text"
     }
   ],
   "pending": [],

@@ -57,3 +57,7 @@ A fresh analyst received only the opaque IDs and local model's per-image visual 
 ### Operator selection
 
 The operator explicitly selected **Choice B** for reference intake: beige ground, navy text and orange accents. This selects the family to draft; it does not approve a guide, change the frozen clustering result, or transfer that selection to skill 2's calibration decisions. Independent holdout recognition and the existing design-intake handoff remain open.
+
+### Approval and holdout timing
+
+The coordinator assigned the single-use check to this reference-intake lane after the operator requested holdout work. Four holdout judgments were scored on the frozen draft before the operator subsequently approved that same guide hash for handoff. The original four groups are consumed; their result is not an unseen check of a later revision and must not be repeated. See the sanitized holdout receipt in `docs/gh108-reference-intake/` for the method and limitations. The earlier four-cluster result remains failed.

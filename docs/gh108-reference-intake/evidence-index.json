@@ -1,0 +1,46 @@
+{
+  "source": "public pilot derivation, local vision descriptions",
+  "limitations": "Descriptions are model observations, not pixel-level measurements or verified typeface identity.",
+  "artwork": [
+    {
+      "id": "197e6978becfe17f86fe625646c1ad68074946a086b4ed2ab02b611c1cbc9eb2",
+      "observation": "Light beige background with dark blue text. Bold sans-serif headings, regular body text. Orange accents highlight key boxes. Structured layout: left (inputs), center (tools), right (outputs) with arrows. Boxes contain text; \"DESIGN.md\" and \"tools/catalog.mjs\" in orange. Clear hierarchy, minimalistic."
+    },
+    {
+      "id": "1eba3bf9e5f852da87f17e113a3a341408dc43350b33dc76226eef10e1c05901",
+      "observation": "Light beige background with dark blue text. Bold sans-serif for headings, regular for body. Orange accents highlight key boxes. Composition: top header, large title, left input boxes (orange/white), central tool box, right outputs. Arrows connect elements. Small footer text and page number (04/10) at bottom."
+    },
+    {
+      "id": "2dbf3b5d0733dc6f244df99f706e82169e3c82ca2afc3082ab9df64e4742da6a",
+      "observation": "Light beige background with dark blue and orange accents. Bold sans-serif title, regular text for details. Three horizontal boxes (Recipe Module, Catalog, Published Identity) linked by arrows. Numbered points below. Text includes \"07 - VERSIONED RECIPES\", \"PUBLISHED RECIPE VERSIONS STAY PINNED\", and technical labels."
+    },
+    {
+      "id": "9b2edc60c3d70e1f2e92e48c1e240e061f91ba2070bd7843bc856748eaf9e4c6",
+      "observation": "Light beige background with dark blue, orange, and light peach accents. Bold sans-serif typography for headings; regular for subtext. Composition: top header, large title, subheading, bold orange phrase, highlighted edit box, right-aligned export options (PNG, SVG, HTML). Text includes \"STOP RE-ROLLING THE WHOLE IMAGE\", \"AI DESIGNS ONCE. LATER EDITS STAY EXACT.\", and export labels."
+    },
+    {
+      "id": "9d4a66c571b914863f9be69d01a012bec711201519e9c0cde65887b202391aa6",
+      "observation": "Light beige background with dark blue, orange, and black text. Bold sans-serif title, regular body text. Top header \"07 - VERSIONED RECIPES\", main title, subtitle. Three boxes (RECIPE MODULE, CATALOG, PUBLISHED IDENTITY) with arrows. Three numbered points. Footer text and \"08 / 10\"."
+    },
+    {
+      "id": "b2aad72e54a9983475399e6c98fbc14d73ca451119c13b33c7051fd58594debf",
+      "observation": "Light beige background with dark blue, orange, and light blue accents. Bold sans-serif headings, regular body text. Structured flowchart: rectangular boxes (white, orange, light blue) connected by arrows. Text hierarchy: \"DESIGN.MD IS AGENT INPUT \u2013 NOT ENGINE INPUT\" prominent, supporting text in smaller fonts. Visual flow guides from left to right."
+    },
+    {
+      "id": "e34e8fff55882252497193fbc53567e24653a0646453c95d7780a1a1b3477282",
+      "observation": "Light beige background with dark blue text. Bold sans-serif headings, regular body text. Orange accents (box, arrow). Horizontal flowchart: labeled boxes (AI, ENGINE, EDIT, PROOF) with arrows. Text: \"AUTHOR ONCE. EDIT ONE ELEMENT FOREVER.\" and process steps. Palette: beige, blue, orange. Composition: linear, step-by-step flow."
+    },
+    {
+      "id": "fbcf0f710f5ce3bcbc1eb1502615f1ef326119de63b4fcc7942c88830782f38f",
+      "observation": "Light beige background with dark blue text. Bold sans-serif headings, regular body text. Horizontal flowchart: orange-highlighted \"AUTHOR ONCE\" box, white \"RENDER\", \"EDIT\" boxes, light blue \"PROOF\" box. Arrows connect steps. Text: \"04 - AI-ONCE / EDIT-FOREVER WORKFLOW\", \"AUTHOR ONCE. EDIT ONE ELEMENT FOREVER.\" and process labels."
+    },
+    {
+      "id": "fc6de292d6cb7bcab8fc67ddc7294b4ea301ecc13daaa3c867eb5fd61cbe3cbd",
+      "observation": "Light beige background with dark blue, orange, and peach accents. Bold sans-serif typography for headings; regular for subtext. Composition: top-left small text, large bold title, subheading. Left: prominent text blocks (orange phrase). Right: export options (PNG, SVG, HTML). Highlighted peach box with code-like text. Footer text at bottom."
+    },
+    {
+      "id": "fd89c1918a43cf5e0f15eeb7d41995d8edd9e490fc5b965b05e79490d01c537b",
+      "observation": "Light beige background with dark blue, orange, and light blue accents. Bold sans-serif title; regular sans-serif for body. Horizontal flowchart with labeled boxes (AGENT, BLOCKED INTAKE) and arrows. Two sections: top flow (DESIGN.md \u2192 AGENT \u2192 FIXTURE + RECIPE \u2192 ENGINE) and bottom story (1.1 \u2192 REFUSED \u2192 1.3). Text is structured, clear, and data-focused."
+    }
+  ]
+}

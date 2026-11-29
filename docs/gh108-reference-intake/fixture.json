@@ -4,16 +4,16 @@
   "width": 1200,
   "height": 800,
   "source": {
-    "path": "PROJECT/2-WORKING/gh108-reference-intake/DESIGN.md",
+    "path": "docs/gh108-reference-intake/DESIGN.md",
     "sha256": "bfd12ffb40650b0617c7613b0cb4fadc7e9abe32c5878cdfb707c259942de76f"
   },
   "requirements": [
     {
       "quote": "Use a light beige ground, dark navy text and orange accents to emphasize key steps.",
       "feature": "solid-fill",
-      "target": "settings.palette",
-      "status": "mapped",
-      "reason": "Provisional colors; exact values unknown."
+      "target": null,
+      "status": "unsupported",
+      "reason": "Palette values are provisional; reference colors and complete role coverage are unverified."
     },
     {
       "quote": "Use bold sans-serif headings and regular sans-serif body text, with a prominent title.",
@@ -39,9 +39,9 @@
     {
       "quote": "Show a top header and footer with page number when the content calls for a deck.",
       "feature": "text",
-      "target": "elements",
-      "status": "mapped",
-      "reason": "Text elements supported; deck-specific placement remains tentative."
+      "target": null,
+      "status": "unsupported",
+      "reason": "The probe fixture does not implement a deck header, footer or page number."
     }
   ],
   "settings": {

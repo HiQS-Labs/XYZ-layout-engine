@@ -94,7 +94,7 @@ Agy independent review of plan at `94b7d83`: **Changes requested**. Source check
 
 ## Resume and review
 
-The local helper is implemented; the blind pilot, guide approval and integration remain unverified. Coordinator must agree downstream holdout custody and timing before unsealing; any private cloud transmission requires authorization. The coordinator owns shared ledger, task rating and issue lifecycle; do not mark the issue complete from this lane alone. After implementation record commands, exit codes, sanitized receipts and unresolved evidence here.
+The local helper is implemented and the operator approved the frozen Choice B guide for handoff. Blind family recovery failed, the single-use holdout was consumed before approval, and the preflight remains unsupported. Any private cloud transmission requires authorization. The coordinator owns shared ledger, task rating and issue lifecycle; do not mark the issue complete from this lane alone. After implementation record commands, exit codes, sanitized receipts and unresolved evidence here.
 
 ### Second Agy review dispositions (plan at `0292b98`)
 
@@ -126,4 +126,4 @@ Checkpoint configuration now rejects extra fields, and resume validates pinned c
 
 ### Choice B guide draft (2026-11-28)
 
-The operator selected beige ground, navy text and orange accents for reference intake; this is not guide approval. The exactly-two blind clustering result remains failed. The lane draft, pinned fixture, preflight and limitations are in `PROJECT/2-WORKING/gh108-reference-intake/`. Preflight exits 1 for unverified reference font fidelity and unsupported connectors; craft reports no findings. No render or holdout evaluation was performed. The receipt records an inadvertent exposure to two additional derivation descriptions, limiting isolation claims. Custody and guide approval remain open.
+The operator selected beige ground, navy text and orange accents for reference intake and later approved the unchanged guide hash for handoff. The exactly-two blind clustering result remains failed. The lane draft, pinned fixture, preflight and limitations are in `docs/gh108-reference-intake/`. Preflight exits 1 for unverified palette and font fidelity, unsupported connectors, and a missing deck header/footer in the probe; craft reports no findings. The initial draft was not rendered. Its receipt records an inadvertent exposure to two additional derivation descriptions, limiting isolation claims. The coordinator assigned the single-use holdout to this lane in response to the operator request; it was evaluated on the frozen draft before subsequent operator approval of the same hash. The holdouts are consumed and cannot serve as unseen downstream validation. See the holdout receipt and custodian receipt for limitations.
