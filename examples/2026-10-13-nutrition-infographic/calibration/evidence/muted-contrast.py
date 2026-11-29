@@ -1,8 +1,9 @@
 """Measure muted glyph positions against an otherwise identical text-absent render."""
+import os
 import glob, hashlib, json, math
 from pathlib import Path
 from png_helper import png
-root=Path('temp/gh108-current'); bgroot=Path('temp/gh108-background/temp/gh108-current')
+root=Path('temp/gh108-current'); bgroot=Path(os.environ.get('GH108_BG_ROOT', '/tmp/gh108-background/temp/gh108-current'))
 ids=['callout_1_text','callout_2_text',*[f'item_{i}_caption' for i in range(1,5)],'footer_tagline']
 def lum(rgb):
  c=[v/255 for v in rgb]; c=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in c]

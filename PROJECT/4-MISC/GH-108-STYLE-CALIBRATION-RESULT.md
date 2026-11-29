@@ -43,9 +43,9 @@ A diagnostic `python3 temp/gh108-current/measure.py` used the union of the 13 na
 
 ## Additional local evidence
 
-`python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/verify-baseline.py /tmp/gh108-baseline-7455-56100` compared all 1,596 regular files in `git archive b9a7ee187b9325f207346c62e7da963783931582` byte-for-byte with the snapshot: zero mismatches. This checks archived tracked bytes, not the shared dependencies, extra files, file modes or the historical state at render time. The snapshot has extra temporary inputs and a shared `node_modules` symlink; therefore this is not proof the entire execution environment equaled the pinned base.
+`GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/verify-baseline.py /tmp/gh108-baseline-7455-56100` compared all 1,596 regular files in `git archive b9a7ee187b9325f207346c62e7da963783931582` byte-for-byte with the snapshot: zero mismatches. This checks archived tracked bytes, not the shared dependencies, extra files, file modes or the historical state at render time. The snapshot has extra temporary inputs and a shared `node_modules` symlink; therefore this is not proof the entire execution environment equaled the pinned base.
 
-`python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/measure.py` classifies each image independently within the same 13 boxes, rather than deriving the denominator from changed pixels. Baseline rust/green and candidate rust/green respectively: comparison Satori 18672/0 and 0/18601; comparison Playwright 20260/0 and 0/20031; transfer Satori 17273/0 and 0/17191; transfer Playwright 19059/0 and 0/18753. The script checks the two exact control colors and white synthetically. This is still a color-filtered box, not a validated foreground segmentation: artwork or unrelated control-colored pixels could contaminate it, and antialiased pixels outside the tolerance are excluded. Real rendered red/green controls remain required before applying the threshold.
+`GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/measure.py` classifies each image independently within the same 13 boxes, rather than deriving the denominator from changed pixels. Baseline rust/green and candidate rust/green respectively: comparison Satori 18672/0 and 0/18601; comparison Playwright 20260/0 and 0/20031; transfer Satori 17273/0 and 0/17191; transfer Playwright 19059/0 and 0/18753. The script checks the two exact control colors and white synthetically. This is still a color-filtered box, not a validated foreground segmentation: artwork or unrelated control-colored pixels could contaminate it, and antialiased pixels outside the tolerance are excluded. Real rendered red/green controls remain required before applying the threshold.
 
 The outside-box changes all occur at y=132, immediately below the reported subtitle box: comparison Satori x=648–649, Playwright x=649–651; transfer Satori x=651–653, Playwright x=653–656. Their colors shift in the same direction as the text; this is consistent with subtitle glyph rasterization extending below its reported box, but has not been independently isolated. No other outside-box pixels changed in these comparisons.
 
@@ -56,13 +56,13 @@ Background-specific contrast remains open. Sampling the modal unclassified box c
 Commands, from the checkout root, with the existing local `temp/gh108-current` directory:
 
 ```sh
-python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
+GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
 for color in red green; do
   for backend in satori playwright; do
     node examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs "$color" "$backend" 1
   done
 done
-python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py --measure > temp/gh108-current/controls-report.txt
+GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py --measure > temp/gh108-current/controls-report.txt
 pnpm install --offline --frozen-lockfile --ignore-scripts
 ```
 
@@ -75,7 +75,7 @@ The offline frozen install reported the lockfile up to date and skipped resoluti
 Run from the checkout root with the previously produced `temp/gh108-current` controls and stage images:
 
 ```sh
-python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/pair-mask.py > examples/2026-10-13-nutrition-infographic/calibration/evidence/pair-mask-report.txt
+GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/pair-mask.py > examples/2026-10-13-nutrition-infographic/calibration/evidence/pair-mask-report.txt
 ```
 
 The diagnostic verifies publication and matching control text-box geometry, then uses all RGB differences of at least two levels as a fixed mask, independent of the baseline/candidate differences. The threshold retains visible antialiasing but cannot detect coverage quantized below two levels. Both controls change only within two pixels of the named boxes; every box has support. Playwright has channel-dependent differences, so the uniform-alpha check does not validate its compositing model. The fixed mask contains 25,593 Satori and 28,907 Playwright pixels. Rust/green counts within it are 18,672/0 and 0/18,601 for Satori, 20,260/0 and 0/20,031 for Playwright; remaining pixels are edge or unclassified, not proven opposite-color text. The subtitle support extends to y=132: two pixels outside its box on Satori and three on Playwright. These independent controls support the spill diagnosis for the comparison fixture; transfer controls were not produced and cannot establish its spill.
@@ -88,31 +88,31 @@ The minimum sampled WCAG ratios for solid rust `#8a3b20` / green `#2f5d27` are 6
 
 The background is a fresh `git archive b9a7ee187b9325f207346c62e7da963783931582` with only the four `color: palette.primary` expressions in its nutrition recipe replaced by `color: 'transparent'`. Same fixture, backend and local dependencies were used. All four background and control publications verified; bounds and textBoxes equal candidate/control geometry. Compared with the original baseline image, Satori differs only inside the independent control mask; Playwright has 110 comparison and 124 transfer pixels outside the >=2-level mask, all within padded text boxes and each differing by at most one channel level. Thus no pixel changes occur outside the padded target regions; this supports unchanged non-target imagery and geometry at raster resolution, but does not prove the identity of pixels hidden beneath glyphs independently of the scene. The mask excludes sub-two-level control differences, and may include other color-dependent effects within the padded boxes. The minima are for sampled mask positions and solid intended colors, not antialiased foreground pixels or a complete accessibility audit. Shared dependency bytes and independent visual judgments remain unverified; no approval or acceptance is claimed.
 
-Reproduce locally from the repository root with Node 22.22.3, installed locked dependencies and Python 3. The following creates a disposable archive under ignored `temp/gh108-background`; use a fresh directory if it exists. Preserve the original archived baseline and stage PNGs from the earlier replay, or regenerate them with the same fixture/backend using the unmodified archive and `render.mjs` runner. `temp/gh108-current/{fixture,transfer}.json` are copies of the committed calibration fixtures; `stage/{baseline,candidate}-{fixture,transfer}-{satori,playwright}.png` are the prior replay images. The receipt hashes detect mismatched inputs.
+Reproduce locally from the repository root with Node 22.22.3, installed locked dependencies and Python 3. The following creates a disposable archive under ignored `/tmp/gh108-background`; use a fresh directory if it exists. Preserve the original archived baseline and stage PNGs from the earlier replay, or regenerate them with the same fixture/backend using the unmodified archive and `render.mjs` runner. `temp/gh108-current/{fixture,transfer}.json` are copies of the committed calibration fixtures; `stage/{baseline,candidate}-{fixture,transfer}-{satori,playwright}.png` are the prior replay images. The receipt hashes detect mismatched inputs.
 
 ```sh
 mkdir -p temp/gh108-current/stage
 cp examples/2026-10-13-nutrition-infographic/calibration/{fixture,transfer}.json temp/gh108-current/
 sed "s#../../../../tools/render.mjs#../../tools/render.mjs#" examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs > temp/gh108-current/run.mjs
-mkdir -p temp/gh108-background
-git archive b9a7ee187b9325f207346c62e7da963783931582 | tar -x -C temp/gh108-background
-ln -s "$PWD/node_modules" temp/gh108-background/node_modules
-mkdir -p temp/gh108-background/temp/gh108-current
-cp temp/gh108-current/{fixture,transfer}.json temp/gh108-background/temp/gh108-current/
-cp temp/gh108-current/run.mjs temp/gh108-background/temp/gh108-current/
+mkdir -p /tmp/gh108-background
+git archive b9a7ee187b9325f207346c62e7da963783931582 | tar -x -C /tmp/gh108-background
+ln -s "$PWD/node_modules" /tmp/gh108-background/node_modules
+mkdir -p /tmp/gh108-background/temp/gh108-current
+cp temp/gh108-current/{fixture,transfer}.json /tmp/gh108-background/temp/gh108-current/
+cp temp/gh108-current/run.mjs /tmp/gh108-background/temp/gh108-current/
 # Render the unmodified baseline and the candidate first.
-(cd temp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" 1; done; done)
+(cd /tmp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" 1; done; done)
 for f in fixture transfer; do for b in satori playwright; do
   node temp/gh108-current/run.mjs "$f" "$b" 1
-  cp temp/gh108-background/temp/gh108-current/"$f"-"$b"-1/runs/*/render.png temp/gh108-current/stage/baseline-"$f"-"$b".png
+  cp /tmp/gh108-background/temp/gh108-current/"$f"-"$b"-1/runs/*/render.png temp/gh108-current/stage/baseline-"$f"-"$b".png
   cp temp/gh108-current/"$f"-"$b"-1/runs/*/render.png temp/gh108-current/stage/candidate-"$f"-"$b".png
 done; done
-python3 -c "from pathlib import Path; p=Path('temp/gh108-background/tools/recipes/nutrition.mjs'); s=p.read_text(); assert s.count('color: palette.primary') == 4; p.write_text(s.replace('color: palette.primary', \"color: 'transparent'\"))"
-(cd temp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" bg; done; done)
-python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
+python3 -c "from pathlib import Path; p=Path('/tmp/gh108-background/tools/recipes/nutrition.mjs'); s=p.read_text(); assert s.count('color: palette.primary') == 4; p.write_text(s.replace('color: palette.primary', \"color: 'transparent'\"))"
+(cd /tmp/gh108-background && for f in fixture transfer; do for b in satori playwright; do node temp/gh108-current/run.mjs "$f" "$b" bg; done; done)
+GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/controls.py
 python3 -c "import json,pathlib; p=pathlib.Path('temp/gh108-current'); d=json.loads((p/'transfer.json').read_text()); [(p/f'transfer-{n}.json').write_text(json.dumps({**d,'theme':{**d['theme'],'palette':{**d['theme']['palette'],'primaryOverride':c}}},indent=2)+'\\n') for n,c in [('red','#ff0000'),('green','#00ff00')]]"
 for f in red green transfer-red transfer-green; do for b in satori playwright; do node examples/2026-10-13-nutrition-infographic/calibration/evidence/render.mjs "$f" "$b" 1; done; done
-python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/background-contrast.py > temp/gh108-current/background-report.txt
+GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/background-contrast.py > temp/gh108-current/background-report.txt
 ```
 
 `run.mjs` is identical to `calibration/evidence/render.mjs` except its import points to `../../tools/render.mjs`; copy that committed runner and adjust its import when reconstructing `temp/gh108-current/run.mjs`. Do not run this procedure against production or publish the temporary recipe.
@@ -132,7 +132,7 @@ The room receipt in `examples/2026-10-13-nutrition-infographic/calibration/evide
 
 ### Operator review packet
 
-Review the prior measurement sections and the images in `REVIEW/gh108-style-calibration/`; these local, ignored images and the tracked reference must remain available. The audited rooms currently reside in `/tmp/visual-evaluation-rooms`, with mapping in `/tmp/gh108-eval-private/mapping.json`; temporary directories can disappear. To reconstruct source renders use the commands in the preceding section at candidate commit `961fda37d963e0b5139a17f7fb085fc69382809d` and baseline `b9a7ee187b9325f207346c62e7da963783931582`. With those staged images and the tracked reference available, `python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/blind-rooms.py` creates fresh rooms only when `/tmp/visual-evaluation-rooms` does not already exist; it randomizes new mapping and overwrites the private receipt, so preserve the original private directory first. New order and platform-dependent resized hashes need not match the original. The committed receipt identifies the original images; it cannot restore a missing reference or prove the judges saw unmodified files at judgment time.
+Review the prior measurement sections and the images in `REVIEW/gh108-style-calibration/`; these local, ignored images and the tracked reference must remain available. The audited rooms currently reside in `/tmp/visual-evaluation-rooms`, with mapping in `/tmp/gh108-eval-private/mapping.json`; temporary directories can disappear. To reconstruct source renders use the commands in the preceding section at candidate commit `961fda37d963e0b5139a17f7fb085fc69382809d` and baseline `b9a7ee187b9325f207346c62e7da963783931582`. With those staged images and the tracked reference available, `GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/blind-rooms.py` creates fresh rooms only when `/tmp/visual-evaluation-rooms` does not already exist; it randomizes new mapping and overwrites the private receipt, so preserve the original private directory first. New order and platform-dependent resized hashes need not match the original. The committed receipt identifies the original images; it cannot restore a missing reference or prove the judges saw unmodified files at judgment time.
 
 Open: the foreground denominator and antialiased coverage remain unproven; sampled contrast is not a complete accessibility audit; shared dependencies and historical execution environment are not fully verified; transfer is a copy variant, not a holdout; catalog verification and canaries remain blocked by unpublished 5.0.0; judge 2's size inspection is not explicitly confirmed. The guide, rule and comparison still require an operator decision, and no publication or acceptance is asserted. Earlier statements that judging remains outstanding describe the state at those earlier checkpoints.
 
@@ -146,13 +146,13 @@ The control-pair diagnostic now assigns each >=2-level mask pixel to exactly one
 
 The original full-foreground denominator cannot be recovered rigorously after seeing these results: the >=2 control mask omits subthreshold edges, and distance-40 classification excludes edge pixels. No post-hoc denominator is substituted for the frozen gate and no acceptance is claimed. The shared PNG decoder replaces executable source slicing; older diagnostics remain for the historical claims they reproduce.
 
-To reproduce muted measurements, first follow the background procedure above and retain its original baseline stages. In the disposable baseline archive, restore the four primary expressions, then replace the two `color: palette.muted` expressions with `color: 'transparent'`; render both fixtures on both backends with run name `muted`, then run `python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/muted-contrast.py`. The report hashes identify the input images. The archive and dependencies are local and no catalog publication is involved.
+To reproduce muted measurements, first follow the background procedure above and retain its original baseline stages. In the disposable baseline archive, restore the four primary expressions, then replace the two `color: palette.muted` expressions with `color: 'transparent'`; render both fixtures on both backends with run name `muted`, then run `GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/muted-contrast.py`. The report hashes identify the input images. The archive and dependencies are local and no catalog publication is involved.
 
 ### Classified-core v2 draft — operator decision pending
 
 This is a post-hoc proposal, not an approved or frozen replacement for v1. The intended target is unchanged: primary typography should move from rust to botanical green while geometry and non-target content remain unchanged. V1's full-foreground gate remains unproven; v2 measures only classified interior cores, so the two denominators and their scores are not interchangeable. No acceptance is claimed.
 
-Run `python3 examples/2026-10-13-nutrition-infographic/calibration/evidence/core-v2.py > examples/2026-10-13-nutrition-infographic/calibration/evidence/core-v2-report.txt` after the background reconstruction above. The report records image hashes and all 13 roles for both fixtures and backends. A >=2 channel difference between red and green rendered controls defines support; each pixel is assigned to its closest padded role box, ties in declaration order. Each role must have at least 10 support pixels, 10 classified pixels in each rendered control and each scored image; controls must have zero opposite-color classifications and the text-absent background zero target-color classifications. Ten prevents empty or trivial support, but is a provisional floor, not a statistical confidence guarantee. RGB distance <=40 selects a core near either intended color; >=95% green and >=80 percentage-point improvement are the original numeric targets applied to this narrower denominator. These are deliberately strict exploratory thresholds, selected after seeing data, and require explicit operator approval and future validation. An unchanged baseline fails the improvement predicate.
+Run `GH108_BG_ROOT=/tmp/gh108-background/temp/gh108-current python3 -B examples/2026-10-13-nutrition-infographic/calibration/evidence/core-v2.py > examples/2026-10-13-nutrition-infographic/calibration/evidence/core-v2-report.txt` after the background reconstruction above. The report records image hashes and all 13 roles for both fixtures and backends. A >=2 channel difference between red and green rendered controls defines support; each pixel is assigned to its closest unpadded role box, ties in declaration order. Each role must have at least 10 support pixels, 10 classified pixels in each rendered control and each scored image; controls must have zero opposite-color classifications and the text-absent background zero target-color classifications. Ten prevents empty or trivial support, but is a provisional floor, not a statistical confidence guarantee. RGB distance <=40 selects a core near either intended color; >=95% green and >=80 percentage-point improvement are the original numeric targets applied to this narrower denominator. These are deliberately strict exploratory thresholds, selected after seeing data, and require explicit operator approval and future validation. An unchanged baseline fails the same improvement predicate. A 90% retention floor relative to the smaller saturated control core limits third-color exclusion; this remains a post-hoc diagnostic.
 
 All four comparisons pass these draft assertions per role; exact counts and excluded unclassified pixels are in the report. Exclusions include antialiased or other pixels outside distance 40, sub-two-level control differences, and pixels outside target support. The control and background checks reduce contamination risk but cannot prove complete glyph coverage or uncover same-color content hidden under glyphs. Transfer changes copy only, shares artwork and palette, and is not a holdout. Sampled contrast and visual ballots retain the limitations recorded above.
 
@@ -161,3 +161,7 @@ Public-safe ballot detail: judge 1 was Agy/gemini-4-neon and judge 2 Codex/gpt-6
 AS checklist: AS-1/4/5/7/8 concern content, hierarchy, system and subject; corrected snack copy and existing fixture supply the evidence, but no new comprehensive visual audit is claimed. AS-2/3/6/11/12 retain the reference exceptions in the family guide. AS-9 is not applicable to this color-only diagnostic; no image prompt was changed. AS-10 remains qualified by judge 2's unconfirmed sizes. AS-13 is optional steering; AS-14 and the full AS-12 measurements require separate visual review, not inference from this pixel test. Operator approval of rubric and comparison remains outstanding.
 
 Verification of this draft: core-v2 completed successfully on all four combinations. `pnpm test` reported 1 pass and 3 failures, consistent with the unpublished catalog/canary cascade documented above; this is not a passing suite. `utils/pdda/pdda.sh run` completed with zero errors and 43 warnings. The temporary background archive was moved out of the checkout after scoring because its duplicate test files otherwise exceed the test budget; reconstruct it using the documented procedure.
+
+The transfer headline spans 34.7–35.0% of the canvas width, an AS-12.6 exception requiring operator review. All four blind rooms were judged in the same session, so order isolation is limited; judge 2 did not confirm 400px inspection.
+
+Earlier `measure.py` and `controls.py` probes and their reports are retained solely as historical diagnostics; their color-filtered denominator and contrast values are superseded by the background, muted, and core-v2 reports. Do not use them as acceptance evidence. Set `GH108_BG_ROOT` to the archived background render directory when using the current scripts.

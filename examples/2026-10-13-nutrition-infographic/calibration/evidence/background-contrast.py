@@ -1,7 +1,8 @@
 """Measure local GH108 controls and text-absent baseline; see result document for setup."""
+import os
 import pathlib, glob, json, math, hashlib, collections
 from png_helper import png, ids
-root=pathlib.Path('temp/gh108-current'); bgroot=pathlib.Path('temp/gh108-background/temp/gh108-current')
+root=pathlib.Path('temp/gh108-current'); bgroot=pathlib.Path(os.environ.get('GH108_BG_ROOT', '/tmp/gh108-background/temp/gh108-current'))
 def path(pattern):
  a=glob.glob(str(pattern)); assert len(a)==1,a
  return pathlib.Path(a[0])

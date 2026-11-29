@@ -61,10 +61,10 @@ test('guards: render pipeline breaks on a clean checkout', async () => {
     const fixture = JSON.parse(readFileSync(path.join(SPIKE, '../../examples/2026-10-13-nutrition-infographic/calibration/transfer.json')));
     assert.equal(fixture.theme.palette.primary, '#8a3b20');
     const overridden = structuredClone(fixture);
-    overridden.theme.palette.primaryOverride = '#8a3b20';
+    overridden.theme.palette.primaryOverride = '#ff0000';
     await validateNutrition(fixture);
     await validateNutrition(overridden);
-    for (const value of ['red', '#12345g', '']) {
+    for (const value of ['red', '#12345g', '', null, '#fff', '#11223344']) {
       const invalid = structuredClone(fixture); invalid.theme.palette.primaryOverride = value;
       await assert.rejects(validateNutrition(invalid), /primaryOverride/);
     }
@@ -85,7 +85,8 @@ test('guards: render pipeline breaks on a clean checkout', async () => {
       return n;
     };
     assert.ok(count(green, [47, 93, 39]) > 100, 'default green text missing');
-    assert.ok(count(rust, [138, 59, 32]) > 100, 'override rust text missing');
+    assert.ok(count(rust, [255, 0, 0]) > 100, 'override red text missing');
+    for (const [pixels, rgb] of [[green, [138, 59, 32]], [green, [255, 0, 0]], [rust, [47, 93, 39]], [rust, [138, 59, 32]]]) assert.equal(count(pixels, rgb), 0);
     assert.notDeepEqual(green, rust, 'override did not change rendered pixels');
     console.log('# GH-108 default green, override pixels and validation passed');
   }

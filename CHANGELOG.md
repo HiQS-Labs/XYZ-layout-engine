@@ -1,6 +1,8 @@
 # Changelog
 
-## 2026-11-28 — GH-108 style calibration candidate
+## 2026-11-28
+
+- Tightened GH-108 color controls and diagnostic retention, corrected reference evidence, and documented reproducibility and judging limitations. — GH-108 style calibration candidate
 
 - GH-108: recorded a per-role classified-core v2 draft with rendered controls, background checks and reproducible scores; operator approval remains pending. Easy reversal: diagnostic and receipt only.
 
