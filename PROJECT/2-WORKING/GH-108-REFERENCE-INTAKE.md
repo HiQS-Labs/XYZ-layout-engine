@@ -1,6 +1,6 @@
 ---
 title: Reference artwork family guide intake (issue 108, skill 1)
-status: Planning — reviewed; awaiting coordination
+status: Implementation — pilot pending
 created: 2026-11-28
 updated: 2026-11-28
 owner: Design lane
@@ -19,7 +19,7 @@ roadmap_exempt: true
 
 | What was just completed | What's next |
 |---|---|
-| Independent Agy review requested changes; source-backed dispositions are recorded below. | Implement the lane independently; coordinate downstream single-use holdout custody before unsealing. |
+| Local helper implemented; final QA found boundary and verification gaps. | Verify fixes and coordinate the blind pilot and downstream holdout custody. |
 
 ## Scope and bet
 
@@ -94,7 +94,7 @@ Agy independent review of plan at `94b7d83`: **Changes requested**. Source check
 
 ## Resume and review
 
-This is a plan only; no implementation, pilot, cloud transmission, guide approval or integration has occurred. Coordinator must agree downstream holdout custody and timing before unsealing; any private cloud transmission requires authorization. The coordinator owns shared ledger, task rating and issue lifecycle; do not mark the issue complete from this lane alone. After implementation record commands, exit codes, sanitized receipts and unresolved evidence here.
+The local helper is implemented; the blind pilot, guide approval and integration remain unverified. Coordinator must agree downstream holdout custody and timing before unsealing; any private cloud transmission requires authorization. The coordinator owns shared ledger, task rating and issue lifecycle; do not mark the issue complete from this lane alone. After implementation record commands, exit codes, sanitized receipts and unresolved evidence here.
 
 ### Second Agy review dispositions (plan at `0292b98`)
 
@@ -118,4 +118,8 @@ A safety-first workflow entry point now records the approved privacy, isolation 
 
 The helper now inventories bounded RGB/RGBA PNGs, checks chunk integrity and decompresses scanlines, rejects unsupported inputs, enforces complete adjudicated grouping and exact-duplicate cohesion, and creates a seeded two-group-per-family holdout with interleaved derivation. The checkpoint commits two groups at a time after recorded per-file observations, pins the derivation inventory and configuration, refuses replay and changed inputs, and reports distinct-hash and group counts. It is single-writer; human adjudication and private remapping remain required. See the skill for the exact JSON contracts and commands.
 
-Public non-blind smoke: `node tools/reference-intake.mjs inventory examples/2026-10-29-talk-deck /tmp/gh108-inventory-check.json` exited 0: 22 eligible PNGs, 25 skipped. `utils/pdda/pdda.sh run` exited 0 in observe mode with 44 existing governance/changelog/issue-state warnings. The existing canary covers a killed process after partial work, committed batch preservation, resumed/control equivalence, duplicate rejection and changed-input refusal; this is synthetic verification, not the isolated pilot or proof of actual human inspection. Blind pilot and sealed handoff remain pending isolation and custody coordination.
+Public non-blind smoke: `node tools/reference-intake.mjs inventory examples/2026-10-29-talk-deck ${TMPDIR}gh108-inventory-check.json` exited 0: 22 eligible PNGs, 25 skipped. `utils/pdda/pdda.sh run` exited 0 in observe mode with 44 existing governance/changelog/issue-state warnings. The existing canary covers a synthetic killed process after unrelated partial work, committed batch preservation, resumed/control equivalence, duplicate rejection and changed-input refusal; this is synthetic verification, not the isolated pilot or proof of actual human inspection. Blind pilot and sealed handoff remain pending isolation and custody coordination.
+
+### Final QA remediation (2026-11-28)
+
+Checkpoint configuration now rejects extra fields, and resume validates pinned contents and replays committed batches. CLI output containment resolves symlinked parents, duplicate observations and invalid batch indices are rejected. The existing canary exercises CLI inventory, init, commit, status and adjacent batch resume, including rejected symlink output and corrupt checkpoint. A separate synthetic `node --input-type=module -e '…'` invocation exercised the actual `split` CLI: exit 0, four holdout and two derivation groups. This is not an isolated blind pilot or a helper interruption test; those acceptance and sealed-handoff evidence remain open. `utils/pdda/pdda.sh hardcoded-paths` exited 0 after correcting the historical receipt path.

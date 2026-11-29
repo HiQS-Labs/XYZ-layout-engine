@@ -98,6 +98,28 @@ test('guards: render pipeline breaks on a clean checkout', async () => {
     const config = { groups: eligible.map(e => ({ id: e.id, ids: [e.id] })) };
     const cp = path.join(FRESH, 'resume.json');
     const observations = eligible.map(e => ({ id: e.id, observation: 'inspected ' + e.id }));
+    assert.throws(() => checkpoint(intake, { ...config, holdout: [] }), /groups required/);
+    assert.throws(() => checkpoint(intake, { groups: config.groups.map(g => ({ ...g, family: 'secret' })) }), /invalid derivation/);
+    assert.throws(() => commitBatch(checkpoint(intake, config), 0, [...observations.slice(0, 2), observations[0]], []), /inspection/);
+    const cli = (...args) => spawnSync(process.execPath, [path.resolve('tools/reference-intake.mjs'), ...args], { encoding: 'utf8' });
+    const cfgFile = path.join(FRESH, 'config.json'), cliCp = path.join(FRESH, 'cli-checkpoint.json'), resFile = path.join(FRESH, 'result.json'), invFile = path.join(FRESH, 'cli-inventory.json');
+    writeFileSync(cfgFile, JSON.stringify(config));
+    assert.equal(cli('inventory', intake, invFile).status, 0);
+    assert.equal(cli('inventory', intake, path.join(intake, 'forbidden.json')).status, 1);
+    const alias = path.join(FRESH, 'alias'); symlinkSync(intake, alias);
+    assert.equal(cli('inventory', intake, path.join(alias, 'forbidden.json')).status, 1);
+    assert.equal(cli('init', intake, cfgFile, cliCp).status, 0);
+    assert.equal(cli('init', intake, cfgFile, cliCp).status, 1);
+    writeFileSync(resFile, JSON.stringify({ observations: observations.slice(0, 2), decisions: [] }));
+    assert.equal(cli('commit', intake, cfgFile, cliCp, ' ', resFile).status, 1);
+    assert.equal(cli('commit', intake, cfgFile, cliCp, '0', resFile).status, 0);
+    assert.equal(JSON.parse(cli('status', intake, cfgFile, cliCp).stdout).completedGroups, 2);
+    writeFileSync(resFile, JSON.stringify({ observations: observations.slice(2), decisions: [] }));
+    assert.equal(cli('commit', intake, cfgFile, cliCp, '1', resFile).status, 0);
+    assert.equal(JSON.parse(cli('status', intake, cfgFile, cliCp).stdout).completedGroups, 4);
+    const broken = JSON.parse(readFileSync(cliCp)); broken.batches = null; writeFileSync(cliCp, JSON.stringify(broken));
+    assert.equal(cli('status', intake, cfgFile, cliCp).status, 1);
+    for (const f of [cfgFile, cliCp, resFile, invFile, alias]) rmSync(f);
     const first = commitBatch(checkpoint(intake, config), 0, observations.slice(0, 2), [{ decision: 'first' }]);
     atomicWrite(cp, first);
     // The worker dies after producing partial work but before its atomic commit.

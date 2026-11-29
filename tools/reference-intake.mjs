@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Local custodian inventory, seeded split, and derivation checkpoint.
-import { constants, readdirSync, lstatSync, openSync, fstatSync, readFileSync, closeSync, writeFileSync, renameSync, unlinkSync, existsSync } from 'node:fs';
-import { resolve, join, relative, sep } from 'node:path';
+import { constants, readdirSync, lstatSync, openSync, fstatSync, readFileSync, closeSync, writeFileSync, renameSync, unlinkSync, existsSync, realpathSync } from 'node:fs';
+import { resolve, join, relative, sep, dirname, basename } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
@@ -111,10 +111,10 @@ export function checkpoint(root, config, existing) {
   const pins = inventory(root);
   const eligible = pins.entries.filter(e => e.status === 'eligible');
   const ids = new Set(eligible.map(e => e.id)), grouped = new Set();
-  if (!Array.isArray(config.groups)) throw Error('groups required');
+  if (!config || Object.keys(config).some(k => k !== 'groups') || !Array.isArray(config.groups)) throw Error('groups required');
   const names = new Set();
   for (const g of config.groups) {
-    if (!g.id || names.has(g.id) || !Array.isArray(g.ids) || !g.ids.length) throw Error('invalid derivation group');
+    if (!g || Object.keys(g).some(k => !['id', 'ids'].includes(k)) || !g.id || names.has(g.id) || !Array.isArray(g.ids) || !g.ids.length) throw Error('invalid derivation group');
     names.add(g.id);
     for (const id of g.ids) { if (!ids.has(id) || grouped.has(id)) throw Error('invalid derivation ID'); grouped.add(id); }
   }
@@ -126,7 +126,18 @@ export function checkpoint(root, config, existing) {
     owners.set(hash, g.id);
   }
   const fingerprint = digest(Buffer.from(JSON.stringify({ pins, config })));
-  if (existing) { if (existing.fingerprint !== fingerprint) throw Error('inputs or configuration changed; reconcile before resume'); return existing; }
+  if (existing) {
+    if (existing.fingerprint !== fingerprint) throw Error('inputs or configuration changed; reconcile before resume');
+    if (existing.version !== 1 || JSON.stringify(existing.pins) !== JSON.stringify(pins) || JSON.stringify(existing.config) !== JSON.stringify(config) || !Array.isArray(existing.batches)) throw Error('corrupt checkpoint');
+    const replay = { version: 1, fingerprint, pins, config, batches: [] };
+    try {
+      for (const b of existing.batches) {
+        commitBatch(replay, b.index, b.observations, b.decisions);
+        if (JSON.stringify(replay.batches.at(-1)) !== JSON.stringify(b)) throw Error('invalid batch');
+      }
+    } catch { throw Error('corrupt checkpoint'); }
+    return existing;
+  }
   return { version: 1, fingerprint, pins, config, batches: [] };
 }
 export function commitBatch(state, batchIndex, observations, decisions) {
@@ -136,9 +147,13 @@ export function commitBatch(state, batchIndex, observations, decisions) {
   const ids = new Set(groups.flatMap(g => g.ids));
   if (!Array.isArray(observations) || !Array.isArray(decisions)) throw Error('observations and decisions required');
   const inspected = new Set(observations.map(o => o.id));
-  if (inspected.size !== ids.size || [...ids].some(id => !inspected.has(id)) || observations.some(o => !ids.has(o.id) || typeof o.observation !== 'string' || !o.observation.trim())) throw Error('each batch file requires an inspection observation');
+  if (observations.length !== ids.size || inspected.size !== ids.size || [...ids].some(id => !inspected.has(id)) || observations.some(o => !ids.has(o.id) || typeof o.observation !== 'string' || !o.observation.trim())) throw Error('each batch file requires an inspection observation');
   state.batches.push({ index: batchIndex, groups: groups.map(g => g.id), observations, decisions });
   return state;
+}
+function outside(root, output) {
+  const actualRoot = realpathSync(root), actualOutput = join(realpathSync(dirname(output)), basename(output));
+  if (actualOutput === actualRoot || actualOutput.startsWith(actualRoot + sep)) throw Error('output must be outside input root');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
@@ -146,13 +161,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const read = f => JSON.parse(readFileSync(f, 'utf8'));
     if (command === 'inventory' && args.length === 2) {
       const root = resolve(args[0]), output = resolve(args[1]);
-      if (output === root || output.startsWith(root + sep)) throw Error('output must be outside input root');
+      outside(root, output);
       atomicWrite(output, inventory(root));
     } else if (command === 'split' && args.length === 4) {
       atomicWrite(args[3], split(read(args[0]), read(args[1]), args[2]));
     } else if (command === 'init' && args.length === 3) {
       const root = resolve(args[0]), output = resolve(args[2]);
-      if (output === root || output.startsWith(root + sep)) throw Error('checkpoint must be outside input root');
+      outside(root, output);
       if (existsSync(output)) throw Error('checkpoint already exists; resume with commit');
       atomicWrite(output, checkpoint(root, read(args[1])));
     } else if (command === 'status' && args.length === 3) {
@@ -164,8 +179,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         eligibleGroups: state.config.groups.length, completedGroups: state.batches.reduce((n, b) => n + b.groups.length, 0) }, null, 2));
     } else if (command === 'commit' && args.length === 5) {
       const root = resolve(args[0]), file = resolve(args[2]);
-      if (file === root || file.startsWith(root + sep)) throw Error('checkpoint must be outside input root');
+      outside(root, file);
       const state = checkpoint(root, read(args[1]), read(file));
+      if (!/^\d+$/.test(args[3]) || !Number.isSafeInteger(Number(args[3]))) throw Error('invalid batch index');
       const result = read(args[4]);
       atomicWrite(file, commitBatch(state, Number(args[3]), result.observations, result.decisions));
     } else throw Error('usage: inventory ROOT OUTPUT | split INVENTORY GROUPS SEED OUTPUT | init ROOT CONFIG CHECKPOINT | status ROOT CONFIG CHECKPOINT | commit ROOT CONFIG CHECKPOINT BATCH_INDEX RESULT');
