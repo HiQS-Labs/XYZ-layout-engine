@@ -307,6 +307,7 @@ and inspect the actual renders. Passing lint is not an accessibility check or Go
 
 | Skill | What it does |
 |---|---|
+| [`skills/style-calibration`](skills/style-calibration/SKILL.md) | Calibrates a family guide and versioned recipe against authorized reference evidence. |
 | [`skills/design-intake`](skills/design-intake/SKILL.md) | Turns a `DESIGN.md` into a `design-intake` fixture, separate artwork prompts and a data-only recipe. Starts with `node tools/intake.mjs capabilities`. |
 | [`skills/design-diagram`](skills/design-diagram/SKILL.md) | Takes a topic to a reviewed example folder and a ready pull request, using the RAG example as the pattern. |
 | [`skills/hallmark`](skills/hallmark/SKILL.md) | Reads Hallmark layouts and themes from an external clone, adapts them into a `design-intake` fixture, runs the craft linter and renders both backends. |

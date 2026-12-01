@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 — Reusable calibration skill (#108)
+
+Added a family-neutral guide and recipe calibration skill with evidence, approval and stop conditions, plus discovery links. The separate intake pilot remains open.
+
 ## 2026-11-28 — Reference artwork intake (#108)
 
 Added a local inventory, grouping and checkpoint helper and a reference-intake skill. Recorded the selected family guide, blocked design-intake preflight, and pilot evidence, including the failed blind clustering criterion and the single-use holdout timing limitation. Issue #108 remains open.
