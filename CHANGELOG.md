@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 — Software Factory shift and handoff (#113)
+
+Reframed the public diagram around an illustrative eight-hour shift. The single serial belt shows A landing with separate approval, B held for refreshed preparation, and C reaching verified PR handoff. A full-width record gives the next operator the evidence and remaining work. The bet is that readers can trace C past B’s hold and identify who acts next without inferring parallel builds or throughput. **Easy** to reverse within the example. Both PNGs and the tagged PDF passed, and all three red controls failed by name. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements and phone inspection limits. The cold-read test and human review remain pending.
+
 ## 2026-12-04 — XYZ Forge Software Factory diagram (#113)
 
 Added a public schematic with a nine-stage conveyor, an exact-head approval gate before separately authorized landing, and secondary recovery and feedback lanes. The bet is that readers can follow the handoff without inferring automatic admission or merge. **Easy** to reverse in the self-contained example. Both renderers and the tagged PDF passed, and all three controls failed by name before a clean rerun. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements, visual checks and phone-width limits. Human visual and workflow review are pending.

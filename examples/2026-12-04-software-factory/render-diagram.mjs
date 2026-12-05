@@ -9,7 +9,7 @@ const RT=new URL('../../',import.meta.url);
 const {loadSatori,renderSatori,renderPlaywright}=await import(new URL('tools/render.mjs',RT).href);
 const {chromium}=await import(new URL('node_modules/playwright/index.mjs',RT).href);
 const fixture=JSON.parse(await fs.readFile(path.join(ROOT,'fixture.json'),'utf8'));
-const {width:W,height:H,lanes,stages,theme:{palette:P,radius:R,borderWidth:BW,type:TY}}=fixture;
+const {width:W,height:H,opening,delivery,record,recovery,theme:{palette:P,radius:R,borderWidth:BW,type:TY}}=fixture;
 const fonts={
  regular:await fs.readFile(new URL('tools/fonts/barlow-condensed/BarlowCondensed-Regular.ttf',RT)),
  bold:await fs.readFile(new URL('tools/fonts/barlow-condensed/BarlowCondensed-Bold.ttf',RT))
@@ -26,15 +26,6 @@ const PX=Object.fromEntries(Object.entries(TY.pct).map(([k,v])=>[k,Math.round(S*
 const capRatio=ttf=>{const n=ttf.readUInt16BE(4);const tab={};for(let i=0;i<n;i++){const o=12+i*16;tab[ttf.toString('latin1',o,o+4)]=ttf.readUInt32BE(o+8)}return ttf.readInt16BE(tab['OS/2']+88)/ttf.readUInt16BE(tab.head+18)};
 const CAP=capRatio(fonts.bold)*PX.headline;
 
-// Required stages by lane so a trimmed or altered fixture fails by name.
-const REQUIRED={
- upper:['issue','conveyor','kickstart','flywheel','jog'],
- lower:['qa','handoff','merge','radar'],
- recovery:['workhorse','antistall','unstuck']
-};
-for(const [lane,ids] of Object.entries(REQUIRED))assert.deepEqual(stages.filter(s=>s.lane===lane).map(s=>s.id),ids,`fixture lane ${lane} must hold exactly the required stages`);
-assert.equal(new Set(stages.map(s=>s.id)).size,stages.length,'stage ids must be unique');
-
 // Hand-authored industrial vector icons (96x96 viewBox, stroke-only), one per stage and recovery tool.
 const ico=(color,inner,sw=4.5)=>svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`);
 const icons={
@@ -44,8 +35,8 @@ const icons={
  conveyor:'<rect x="12" y="54" width="72" height="24" rx="12"/><circle cx="28" cy="66" r="5"/><circle cx="48" cy="66" r="5"/><circle cx="68" cy="66" r="5"/><rect x="26" y="18" width="44" height="30" rx="4"/><path d="M35 28 H56 M35 38 H50"/>',
  // 03 Kickstart: single durable outer-loop anchor orbiting one fixed owner post.
  kickstart:'<circle cx="48" cy="48" r="10"/><path d="M48 58 V76 M36 76 H60"/><path d="M22 48 A26 26 0 1 1 70 62"/><path d="M16 40 L22 48 L30 42"/>',
- // 04 Flywheel: spoked mechanical wheel with directional continuation arrows.
- flywheel:'<circle cx="48" cy="48" r="24"/><circle cx="48" cy="48" r="7"/><path d="M48 24 V41 M48 55 V72 M24 48 H41 M55 48 H72"/><path d="M22 22 A36 36 0 0 1 74 22"/><path d="M68 15 L76 22 L66 26"/>',
+ // Pickup: a work ticket checked at the admission point.
+ pickup:'<rect x="19" y="14" width="51" height="65" rx="5"/><path d="M30 27 H58 M30 37 H58 M30 47 H46"/><circle cx="66" cy="62" r="16" fill="#FFFFFF"/><path d="M58 62 L64 68 L74 55"/>',
  // 05 Jog: pickup revalidation check leading into a strict serial 1-by-1 execution track.
  jog:'<rect x="12" y="24" width="24" height="40" rx="5"/><path d="M18 44 L23 49 L31 38"/><rect x="44" y="24" width="18" height="40" rx="5"/><rect x="68" y="24" width="16" height="40" rx="5"/><path d="M36 44 H44 M62 44 H68 M12 76 H84 M78 70 L84 76 L78 82"/>',
  // 06 Independent QA: commit head inspected under a verification lens with checkmark.
@@ -63,208 +54,151 @@ const icons={
  // Recovery 3 - Unstuck: fulcrum lever lifting a jammed block with a single forward push.
  unstuck:'<path d="M16 74 L74 44"/><polygon points="44,60 36,76 52,76"/><rect x="56" y="20" width="22" height="22" rx="4"/><path d="M22 32 H46 M40 26 L46 32 L40 38"/>'
 };
-for(const s of stages)assert.ok(icons[s.id],`no icon drawn for stage ${s.id}`);
-
-// Geometry has one owner.
-const M=90,USABLE_W=W-2*M;
-const MAIN_ICON=64,REC_ICON=50;
-const CARD_H=258;
-const ROW1_Y=456,ROW1_W=384,ROW1_GAP=75;
-const row1X=c=>M+c*(ROW1_W+ROW1_GAP);
-const ROW2_Y=860,ROW2_W=440,ROW2_GAP=90,GATE_W=280;
-const ROW2_X=[M,M+ROW2_W+ROW2_GAP,M+2*ROW2_W+ROW2_GAP+GATE_W,M+3*ROW2_W+2*ROW2_GAP+GATE_W];
-const GATE_CX=ROW2_X[1]+ROW2_W+GATE_W/2; // x = 1200 (exact horizontal center)
-const REC_RULE_Y=1214,REC_HDR_Y=1234,REC_Y=1296,REC_W=700,REC_GAP=60,REC_H=180;
-const recX=c=>M+c*(REC_W+REC_GAP);
-const FOOTER_RULE_Y=H-160,FOOTER_Y=H-132;
-
-const texts=[],container={},seenText=new Set(),usedSizes=new Set();
-const textNode=(id,s,style,within)=>{
- assert.ok(typeof s==='string'&&s.trim(),`text ${id} must be non-empty`);
- assert.ok(!seenText.has(id),`duplicate text id ${id}`);
- seenText.add(id);texts.push(id);if(within)container[id]=within;
- const fsPx=style.fontSize??PX.body;
- usedSizes.add(fsPx);
- return node('span',id,{fontSize:fsPx,lineHeight:1.2,color:P.ink,...style},s);
-};
-
-const iconIds=[],graphics=[];
-const cardFor=s=>{
- const isUpper=s.lane==='upper';
- const x=isUpper?row1X(s.col):ROW2_X[s.col];
- const y=isUpper?ROW1_Y:ROW2_Y;
- const w=isUpper?ROW1_W:ROW2_W;
- const isApproval=s.id==='merge';
- const stroke=isApproval?P.accent:P.rail;
- const iconColor=isApproval?P.accent:P.ink;
- const cid='card_'+s.id;
- iconIds.push('asset_'+s.id);
- graphics.push({id:'asset_'+s.id,height:MAIN_ICON,labelPx:PX.subhead});
- return box(cid,{position:'absolute',left:x,top:y,width:w,height:CARD_H,border:`${BW}px solid ${stroke}`,borderRadius:R,backgroundColor:P.surface},[
-  img('asset_'+s.id,ico(iconColor,icons[s.id],4.5),22,10,MAIN_ICON),
-  box('stepbox_'+s.id,{position:'absolute',left:w-24-80,top:24,width:80,justifyContent:'flex-end'},[
-   textNode(s.id+'_step',s.step,{fontSize:PX.section,fontWeight:700,letterSpacing:1.5,color:isApproval?P.accent:P.muted},cid)
-  ]),
-  box('body_'+s.id,{position:'absolute',left:22,top:78,width:w-44,flexDirection:'column',gap:6},[
-   textNode(s.id+'_title',s.title,{fontSize:PX.subhead,fontWeight:700,lineHeight:1.2,color:P.ink},cid),
-   textNode(s.id+'_desc',s.desc,{fontSize:PX.body,fontWeight:400,lineHeight:1.24,color:P.muted},cid)
-  ])
- ]);
-};
-
-// Unboxed recovery workbench items (AS-3 & AS-14: hairline-divided, no nested cards).
-const bayFor=s=>{
- const x=recX(s.col),y=REC_Y,bid='bay_'+s.id;
- iconIds.push('asset_'+s.id);
- graphics.push({id:'asset_'+s.id,height:REC_ICON,labelPx:PX.section});
- return box(bid,{position:'absolute',left:x,top:y,width:REC_W,height:REC_H},[
-  img('asset_'+s.id,ico(P.rail,icons[s.id],5.2),0,10,REC_ICON),
-  box('body_'+s.id,{position:'absolute',left:REC_ICON+18,top:8,width:REC_W-REC_ICON-24,flexDirection:'column',gap:8},[
-   textNode(s.id+'_title',s.title.toUpperCase(),{fontSize:PX.section,fontWeight:700,letterSpacing:1,color:P.ink},bid),
-   textNode(s.id+'_desc',s.desc,{fontSize:PX.body,fontWeight:400,lineHeight:1.25,color:P.muted},bid)
-  ])
- ]);
-};
-
-// Mechanical conveyor tracks, handoff arrows, approval gate, and dashed feedback rails.
-const svgParts=[];
-const arrowHead=(x,y,dir,color,len=14,half=9)=>{
- const pts={
-  r:[[x,y],[x-len,y-half],[x-len,y+half]],
-  l:[[x,y],[x+len,y-half],[x+len,y+half]],
-  d:[[x,y],[x-half,y-len],[x+half,y-len]],
-  u:[[x,y],[x-half,y+len],[x+half,y+len]]
- }[dir];
- return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${color}"/>`;
-};
-const pathLine=(d,color,w=3,dash='')=>`<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
-// Horizontal conveyor track segment between two cards (double rail + rollers + directional chevron).
-const conveyorSegment=(x1,x2,y,color)=>{
- const railTop=y-7,railBot=y+7;
- let out=pathLine(`M ${x1} ${railTop} L ${x2-16} ${railTop}`,color,2.5);
- out+=pathLine(`M ${x1} ${railBot} L ${x2-16} ${railBot}`,color,2.5);
- for(let rx=x1+14;rx<x2-22;rx+=18)out+=`<line x1="${rx}" y1="${railTop}" x2="${rx}" y2="${railBot}" stroke="${P.rule}" stroke-width="2"/>`;
- out+=arrowHead(x2,y,'r',color,16,10);
- return out;
-};
-
-// Row 1 conveyor handoffs: 01->02->03->04->05
-const r1MidY=ROW1_Y+CARD_H/2;
-for(let c=0;c<4;c++){
- const x1=row1X(c)+ROW1_W+4,x2=row1X(c+1)-6;
- svgParts.push(conveyorSegment(x1,x2,r1MidY,P.rail));
+const required=[
+ [opening.stations,['issue','conveyor','kickstart']],
+ [delivery.stations,['pickup','jog','qa','handoff','merge']],
+ [recovery.stations,['workhorse','antistall','unstuck']],
+ [record.issues,['a','b','c']]
+];
+for(const [group,ids] of required){
+ assert.deepEqual(group.map(item=>item.id),ids,`fixture must contain ${ids.join(', ')} in order`);
 }
-// Prep-only subtle boundary tick between 02 Conveyor and 03 Kickstart (contained cleanly within Row 1 height)
-const prepGateX=row1X(1)+ROW1_W+ROW1_GAP/2;
-svgParts.push(pathLine(`M ${prepGateX} ${ROW1_Y+8} L ${prepGateX} ${r1MidY-18}`,P.rule,2,'6 6'));
-svgParts.push(pathLine(`M ${prepGateX} ${r1MidY+18} L ${prepGateX} ${ROW1_Y+CARD_H-8}`,P.rule,2,'6 6'));
+assert.equal(record.id,'radar','fixture must contain the Radar shift record');
+const stages=[...opening.stations,...delivery.stations,record,...recovery.stations];
+for(const {id} of stages)assert.ok(icons[id],`no icon drawn for stage ${id}`);
 
-// Row 1 -> Row 2 conveyor transition: bottom of 05 Jog -> middle corridor -> top of 06 Independent QA
-const jogCx=row1X(4)+ROW1_W/2,qaCx=ROW2_X[0]+ROW2_W/2,turnY=776;
-svgParts.push(pathLine(`M ${jogCx} ${ROW1_Y+CARD_H+4} L ${jogCx} ${turnY} L ${qaCx} ${turnY} L ${qaCx} ${ROW2_Y-18}`,P.rail,5));
-svgParts.push(arrowHead(qaCx,ROW2_Y-4,'d',P.rail,18,11));
+const M=90, INNER=W-2*M;
+const CARD_Y=634, CARD_W=380, CARD_H=282, GAP=80;
+const recordY=1040, recordH=304;
+const stationX=index=>M+index*(CARD_W+GAP);
+const columnX=index=>M+index*740;
+const texts=[], containers={}, iconParents={}, graphics=[], usedSizes=new Set();
 
-// Row 2 conveyor handoffs: 06->07, 07-[APPROVAL GATE]->08, 08->09
-const r2MidY=ROW2_Y+CARD_H/2;
-svgParts.push(conveyorSegment(ROW2_X[0]+ROW2_W+4,ROW2_X[1]-6,r2MidY,P.rail));
-// Gated crossing from 07 PR Handoff to 08 Merge & Reconcile (unobstructed conveyor crossing below gate text at x = 1200)
-const gateTrackY=ROW2_Y+196;
-svgParts.push(pathLine(`M ${GATE_CX} ${ROW2_Y+160} L ${GATE_CX} ${gateTrackY-20}`,P.accent,3,'6 6'));
-svgParts.push(pathLine(`M ${GATE_CX} ${gateTrackY+20} L ${GATE_CX} ${ROW2_Y+CARD_H-2}`,P.accent,3,'6 6'));
-svgParts.push(pathLine(`M ${ROW2_X[1]+ROW2_W+4} ${gateTrackY-6} L ${GATE_CX-10} ${gateTrackY-6}`,P.rail,2.5));
-svgParts.push(pathLine(`M ${ROW2_X[1]+ROW2_W+4} ${gateTrackY+6} L ${GATE_CX-10} ${gateTrackY+6}`,P.rail,2.5));
-for(let rx=ROW2_X[1]+ROW2_W+18;rx<GATE_CX-18;rx+=18)svgParts.push(`<line x1="${rx}" y1="${gateTrackY-6}" x2="${rx}" y2="${gateTrackY+6}" stroke="${P.rule}" stroke-width="2"/>`);
-// Vertical approval latch post right at the crossing
-svgParts.push(`<line x1="${GATE_CX}" y1="${gateTrackY-16}" x2="${GATE_CX}" y2="${gateTrackY+16}" stroke="${P.accent}" stroke-width="5" stroke-linecap="round"/>`);
-svgParts.push(pathLine(`M ${GATE_CX+10} ${gateTrackY-6} L ${ROW2_X[2]-20} ${gateTrackY-6}`,P.accent,2.5));
-svgParts.push(pathLine(`M ${GATE_CX+10} ${gateTrackY+6} L ${ROW2_X[2]-20} ${gateTrackY+6}`,P.accent,2.5));
-for(let rx=GATE_CX+22;rx<ROW2_X[2]-24;rx+=18)svgParts.push(`<line x1="${rx}" y1="${gateTrackY-6}" x2="${rx}" y2="${gateTrackY+6}" stroke="${P.rule}" stroke-width="2"/>`);
-svgParts.push(arrowHead(ROW2_X[2]-4,gateTrackY,'r',P.accent,16,10));
-// 08 -> 09 standard conveyor handoff
-svgParts.push(conveyorSegment(ROW2_X[2]+ROW2_W+4,ROW2_X[3]-6,r2MidY,P.rail));
+function label(id,copy,style={},parent){
+ assert.ok(typeof copy==='string'&&copy.trim(),`text ${id} must be non-empty`);
+ assert.ok(!texts.includes(id),`duplicate text id ${id}`);
+ texts.push(id);
+ if(parent)containers[id]=parent;
+ const fontSize=style.fontSize??PX.body;
+ usedSizes.add(fontSize);
+ return node('span',id,{fontSize,lineHeight:1.18,color:P.ink,...style},copy.replaceAll('\n',' '));
+}
 
-// Overhead dashed feedback loop: 05 Jog (revalidates at pickup) -> 02 Conveyor (stale-prep refresh)
-const convCx=row1X(1)+ROW1_W/2,refreshY=424;
-svgParts.push(pathLine(`M ${jogCx} ${ROW1_Y-4} L ${jogCx} ${refreshY} L ${convCx} ${refreshY} L ${convCx} ${ROW1_Y-16}`,P.accent,4,'13 10'));
-svgParts.push(arrowHead(convCx,ROW1_Y-4,'d',P.accent,17,10));
+function icon(id,parent,x,y,size,labelPx,color=P.ink){
+ const assetId='asset_'+id;
+ iconParents[assetId]=parent;
+ graphics.push({height:size,labelPx});
+ return img(assetId,ico(color,icons[id]),x,y,size);
+}
 
-// Bottom-left dashed next-cycle feedback loop: 09 Radar & Closeout -> left margin -> 01 Selected Issue
-const radarCx=ROW2_X[3]+ROW2_W/2,cycleY=1150,leftBusX=44;
-svgParts.push(pathLine(`M ${radarCx} ${ROW2_Y+CARD_H+4} L ${radarCx} ${cycleY} L ${leftBusX} ${cycleY} L ${leftBusX} ${r1MidY} L ${M-16} ${r1MidY}`,P.rail,3.5,'13 10'));
-svgParts.push(arrowHead(M-4,r1MidY,'r',P.rail,14,9));
+function position(left,top,width,height){
+ return {position:'absolute',left,top,width,...(height===undefined?{}:{height})};
+}
 
-// Right-gutter dashed recovery bus: leaves Recovery Lane header cue -> rises cleanly up right margin -> re-drives 05 Jog
-const rightBusX=W-44,recBusY=REC_HDR_Y+22;
-svgParts.push(pathLine(`M ${M+USABLE_W+10} ${recBusY} L ${rightBusX} ${recBusY} L ${rightBusX} ${r1MidY} L ${row1X(4)+ROW1_W+16} ${r1MidY}`,P.muted,3.5,'9 9'));
-svgParts.push(arrowHead(row1X(4)+ROW1_W+4,r1MidY,'l',P.muted,14,9));
+function group(item,x,y,width,height,{compact=false,card=false,accent=false}={}){
+ const {id,title,desc}=item;
+ const size=compact?50:58;
+ const fontSize=compact?PX.section:PX.subhead;
+ const heading={fontSize,fontWeight:700,lineHeight:1.2};
+ const body={color:P.muted,lineHeight:1.16};
+ const border=card?{border:`${BW}px solid ${accent?P.accent:P.rail}`,borderRadius:R,backgroundColor:P.surface}:{};
+ return box(id,{...position(x,y,width,height),...border},[
+  icon(id,id,card?22:0,card?10:0,size,fontSize,accent?P.accent:P.ink),
+  ...(item.marker?[box(null,{...position(94,12,width-118),justifyContent:'flex-end'},[
+   label(id+'_marker',item.marker,{fontSize:PX.section,fontWeight:700,color:accent||id==='pickup'?P.accent:P.rail},id)
+  ])]:[]),
+  box(null,{
+   ...position(card?22:size+18,card?64:5,card?width-44:width-size-26),
+   flexDirection:'column',gap:8
+  },[
+   label(id+'_title',title,heading,id),
+   label(id+'_desc',desc,body,id)
+  ])
+ ]);
+}
 
-// Subtle hairline column dividers for the unboxed header guardrails and recovery workbench
-svgParts.push(`<line x1="1786" y1="54" x2="1786" y2="302" stroke="${P.rule}" stroke-width="2"/>`);
-svgParts.push(`<line x1="${recX(1)-REC_GAP/2}" y1="${REC_Y+6}" x2="${recX(1)-REC_GAP/2}" y2="${REC_Y+REC_H-8}" stroke="${P.rule}" stroke-width="2"/>`);
-svgParts.push(`<line x1="${recX(2)-REC_GAP/2}" y1="${REC_Y+6}" x2="${recX(2)-REC_GAP/2}" y2="${REC_Y+REC_H-8}" stroke="${P.rule}" stroke-width="2"/>`);
+const rail=[];
+function line(d,color=P.rail,width=4,dash=''){
+ rail.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`);
+}
+function arrow(x,y,dir,color=P.rail){
+ const points=dir==='right'?[[x,y],[x-17,y-10],[x-17,y+10]]:[[x,y],[x+17,y-10],[x+17,y+10]];
+ rail.push(`<polygon points="${points.map(point=>point.join(',')).join(' ')}" fill="${color}"/>`);
+}
 
-const trackLayer=svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${svgParts.join('')}</svg>`);
+for(let i=0;i<delivery.stations.length-1;i++){
+ const x1=stationX(i)+CARD_W+4, x2=stationX(i+1)-6;
+ const y=CARD_Y+139;
+ const color=i===3?P.accent:P.rail;
+ for(const dy of [-7,7])line(`M ${x1} ${y+dy} H ${x2-16}`,color,3);
+ for(let x=x1+10;x<x2-20;x+=15)line(`M ${x} ${y-7} V ${y+7}`,P.rule,2);
+ arrow(x2,y,'right',color);
+}
+
+// Stale work diverts below the belt and must return to its pickup check.
+line(`M 332 ${CARD_Y+CARD_H+3} V 1019 H 49 V 773 H ${M-22}`,P.accent,4,'13 10');
+arrow(M-5,773,'right',P.accent);
+// The closeout record feeds the next start of day through a distinct perimeter return.
+line(`M ${W-M+4} 1091 H 2353 V 365 H 2020`,P.rail,3.5,'13 10');
+arrow(2004,365,'left');
+for(const y of [329,560,1361,1530])line(`M ${M} ${y} H ${W-M}`,P.rule,2);
+const trackLayer=svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${rail.join('')}</svg>`);
 
 const children=[img('tracks',trackLayer,0,0,W,H)];
-
-// Header: editorial title block (left) + unboxed operating guarantees column (right)
-children.push(box('header',{position:'absolute',left:M,top:20,width:1670,flexDirection:'column',gap:4},[
- textNode('eyebrow',fixture.eyebrow,{fontSize:PX.section,fontWeight:700,letterSpacing:2,lineHeight:1.2,color:P.accent}),
- textNode('title',fixture.title,{fontSize:PX.headline,fontWeight:700,lineHeight:1.2,letterSpacing:-1,color:P.ink}),
- textNode('subtitle',fixture.subtitle,{fontSize:PX.subhead,fontWeight:400,lineHeight:1.2,color:P.muted})
-]));
-children.push(box('guardrails',{position:'absolute',left:1810,top:52,width:500,flexDirection:'column',gap:14},[
- textNode('guard_title',fixture.guardrails.title,{fontSize:PX.section,fontWeight:700,letterSpacing:1.4,lineHeight:1.2,color:P.ink},'guardrails'),
- ...fixture.guardrails.items.map((line,i)=>textNode(`guard_${i}`,line,{fontSize:PX.body,fontWeight:400,lineHeight:1.24,color:P.muted},'guardrails'))
-]));
-children.push(box('header_rule',{position:'absolute',left:M,top:328,width:USABLE_W,height:2,backgroundColor:P.rule},[]));
-
-// Lane headers and edge annotations
-children.push(box('lane_upper_box',{position:'absolute',left:M,top:340,width:1100},[
- textNode('lane_upper',lanes.upper.label,{fontSize:PX.section,fontWeight:700,letterSpacing:1.4,color:lanes.upper.color})
-]));
-children.push(box('edgebox_refresh',{position:'absolute',left:960,top:374,width:1240,justifyContent:'center'},[
- textNode('edge_refresh',fixture.edges.refresh,{fontSize:PX.body,fontWeight:700,color:P.accent})
-]));
-children.push(box('edgebox_prep',{position:'absolute',left:row1X(1),top:719,width:760},[
- textNode('edge_prep',fixture.edges.prepNote,{fontSize:PX.body,fontWeight:400,color:P.muted})
-]));
-children.push(box('lane_lower_box',{position:'absolute',left:350,top:794,width:1400},[
- textNode('lane_lower',lanes.lower.label,{fontSize:PX.section,fontWeight:700,letterSpacing:1.4,color:lanes.lower.color})
-]));
-
-// Approval gate label centered cleanly in the upper crossing at x = 1200 between 07 PR Handoff and 08 Merge & Reconcile
-children.push(box('gate_box',{position:'absolute',left:GATE_CX-122,top:ROW2_Y+12,width:244,height:156,flexDirection:'column',alignItems:'center',justifyContent:'center',gap:6},[
- textNode('edge_gate_title',fixture.edges.gateTitle,{fontSize:PX.section,fontWeight:700,letterSpacing:1.2,color:P.accent,textAlign:'center'},'gate_box'),
- textNode('edge_gate_note',fixture.edges.gateNote,{fontSize:PX.body,fontWeight:400,lineHeight:1.18,color:P.muted,textAlign:'center'},'gate_box')
-]));
-
-// Next-cycle return rail label
-children.push(box('edgebox_cycle',{position:'absolute',left:1080,top:1162,width:1010,justifyContent:'flex-end'},[
- textNode('edge_cycle',fixture.edges.nextCycle,{fontSize:PX.body,fontWeight:400,color:P.muted})
-]));
-
-// Main stages (01-09) and Recovery workbench items
-for(const s of stages){
- children.push(s.lane==='recovery'?bayFor(s):cardFor(s));
-}
-
-// Recovery & Support Lane divider and heading
-children.push(box('recovery_rule',{position:'absolute',left:M,top:REC_RULE_Y,width:USABLE_W,height:2,backgroundColor:P.rule},[]));
-children.push(box('recovery_header',{position:'absolute',left:M,top:REC_HDR_Y,width:USABLE_W,justifyContent:'space-between',alignItems:'center'},[
- textNode('lane_recovery',lanes.recovery.label,{fontSize:PX.section,fontWeight:700,letterSpacing:1.4,color:lanes.recovery.color}),
- textNode('lane_recovery_cue',lanes.recovery.cue,{fontSize:PX.body,fontWeight:700,color:P.muted})
-]));
-
-// Footer (rule at H - 160 = 1500, block at H - 132 = 1528)
-children.push(box('footer_rule',{position:'absolute',left:M,top:FOOTER_RULE_Y,width:USABLE_W,height:2,backgroundColor:P.rail},[]));
-children.push(box('footer',{position:'absolute',left:M,top:FOOTER_Y,width:USABLE_W,flexDirection:'column',gap:10},[
- box('footer_summary',{width:USABLE_W,justifyContent:'space-between',alignItems:'center'},[
-  textNode('footer_message',fixture.footerMessage,{fontSize:PX.section,fontWeight:700,letterSpacing:1.2,color:P.ink}),
-  textNode('footer_credit','XYZ LAYOUT ENGINE',{fontSize:PX.body,fontWeight:700,letterSpacing:1.6,color:P.muted})
+children.push(
+ box('header',{...position(M,20,INNER),flexDirection:'column',gap:4},[
+  label('eyebrow',fixture.eyebrow,{fontSize:PX.section,fontWeight:700,letterSpacing:2,color:P.accent}),
+  label('title',fixture.title,{fontSize:PX.headline,fontWeight:700,lineHeight:1.2,letterSpacing:-1}),
+  label('subtitle',fixture.subtitle,{fontSize:PX.subhead,color:P.muted})
  ]),
- textNode('scale_note',fixture.disclaimer,{fontSize:PX.body,fontWeight:400,color:P.muted})
+ box('opening_title_box',position(M,331,760),[
+  label('opening_title',opening.label,{fontSize:PX.subhead,fontWeight:700})
+ ]),
+ box('resume_box',{...position(1380,340,604),justifyContent:'flex-end'},[
+  label('resume',opening.resume,{fontSize:PX.section,fontWeight:700,color:P.rail})
+ ]),
+ ...opening.stations.map((item,i)=>group(item,columnX(i),398,710,159,{compact:true})),
+ box('delivery_title_box',position(M,564,760),[
+  label('delivery_title',delivery.label,{fontSize:PX.subhead,fontWeight:700})
+ ]),
+ ...delivery.stations.map((item,i)=>group(item,stationX(i),CARD_Y,CARD_W,CARD_H,{card:true,accent:item.id==='merge'})),
+ box('hold_box',{...position(363,927,840,102),flexDirection:'column',gap:1},[
+  label('hold',delivery.hold,{fontSize:PX.section,fontWeight:700,color:P.accent},'hold_box'),
+  label('refresh',delivery.refresh,{color:P.muted},'hold_box')
+ ]),
+ box('limits_box',{...position(1420,927,890,102),flexDirection:'column',gap:1},[
+  label('stop',delivery.stop,{fontSize:PX.section,fontWeight:700,color:P.ink},'limits_box'),
+  label('limits',delivery.limits,{color:P.muted},'limits_box')
+ ])
+);
+
+children.push(box('shift_record',{
+ ...position(M,recordY,INNER,recordH),
+ borderRadius:R,backgroundColor:P.ink
+},[
+ icon(record.id,'shift_record',37,23,58,PX.subhead,P.surface),
+ box('record_header',{...position(110,22,2026),alignItems:'center',gap:32},[
+  label('record_title',record.title,{fontSize:PX.subhead,fontWeight:700,color:P.surface},'shift_record'),
+  label('record_desc',record.desc,{color:P.surface},'shift_record')
+ ]),
+ ...record.issues.map((issue,i)=>box('record_'+issue.id,{
+  ...position(38+i*722,112,674,190),borderTop:`2px solid ${P.rule}`,paddingTop:16,
+  flexDirection:'column',gap:6
+ },[
+  label('record_'+issue.id+'_title',issue.title,{fontSize:PX.subhead,fontWeight:700,color:P.surface},'record_'+issue.id),
+  label('record_'+issue.id+'_desc',issue.desc,{color:P.surface},'record_'+issue.id)
+ ]))
 ]));
+children.push(
+ box('recovery_title_box',position(M,1370,INNER),[
+  label('recovery_title',recovery.label,{fontSize:PX.section,fontWeight:700,color:P.muted})
+ ]),
+ ...recovery.stations.map((item,i)=>group(item,columnX(i),1419,710,110,{compact:true})),
+ box('footer',{...position(M,1546,INNER,85),justifyContent:'space-between'},[
+  label('scale_note',fixture.disclaimer,{color:P.muted},'footer'),
+  label('footer_credit',fixture.credit,{fontWeight:700,letterSpacing:1.4,color:P.muted},'footer')
+ ])
+);
 
 const scene=box('canvas',{position:'relative',width:W,height:H,backgroundColor:P.ground,fontFamily:'Barlow Condensed',fontFeatureSettings:'"calt" 0,"liga" 0',fontVariantLigatures:'none',overflow:'hidden'},children);
 
@@ -283,7 +217,7 @@ try{
 const findings=[];
 // Chromium measures the rendered text range; Satori reports the allocated span width.
 const titleBox=chromiumResult.textBoxes.title;
-const maxGraphic=Math.max(CARD_H,...graphics.map(g=>g.height));
+const maxGraphic=Math.max(recordH,CARD_H,...graphics.map(g=>g.height));
 const minIconLabelRatio=Math.min(...graphics.map(g=>g.labelPx/g.height));
 const as12={
  S,px:PX,distinctSizes:[...usedSizes].sort((a,b)=>b-a),
@@ -311,30 +245,26 @@ const inside=(b,o,t=1)=>b.x>=o.x-t&&b.y>=o.y-t&&b.x+b.width<=o.x+o.width+t&&b.y+
 const canvas={x:0,y:0,width:W,height:H};
 const backends={satori:{text:result.textBoxes,bounds:result.bounds},chromium:{text:chromiumResult.textBoxes,bounds:chromiumResult.bounds}};
 const expectedText=[
- ...stages.flatMap(s=>s.lane==='recovery'?[s.id+'_title',s.id+'_desc']:[s.id+'_step',s.id+'_title',s.id+'_desc']),
- 'eyebrow','title','subtitle','guard_title',...fixture.guardrails.items.map((_,i)=>`guard_${i}`),
- 'lane_upper','lane_lower','lane_recovery','lane_recovery_cue',
- 'edge_refresh','edge_prep','edge_gate_title','edge_gate_note','edge_cycle',
- 'footer_message','footer_credit','scale_note'
+ 'eyebrow','title','subtitle','opening_title','resume','delivery_title','hold','refresh','stop','limits',
+ 'record_title','record_desc','recovery_title','scale_note','footer_credit',
+ ...stages.filter(item=>item.id!==record.id).flatMap(({id})=>[id+'_title',id+'_desc']),
+ ...record.issues.flatMap(({id})=>['record_'+id+'_title','record_'+id+'_desc']),
+ 'pickup_marker','jog_marker','handoff_marker','merge_marker'
 ];
-for(const id of expectedText)if(!texts.includes(id))findings.push({id,reason:'required text id missing from scene'});
-assert.ok(texts.length>=expectedText.length&&texts.length>0,'scene must contain the required text ids');
+assert.deepEqual([...texts].sort(),expectedText.sort(),'scene must contain exactly the required text ids');
 
 for(const [name,b] of Object.entries(backends)){
  for(const id of texts){
   const t=b.text[id];
   if(!finite(t)){findings.push({id,backend:name,reason:'missing or non-finite text geometry'});continue}
   if(!inside(t,canvas,.5))findings.push({id,backend:name,reason:'text outside canvas',box:t});
-  const c=container[id];
+  const c=containers[id];
   if(c){const cb=b.bounds[c];if(!finite(cb))findings.push({id,backend:name,reason:'missing container geometry',container:c});else if(!inside(t,cb,1.5))findings.push({id,backend:name,reason:'text escapes its container',container:c,box:t,containerBox:cb})}
  }
- for(const id of iconIds){
-  const sid=id.slice(6);
-  const st=stages.find(x=>x.id===sid);
-  const parentId=(st.lane==='recovery'?'bay_':'card_')+sid;
+ for(const [id,parentId] of Object.entries(iconParents)){
   const ib=b.bounds[id],cb=b.bounds[parentId];
-  if(!finite(ib))findings.push({id,backend:name,reason:'missing or non-finite icon geometry'});
-  else if(!inside(ib,canvas,.5)||(finite(cb)&&!inside(ib,cb,1)))findings.push({id,backend:name,reason:'icon outside canvas or card',box:ib});
+  if(!finite(ib)||!finite(cb))findings.push({id,backend:name,reason:'missing or non-finite icon or container geometry'});
+  else if(!inside(ib,canvas,.5)||!inside(ib,cb,1))findings.push({id,backend:name,reason:'icon outside canvas or card',box:ib});
  }
  for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++){
   const a=b.text[texts[i]],c=b.text[texts[j]];
@@ -369,20 +299,18 @@ const {renderAccessiblePdf,writeAll,summarize}=await import(new URL('tools/pdf.m
 const pdfSpec={
  title:fixture.title,lang:'en',
  headings:{
-  title:'h1',
-  guard_title:'h2',lane_upper:'h2',lane_lower:'h2',edge_gate_title:'h2',lane_recovery:'h2',
-  ...Object.fromEntries(stages.map(s=>[s.id+'_title','h3']))
+  title:'h1',opening_title:'h2',delivery_title:'h2',record_title:'h2',recovery_title:'h2',
+  ...Object.fromEntries(stages.filter(item=>item.id!==record.id).map(({id})=>[id+'_title','h3'])),
+  ...Object.fromEntries(record.issues.map(({id})=>['record_'+id+'_title','h3']))
  },
  images:{
-  ...Object.fromEntries(stages.map(s=>['asset_'+s.id,''])),
-  tracks:'Conveyor flow schematic: selected GitHub issue (01) enters Conveyor (02) for preparation only, then Kickstart (03), Flywheel (04), and serial execution in Jog (05), which revalidates at pickup and loops back to Conveyor along a dashed refresh rail if preparation is stale. Jog hands off to Independent QA (06) and PR Handoff (07), where live-repository Flywheel ends. A prominent approval gate enforces exact-head approval before a separately authorized Merge & Reconcile receiver (08) lands work and Radar & Closeout (09) measures outcomes to feed the next cycle. Beneath a hairline divider, an off-line Recovery & Support Lane (Workhorse, Anti-Stall, Unstuck) connects back via a dashed bus to re-drive the primary engine when stalled.'
+  ...Object.fromEntries(stages.map(({id})=>['asset_'+id,''])),
+  tracks:'The diagram follows three example issues through one eight-hour shift. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record.'
  },
  order:[
-  'header','guardrails','tracks','lane_upper_box',
-  'card_issue','card_conveyor','edgebox_prep','card_kickstart','card_flywheel','card_jog','edgebox_refresh',
-  'lane_lower_box','card_qa','card_handoff','gate_box','card_merge','card_radar','edgebox_cycle',
-  'recovery_header','bay_workhorse','bay_antistall','bay_unstuck',
-  'footer','*'
+  'header','tracks','opening_title_box','resume_box',...opening.stations.map(({id})=>id),
+  'delivery_title_box',...delivery.stations.map(({id})=>id),'hold_box','limits_box',
+  'shift_record','recovery_title_box',...recovery.stations.map(({id})=>id),'footer','*'
  ]
 };
 const pdfBrowser=await chromium.launch({headless:true});
