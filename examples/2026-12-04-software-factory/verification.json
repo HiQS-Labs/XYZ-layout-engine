@@ -1,0 +1,1424 @@
+{
+  "renderer": "Shared root tools/render.mjs renderSatori / renderPlaywright functions; vendored Barlow Condensed fonts",
+  "generatedAt": "2026-12-05T07:25:54.817Z",
+  "width": 2400,
+  "height": 1660,
+  "as12": {
+    "S": 1660,
+    "px": {
+      "headline": 153,
+      "subhead": 53,
+      "section": 43,
+      "body": 38
+    },
+    "distinctSizes": [
+      153,
+      53,
+      43,
+      38
+    ],
+    "headlinePctOfS": 0.0922,
+    "bodyPctOfS": 0.0229,
+    "headlineToBody": 4.03,
+    "headlinePctOfWidth": 0.549,
+    "capHeightPx": 107.1,
+    "maxGraphicHeightPx": 258,
+    "maxGraphicToCap": 2.41,
+    "minIconLabelRatio": 0.828
+  },
+  "stages": [
+    "issue",
+    "conveyor",
+    "kickstart",
+    "flywheel",
+    "jog",
+    "qa",
+    "handoff",
+    "merge",
+    "radar",
+    "workhorse",
+    "antistall",
+    "unstuck"
+  ],
+  "imageNodes": [
+    "asset_issue",
+    "asset_conveyor",
+    "asset_kickstart",
+    "asset_flywheel",
+    "asset_jog",
+    "asset_qa",
+    "asset_handoff",
+    "asset_merge",
+    "asset_radar",
+    "asset_workhorse",
+    "asset_antistall",
+    "asset_unstuck"
+  ],
+  "textIds": [
+    "eyebrow",
+    "title",
+    "subtitle",
+    "guard_title",
+    "guard_0",
+    "guard_1",
+    "guard_2",
+    "lane_upper",
+    "edge_refresh",
+    "edge_prep",
+    "lane_lower",
+    "edge_gate_title",
+    "edge_gate_note",
+    "edge_cycle",
+    "issue_step",
+    "issue_title",
+    "issue_desc",
+    "conveyor_step",
+    "conveyor_title",
+    "conveyor_desc",
+    "kickstart_step",
+    "kickstart_title",
+    "kickstart_desc",
+    "flywheel_step",
+    "flywheel_title",
+    "flywheel_desc",
+    "jog_step",
+    "jog_title",
+    "jog_desc",
+    "qa_step",
+    "qa_title",
+    "qa_desc",
+    "handoff_step",
+    "handoff_title",
+    "handoff_desc",
+    "merge_step",
+    "merge_title",
+    "merge_desc",
+    "radar_step",
+    "radar_title",
+    "radar_desc",
+    "workhorse_title",
+    "workhorse_desc",
+    "antistall_title",
+    "antistall_desc",
+    "unstuck_title",
+    "unstuck_desc",
+    "lane_recovery",
+    "lane_recovery_cue",
+    "footer_message",
+    "footer_credit",
+    "scale_note"
+  ],
+  "artifactDigests": {
+    "png": "f813fc9eafe663ba011b45f2ef6261c7c0c2b84c1d3035b84eec18796a9b7838",
+    "svg": "0d88c8173a6994d2f89df866eec4391bfa75f91a05aaf1844d961d6abb5c4056",
+    "html": "b1db2c7752da738bacc012f0ec6597c42cc2572f0b7001e759aedee8e2c8a1b0",
+    "chromiumPng": "ffbc537471991af44ac4bb0d811fc0a0f56118f77ca613acd09b1460266379ef"
+  },
+  "satoriBounds": {
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 1660
+    },
+    "tracks": {
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 1660
+    },
+    "header": {
+      "x": 90,
+      "y": 20,
+      "width": 1670,
+      "height": 308
+    },
+    "eyebrow": {
+      "x": 90,
+      "y": 20,
+      "width": 1670,
+      "height": 52
+    },
+    "title": {
+      "x": 90,
+      "y": 76,
+      "width": 1670,
+      "height": 184
+    },
+    "subtitle": {
+      "x": 90,
+      "y": 264,
+      "width": 1670,
+      "height": 64
+    },
+    "guardrails": {
+      "x": 1810,
+      "y": 52,
+      "width": 500,
+      "height": 235
+    },
+    "guard_title": {
+      "x": 1810,
+      "y": 52,
+      "width": 500,
+      "height": 52
+    },
+    "guard_0": {
+      "x": 1810,
+      "y": 118,
+      "width": 500,
+      "height": 47
+    },
+    "guard_1": {
+      "x": 1810,
+      "y": 179,
+      "width": 500,
+      "height": 47
+    },
+    "guard_2": {
+      "x": 1810,
+      "y": 240,
+      "width": 500,
+      "height": 47
+    },
+    "header_rule": {
+      "x": 90,
+      "y": 328,
+      "width": 2220,
+      "height": 2
+    },
+    "lane_upper_box": {
+      "x": 90,
+      "y": 340,
+      "width": 1100,
+      "height": 52
+    },
+    "lane_upper": {
+      "x": 90,
+      "y": 340,
+      "width": 562,
+      "height": 52
+    },
+    "edgebox_refresh": {
+      "x": 960,
+      "y": 374,
+      "width": 1240,
+      "height": 46
+    },
+    "edge_refresh": {
+      "x": 1311,
+      "y": 374,
+      "width": 539,
+      "height": 46
+    },
+    "edgebox_prep": {
+      "x": 549,
+      "y": 719,
+      "width": 760,
+      "height": 46
+    },
+    "edge_prep": {
+      "x": 549,
+      "y": 719,
+      "width": 517,
+      "height": 46
+    },
+    "lane_lower_box": {
+      "x": 350,
+      "y": 794,
+      "width": 1400,
+      "height": 52
+    },
+    "lane_lower": {
+      "x": 350,
+      "y": 794,
+      "width": 423,
+      "height": 52
+    },
+    "gate_box": {
+      "x": 1078,
+      "y": 872,
+      "width": 244,
+      "height": 156
+    },
+    "edge_gate_title": {
+      "x": 1117,
+      "y": 876,
+      "width": 167,
+      "height": 52
+    },
+    "edge_gate_note": {
+      "x": 1078,
+      "y": 934,
+      "width": 244,
+      "height": 90
+    },
+    "edgebox_cycle": {
+      "x": 1080,
+      "y": 1162,
+      "width": 1010,
+      "height": 46
+    },
+    "edge_cycle": {
+      "x": 1680,
+      "y": 1162,
+      "width": 410,
+      "height": 46
+    },
+    "card_issue": {
+      "x": 90,
+      "y": 456,
+      "width": 384,
+      "height": 258
+    },
+    "asset_issue": {
+      "x": 114,
+      "y": 468,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_issue": {
+      "x": 372,
+      "y": 482,
+      "width": 80,
+      "height": 52
+    },
+    "issue_step": {
+      "x": 418,
+      "y": 482,
+      "width": 34,
+      "height": 52
+    },
+    "body_issue": {
+      "x": 114,
+      "y": 536,
+      "width": 340,
+      "height": 164
+    },
+    "issue_title": {
+      "x": 114,
+      "y": 536,
+      "width": 340,
+      "height": 64
+    },
+    "issue_desc": {
+      "x": 114,
+      "y": 606,
+      "width": 340,
+      "height": 94
+    },
+    "card_conveyor": {
+      "x": 549,
+      "y": 456,
+      "width": 384,
+      "height": 258
+    },
+    "asset_conveyor": {
+      "x": 573,
+      "y": 468,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_conveyor": {
+      "x": 831,
+      "y": 482,
+      "width": 80,
+      "height": 52
+    },
+    "conveyor_step": {
+      "x": 871,
+      "y": 482,
+      "width": 40,
+      "height": 52
+    },
+    "body_conveyor": {
+      "x": 573,
+      "y": 536,
+      "width": 340,
+      "height": 164
+    },
+    "conveyor_title": {
+      "x": 573,
+      "y": 536,
+      "width": 340,
+      "height": 64
+    },
+    "conveyor_desc": {
+      "x": 573,
+      "y": 606,
+      "width": 340,
+      "height": 94
+    },
+    "card_kickstart": {
+      "x": 1008,
+      "y": 456,
+      "width": 384,
+      "height": 258
+    },
+    "asset_kickstart": {
+      "x": 1032,
+      "y": 468,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_kickstart": {
+      "x": 1290,
+      "y": 482,
+      "width": 80,
+      "height": 52
+    },
+    "kickstart_step": {
+      "x": 1330,
+      "y": 482,
+      "width": 40,
+      "height": 52
+    },
+    "body_kickstart": {
+      "x": 1032,
+      "y": 536,
+      "width": 340,
+      "height": 164
+    },
+    "kickstart_title": {
+      "x": 1032,
+      "y": 536,
+      "width": 340,
+      "height": 64
+    },
+    "kickstart_desc": {
+      "x": 1032,
+      "y": 606,
+      "width": 340,
+      "height": 94
+    },
+    "card_flywheel": {
+      "x": 1467,
+      "y": 456,
+      "width": 384,
+      "height": 258
+    },
+    "asset_flywheel": {
+      "x": 1491,
+      "y": 468,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_flywheel": {
+      "x": 1749,
+      "y": 482,
+      "width": 80,
+      "height": 52
+    },
+    "flywheel_step": {
+      "x": 1787,
+      "y": 482,
+      "width": 42,
+      "height": 52
+    },
+    "body_flywheel": {
+      "x": 1491,
+      "y": 536,
+      "width": 340,
+      "height": 164
+    },
+    "flywheel_title": {
+      "x": 1491,
+      "y": 536,
+      "width": 340,
+      "height": 64
+    },
+    "flywheel_desc": {
+      "x": 1491,
+      "y": 606,
+      "width": 340,
+      "height": 94
+    },
+    "card_jog": {
+      "x": 1926,
+      "y": 456,
+      "width": 384,
+      "height": 258
+    },
+    "asset_jog": {
+      "x": 1950,
+      "y": 468,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_jog": {
+      "x": 2208,
+      "y": 482,
+      "width": 80,
+      "height": 52
+    },
+    "jog_step": {
+      "x": 2248,
+      "y": 482,
+      "width": 40,
+      "height": 52
+    },
+    "body_jog": {
+      "x": 1950,
+      "y": 536,
+      "width": 340,
+      "height": 164
+    },
+    "jog_title": {
+      "x": 1950,
+      "y": 536,
+      "width": 340,
+      "height": 64
+    },
+    "jog_desc": {
+      "x": 1950,
+      "y": 606,
+      "width": 340,
+      "height": 94
+    },
+    "card_qa": {
+      "x": 90,
+      "y": 860,
+      "width": 440,
+      "height": 258
+    },
+    "asset_qa": {
+      "x": 114,
+      "y": 872,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_qa": {
+      "x": 428,
+      "y": 886,
+      "width": 80,
+      "height": 52
+    },
+    "qa_step": {
+      "x": 468,
+      "y": 886,
+      "width": 40,
+      "height": 52
+    },
+    "body_qa": {
+      "x": 114,
+      "y": 940,
+      "width": 396,
+      "height": 164
+    },
+    "qa_title": {
+      "x": 114,
+      "y": 940,
+      "width": 396,
+      "height": 64
+    },
+    "qa_desc": {
+      "x": 114,
+      "y": 1010,
+      "width": 396,
+      "height": 94
+    },
+    "card_handoff": {
+      "x": 620,
+      "y": 860,
+      "width": 440,
+      "height": 258
+    },
+    "asset_handoff": {
+      "x": 644,
+      "y": 872,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_handoff": {
+      "x": 958,
+      "y": 886,
+      "width": 80,
+      "height": 52
+    },
+    "handoff_step": {
+      "x": 999,
+      "y": 886,
+      "width": 39,
+      "height": 52
+    },
+    "body_handoff": {
+      "x": 644,
+      "y": 940,
+      "width": 396,
+      "height": 164
+    },
+    "handoff_title": {
+      "x": 644,
+      "y": 940,
+      "width": 396,
+      "height": 64
+    },
+    "handoff_desc": {
+      "x": 644,
+      "y": 1010,
+      "width": 396,
+      "height": 94
+    },
+    "card_merge": {
+      "x": 1340,
+      "y": 860,
+      "width": 440,
+      "height": 258
+    },
+    "asset_merge": {
+      "x": 1364,
+      "y": 872,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_merge": {
+      "x": 1678,
+      "y": 886,
+      "width": 80,
+      "height": 52
+    },
+    "merge_step": {
+      "x": 1718,
+      "y": 886,
+      "width": 40,
+      "height": 52
+    },
+    "body_merge": {
+      "x": 1364,
+      "y": 940,
+      "width": 396,
+      "height": 164
+    },
+    "merge_title": {
+      "x": 1364,
+      "y": 940,
+      "width": 396,
+      "height": 64
+    },
+    "merge_desc": {
+      "x": 1364,
+      "y": 1010,
+      "width": 396,
+      "height": 94
+    },
+    "card_radar": {
+      "x": 1870,
+      "y": 860,
+      "width": 440,
+      "height": 258
+    },
+    "asset_radar": {
+      "x": 1894,
+      "y": 872,
+      "width": 64,
+      "height": 64
+    },
+    "stepbox_radar": {
+      "x": 2208,
+      "y": 886,
+      "width": 80,
+      "height": 52
+    },
+    "radar_step": {
+      "x": 2248,
+      "y": 886,
+      "width": 40,
+      "height": 52
+    },
+    "body_radar": {
+      "x": 1894,
+      "y": 940,
+      "width": 396,
+      "height": 164
+    },
+    "radar_title": {
+      "x": 1894,
+      "y": 940,
+      "width": 396,
+      "height": 64
+    },
+    "radar_desc": {
+      "x": 1894,
+      "y": 1010,
+      "width": 396,
+      "height": 94
+    },
+    "bay_workhorse": {
+      "x": 90,
+      "y": 1296,
+      "width": 700,
+      "height": 180
+    },
+    "asset_workhorse": {
+      "x": 90,
+      "y": 1306,
+      "width": 50,
+      "height": 50
+    },
+    "body_workhorse": {
+      "x": 158,
+      "y": 1304,
+      "width": 626,
+      "height": 108
+    },
+    "workhorse_title": {
+      "x": 158,
+      "y": 1304,
+      "width": 626,
+      "height": 52
+    },
+    "workhorse_desc": {
+      "x": 158,
+      "y": 1364,
+      "width": 626,
+      "height": 48
+    },
+    "bay_antistall": {
+      "x": 850,
+      "y": 1296,
+      "width": 700,
+      "height": 180
+    },
+    "asset_antistall": {
+      "x": 850,
+      "y": 1306,
+      "width": 50,
+      "height": 50
+    },
+    "body_antistall": {
+      "x": 918,
+      "y": 1304,
+      "width": 626,
+      "height": 108
+    },
+    "antistall_title": {
+      "x": 918,
+      "y": 1304,
+      "width": 626,
+      "height": 52
+    },
+    "antistall_desc": {
+      "x": 918,
+      "y": 1364,
+      "width": 626,
+      "height": 48
+    },
+    "bay_unstuck": {
+      "x": 1610,
+      "y": 1296,
+      "width": 700,
+      "height": 180
+    },
+    "asset_unstuck": {
+      "x": 1610,
+      "y": 1306,
+      "width": 50,
+      "height": 50
+    },
+    "body_unstuck": {
+      "x": 1678,
+      "y": 1304,
+      "width": 626,
+      "height": 156
+    },
+    "unstuck_title": {
+      "x": 1678,
+      "y": 1304,
+      "width": 626,
+      "height": 52
+    },
+    "unstuck_desc": {
+      "x": 1678,
+      "y": 1364,
+      "width": 626,
+      "height": 96
+    },
+    "recovery_rule": {
+      "x": 90,
+      "y": 1214,
+      "width": 2220,
+      "height": 2
+    },
+    "recovery_header": {
+      "x": 90,
+      "y": 1234,
+      "width": 2220,
+      "height": 52
+    },
+    "lane_recovery": {
+      "x": 90,
+      "y": 1234,
+      "width": 363,
+      "height": 52
+    },
+    "lane_recovery_cue": {
+      "x": 2095,
+      "y": 1237,
+      "width": 215,
+      "height": 46
+    },
+    "footer_rule": {
+      "x": 90,
+      "y": 1500,
+      "width": 2220,
+      "height": 2
+    },
+    "footer": {
+      "x": 90,
+      "y": 1528,
+      "width": 2220,
+      "height": 108
+    },
+    "footer_summary": {
+      "x": 90,
+      "y": 1528,
+      "width": 2220,
+      "height": 52
+    },
+    "footer_message": {
+      "x": 90,
+      "y": 1528,
+      "width": 569,
+      "height": 52
+    },
+    "footer_credit": {
+      "x": 2017,
+      "y": 1531,
+      "width": 293,
+      "height": 46
+    },
+    "scale_note": {
+      "x": 90,
+      "y": 1590,
+      "width": 2220,
+      "height": 46
+    }
+  },
+  "chromiumText": {
+    "eyebrow": {
+      "x": 90,
+      "y": 19,
+      "width": 182.73,
+      "height": 52,
+      "text": "XYZ FORGE",
+      "scrollWidth": 1670,
+      "clientWidth": 1670,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "title": {
+      "x": 90,
+      "y": 74.59,
+      "width": 1317.23,
+      "height": 184,
+      "text": "THE SOFTWARE FACTORY",
+      "scrollWidth": 1670,
+      "clientWidth": 1670,
+      "scrollHeight": 184,
+      "clientHeight": 184,
+      "lineCount": 1
+    },
+    "subtitle": {
+      "x": 90,
+      "y": 262.19,
+      "width": 953.64,
+      "height": 64,
+      "text": "From selected GitHub issues to reviewed deliverables",
+      "scrollWidth": 1670,
+      "clientWidth": 1670,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "guard_title": {
+      "x": 1810,
+      "y": 51,
+      "width": 301.91,
+      "height": 52,
+      "text": "OPERATING LIMITS",
+      "scrollWidth": 500,
+      "clientWidth": 500,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "guard_0": {
+      "x": 1810,
+      "y": 117.59,
+      "width": 223.45,
+      "height": 46,
+      "text": "Human approvals",
+      "scrollWidth": 500,
+      "clientWidth": 500,
+      "scrollHeight": 47,
+      "clientHeight": 47,
+      "lineCount": 1
+    },
+    "guard_1": {
+      "x": 1810,
+      "y": 178.7,
+      "width": 326.92,
+      "height": 46,
+      "text": "Safety gates and budgets",
+      "scrollWidth": 500,
+      "clientWidth": 500,
+      "scrollHeight": 47,
+      "clientHeight": 47,
+      "lineCount": 1
+    },
+    "guard_2": {
+      "x": 1810,
+      "y": 239.81,
+      "width": 348.77,
+      "height": 46,
+      "text": "Halt on unknown outcomes",
+      "scrollWidth": 500,
+      "clientWidth": 500,
+      "scrollHeight": 47,
+      "clientHeight": 47,
+      "lineCount": 1
+    },
+    "lane_upper": {
+      "x": 90,
+      "y": 339,
+      "width": 566.92,
+      "height": 52,
+      "text": "PREPARE, COORDINATE & EXECUTE",
+      "scrollWidth": 567,
+      "clientWidth": 567,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "edge_refresh": {
+      "x": 1310.5,
+      "y": 373,
+      "width": 539,
+      "height": 46,
+      "text": "Stale at pickup? Refresh with Conveyor",
+      "scrollWidth": 539,
+      "clientWidth": 539,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    },
+    "edge_prep": {
+      "x": 549,
+      "y": 718,
+      "width": 516.28,
+      "height": 46,
+      "text": "Preparation only. Admission is separate.",
+      "scrollWidth": 516,
+      "clientWidth": 516,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    },
+    "lane_lower": {
+      "x": 350,
+      "y": 793,
+      "width": 429.66,
+      "height": 52,
+      "text": "VERIFY, HAND OFF & LAND",
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "edge_gate_title": {
+      "x": 1116.16,
+      "y": 875.38,
+      "width": 167.67,
+      "height": 52,
+      "text": "APPROVAL",
+      "scrollWidth": 168,
+      "clientWidth": 168,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "edge_gate_note": {
+      "x": 1108.88,
+      "y": 932.97,
+      "width": 182.25,
+      "height": 90.83,
+      "text": "Approve exact head to land",
+      "scrollWidth": 244,
+      "clientWidth": 244,
+      "scrollHeight": 90,
+      "clientHeight": 90,
+      "lineCount": 2
+    },
+    "edge_cycle": {
+      "x": 1680.69,
+      "y": 1161,
+      "width": 409.31,
+      "height": 46,
+      "text": "Outcomes inform the next cycle",
+      "scrollWidth": 409,
+      "clientWidth": 409,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    },
+    "issue_step": {
+      "x": 417.3,
+      "y": 481,
+      "width": 34.7,
+      "height": 52,
+      "text": "01",
+      "scrollWidth": 35,
+      "clientWidth": 35,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "issue_title": {
+      "x": 114,
+      "y": 535,
+      "width": 278.36,
+      "height": 64,
+      "text": "Selected Issue",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "issue_desc": {
+      "x": 114,
+      "y": 605.59,
+      "width": 314.69,
+      "height": 93.11,
+      "text": "Select a GitHub issue for delivery.",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "conveyor_step": {
+      "x": 869.67,
+      "y": 481,
+      "width": 41.33,
+      "height": 52,
+      "text": "02",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "conveyor_title": {
+      "x": 573,
+      "y": 535,
+      "width": 177.88,
+      "height": 64,
+      "text": "Conveyor",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "conveyor_desc": {
+      "x": 573,
+      "y": 605.59,
+      "width": 225.95,
+      "height": 93.11,
+      "text": "Capture, Preflight Contract, rating.",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "kickstart_step": {
+      "x": 1328.77,
+      "y": 481,
+      "width": 41.23,
+      "height": 52,
+      "text": "03",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "kickstart_title": {
+      "x": 1032,
+      "y": 535,
+      "width": 176.77,
+      "height": 64,
+      "text": "Kickstart",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "kickstart_desc": {
+      "x": 1032,
+      "y": 605.59,
+      "width": 289.08,
+      "height": 93.11,
+      "text": "Set one durable outer-loop owner.",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "flywheel_step": {
+      "x": 1785.7,
+      "y": 481,
+      "width": 43.3,
+      "height": 52,
+      "text": "04",
+      "scrollWidth": 43,
+      "clientWidth": 43,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "flywheel_title": {
+      "x": 1491,
+      "y": 535,
+      "width": 169.61,
+      "height": 64,
+      "text": "Flywheel",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "flywheel_desc": {
+      "x": 1491,
+      "y": 605.59,
+      "width": 315.94,
+      "height": 93.11,
+      "text": "Coordinate progress and continuation.",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "jog_step": {
+      "x": 2246.64,
+      "y": 481,
+      "width": 41.36,
+      "height": 52,
+      "text": "05",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "jog_title": {
+      "x": 1950,
+      "y": 535,
+      "width": 70.77,
+      "height": 64,
+      "text": "Jog",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "jog_desc": {
+      "x": 1950,
+      "y": 605.59,
+      "width": 269.05,
+      "height": 93.11,
+      "text": "Revalidate at pickup. Execute serially.",
+      "scrollWidth": 340,
+      "clientWidth": 340,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "qa_step": {
+      "x": 466.59,
+      "y": 885,
+      "width": 41.41,
+      "height": 52,
+      "text": "06",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "qa_title": {
+      "x": 114,
+      "y": 939,
+      "width": 298.98,
+      "height": 64,
+      "text": "Independent QA",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "qa_desc": {
+      "x": 114,
+      "y": 1009.59,
+      "width": 359.19,
+      "height": 93.11,
+      "text": "relay-xyz or independent QA verifies the exact head.",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "handoff_step": {
+      "x": 998.02,
+      "y": 885,
+      "width": 39.98,
+      "height": 52,
+      "text": "07",
+      "scrollWidth": 40,
+      "clientWidth": 40,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "handoff_title": {
+      "x": 644,
+      "y": 939,
+      "width": 211.58,
+      "height": 64,
+      "text": "PR Handoff",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "handoff_desc": {
+      "x": 644,
+      "y": 1009.59,
+      "width": 373.2,
+      "height": 93.11,
+      "text": "Hand off viable PR. Live-repo Flywheel ends.",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "merge_step": {
+      "x": 1716.59,
+      "y": 885,
+      "width": 41.41,
+      "height": 52,
+      "text": "08",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "merge_title": {
+      "x": 1364,
+      "y": 939,
+      "width": 355.31,
+      "height": 64,
+      "text": "Merge & Reconcile",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "merge_desc": {
+      "x": 1364,
+      "y": 1009.59,
+      "width": 383.77,
+      "height": 93.11,
+      "text": "Separately authorized merge-cleanup lands and reconciles.",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "radar_step": {
+      "x": 2246.81,
+      "y": 885,
+      "width": 41.19,
+      "height": 52,
+      "text": "09",
+      "scrollWidth": 41,
+      "clientWidth": 41,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "radar_title": {
+      "x": 1894,
+      "y": 939,
+      "width": 332.73,
+      "height": 64,
+      "text": "Radar & Closeout",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "radar_desc": {
+      "x": 1894,
+      "y": 1009.59,
+      "width": 391.56,
+      "height": 93.11,
+      "text": "Measure outcomes and inform issue selection.",
+      "scrollWidth": 396,
+      "clientWidth": 396,
+      "scrollHeight": 94,
+      "clientHeight": 94,
+      "lineCount": 2
+    },
+    "workhorse_title": {
+      "x": 158,
+      "y": 1303,
+      "width": 198.77,
+      "height": 52,
+      "text": "WORKHORSE",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "workhorse_desc": {
+      "x": 158,
+      "y": 1363.59,
+      "width": 475.39,
+      "height": 46,
+      "text": "Own serial, evidence-backed repairs.",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 48,
+      "clientHeight": 48,
+      "lineCount": 1
+    },
+    "antistall_title": {
+      "x": 918,
+      "y": 1303,
+      "width": 191.03,
+      "height": 52,
+      "text": "ANTI-STALL",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "antistall_desc": {
+      "x": 918,
+      "y": 1363.59,
+      "width": 438.45,
+      "height": 46,
+      "text": "Classify stalls and route each one.",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 48,
+      "clientHeight": 48,
+      "lineCount": 1
+    },
+    "unstuck_title": {
+      "x": 1678,
+      "y": 1303,
+      "width": 149.94,
+      "height": 52,
+      "text": "UNSTUCK",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "unstuck_desc": {
+      "x": 1678,
+      "y": 1363.59,
+      "width": 578.48,
+      "height": 93.5,
+      "text": "Make one move toward the goal. Re-drive the primary engine.",
+      "scrollWidth": 626,
+      "clientWidth": 626,
+      "scrollHeight": 95,
+      "clientHeight": 95,
+      "lineCount": 2
+    },
+    "lane_recovery": {
+      "x": 90,
+      "y": 1233,
+      "width": 367.06,
+      "height": 52,
+      "text": "RECOVERY & SUPPORT",
+      "scrollWidth": 367,
+      "clientWidth": 367,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "lane_recovery_cue": {
+      "x": 2095.52,
+      "y": 1236,
+      "width": 214.48,
+      "height": 46,
+      "text": "Re-enter at Jog",
+      "scrollWidth": 214,
+      "clientWidth": 214,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    },
+    "footer_message": {
+      "x": 90,
+      "y": 1527,
+      "width": 572.13,
+      "height": 52,
+      "text": "SCHEMATIC PUBLIC SIMPLIFICATION",
+      "scrollWidth": 572,
+      "clientWidth": 572,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "footer_credit": {
+      "x": 2012.92,
+      "y": 1530,
+      "width": 297.08,
+      "height": 46,
+      "text": "XYZ LAYOUT ENGINE",
+      "scrollWidth": 297,
+      "clientWidth": 297,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    },
+    "scale_note": {
+      "x": 90,
+      "y": 1588.59,
+      "width": 1313.86,
+      "height": 46,
+      "text": "XYZ Forge workflows retain human approvals, safety gates, budgets and stops for unknown outcomes.",
+      "scrollWidth": 2220,
+      "clientWidth": 2220,
+      "scrollHeight": 46,
+      "clientHeight": 46,
+      "lineCount": 1
+    }
+  },
+  "findings": []
+}

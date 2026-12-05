@@ -1,0 +1,159 @@
+{
+  "eyebrow": "XYZ FORGE",
+  "title": "THE SOFTWARE FACTORY",
+  "subtitle": "From selected GitHub issues to reviewed deliverables",
+  "width": 2400,
+  "height": 1660,
+  "theme": {
+    "palette": {
+      "ground": "#F5F2EB",
+      "surface": "#FFFFFF",
+      "ink": "#161E27",
+      "muted": "#4A5563",
+      "rail": "#2C3B4B",
+      "rule": "#CEC6B6",
+      "accent": "#B53D1D"
+    },
+    "radius": 12,
+    "borderWidth": 2,
+    "type": {
+      "family": "Barlow Condensed",
+      "pct": {
+        "headline": 0.0922,
+        "subhead": 0.0319,
+        "section": 0.0259,
+        "body": 0.0229
+      }
+    }
+  },
+  "guardrails": {
+    "title": "OPERATING LIMITS",
+    "items": [
+      "Human approvals",
+      "Safety gates and budgets",
+      "Halt on unknown outcomes"
+    ]
+  },
+  "lanes": {
+    "upper": {
+      "label": "PREPARE, COORDINATE & EXECUTE",
+      "color": "#2C3B4B"
+    },
+    "lower": {
+      "label": "VERIFY, HAND OFF & LAND",
+      "color": "#2C3B4B"
+    },
+    "recovery": {
+      "label": "RECOVERY & SUPPORT",
+      "cue": "Re-enter at Jog",
+      "color": "#4A5563"
+    }
+  },
+  "stages": [
+    {
+      "id": "issue",
+      "lane": "upper",
+      "col": 0,
+      "step": "01",
+      "title": "Selected Issue",
+      "desc": "Select a GitHub issue for delivery."
+    },
+    {
+      "id": "conveyor",
+      "lane": "upper",
+      "col": 1,
+      "step": "02",
+      "title": "Conveyor",
+      "desc": "Capture, Preflight Contract, rating."
+    },
+    {
+      "id": "kickstart",
+      "lane": "upper",
+      "col": 2,
+      "step": "03",
+      "title": "Kickstart",
+      "desc": "Set one durable outer-loop owner."
+    },
+    {
+      "id": "flywheel",
+      "lane": "upper",
+      "col": 3,
+      "step": "04",
+      "title": "Flywheel",
+      "desc": "Coordinate progress and continuation."
+    },
+    {
+      "id": "jog",
+      "lane": "upper",
+      "col": 4,
+      "step": "05",
+      "title": "Jog",
+      "desc": "Revalidate at pickup. Execute serially."
+    },
+    {
+      "id": "qa",
+      "lane": "lower",
+      "col": 0,
+      "step": "06",
+      "title": "Independent QA",
+      "desc": "relay-xyz or independent QA verifies the exact head."
+    },
+    {
+      "id": "handoff",
+      "lane": "lower",
+      "col": 1,
+      "step": "07",
+      "title": "PR Handoff",
+      "desc": "Hand off viable PR. Live-repo Flywheel ends."
+    },
+    {
+      "id": "merge",
+      "lane": "lower",
+      "col": 2,
+      "step": "08",
+      "title": "Merge & Reconcile",
+      "desc": "Separately authorized merge-cleanup lands and reconciles."
+    },
+    {
+      "id": "radar",
+      "lane": "lower",
+      "col": 3,
+      "step": "09",
+      "title": "Radar & Closeout",
+      "desc": "Measure outcomes and inform issue selection."
+    },
+    {
+      "id": "workhorse",
+      "lane": "recovery",
+      "col": 0,
+      "step": "",
+      "title": "Workhorse",
+      "desc": "Own serial, evidence-backed repairs."
+    },
+    {
+      "id": "antistall",
+      "lane": "recovery",
+      "col": 1,
+      "step": "",
+      "title": "Anti-Stall",
+      "desc": "Classify stalls and route each one."
+    },
+    {
+      "id": "unstuck",
+      "lane": "recovery",
+      "col": 2,
+      "step": "",
+      "title": "Unstuck",
+      "desc": "Make one move toward the goal. Re-drive the primary engine."
+    }
+  ],
+  "edges": {
+    "refresh": "Stale at pickup? Refresh with Conveyor",
+    "prepNote": "Preparation only. Admission is separate.",
+    "gateTitle": "APPROVAL",
+    "gateNote": "Approve exact head to land",
+    "nextCycle": "Outcomes inform the next cycle"
+  },
+  "footerMessage": "SCHEMATIC PUBLIC SIMPLIFICATION",
+  "disclaimer": "XYZ Forge workflows retain human approvals, safety gates, budgets and stops for unknown outcomes."
+}
