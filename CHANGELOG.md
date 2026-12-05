@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — XYZ Forge Software Factory diagram (#113)
+
+Added a public schematic with a nine-stage conveyor, an exact-head approval gate before separately authorized landing, and secondary recovery and feedback lanes. The bet is that readers can follow the handoff without inferring automatic admission or merge. **Easy** to reverse in the self-contained example. Both renderers and the tagged PDF passed, and all three controls failed by name before a clean rerun. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements, visual checks and phone-width limits. Human visual and workflow review are pending.
+
 ## 2026-11-29 — Reusable calibration skill (#108)
 
 Added a family-neutral guide and recipe calibration skill with evidence, approval and stop conditions, plus discovery links. The separate intake pilot remains open.

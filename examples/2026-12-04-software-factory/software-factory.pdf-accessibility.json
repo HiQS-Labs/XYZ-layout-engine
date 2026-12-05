@@ -1,0 +1,1112 @@
+{
+  "sequence": [
+    {
+      "type": "P",
+      "id": "eyebrow",
+      "text": "XYZ FORGE"
+    },
+    {
+      "type": "H1",
+      "id": "title",
+      "text": "THE SOFTWARE FACTORY"
+    },
+    {
+      "type": "P",
+      "id": "subtitle",
+      "text": "From selected GitHub issues to reviewed deliverables"
+    },
+    {
+      "type": "H2",
+      "id": "guard_title",
+      "text": "OPERATING LIMITS"
+    },
+    {
+      "type": "P",
+      "id": "guard_0",
+      "text": "Human approvals"
+    },
+    {
+      "type": "P",
+      "id": "guard_1",
+      "text": "Safety gates and budgets"
+    },
+    {
+      "type": "P",
+      "id": "guard_2",
+      "text": "Halt on unknown outcomes"
+    },
+    {
+      "type": "Figure",
+      "id": "tracks",
+      "alt": "Conveyor flow schematic: selected GitHub issue (01) enters Conveyor (02) for preparation only, then Kickstart (03), Flywheel (04), and serial execution in Jog (05), which revalidates at pickup and loops back to Conveyor along a dashed refresh rail if preparation is stale. Jog hands off to Independent QA (06) and PR Handoff (07), where live-repository Flywheel ends. A prominent approval gate enforces exact-head approval before a separately authorized Merge & Reconcile receiver (08) lands work and Radar & Closeout (09) measures outcomes to feed the next cycle. Beneath a hairline divider, an off-line Recovery & Support Lane (Workhorse, Anti-Stall, Unstuck) connects back via a dashed bus to re-drive the primary engine when stalled."
+    },
+    {
+      "type": "H2",
+      "id": "lane_upper",
+      "text": "PREPARE, COORDINATE & EXECUTE"
+    },
+    {
+      "type": "P",
+      "id": "issue_step",
+      "text": "01"
+    },
+    {
+      "type": "H3",
+      "id": "issue_title",
+      "text": "Selected Issue"
+    },
+    {
+      "type": "P",
+      "id": "issue_desc",
+      "text": "Select a GitHub issue for delivery."
+    },
+    {
+      "type": "P",
+      "id": "conveyor_step",
+      "text": "02"
+    },
+    {
+      "type": "H3",
+      "id": "conveyor_title",
+      "text": "Conveyor"
+    },
+    {
+      "type": "P",
+      "id": "conveyor_desc",
+      "text": "Capture, Preflight Contract, rating."
+    },
+    {
+      "type": "P",
+      "id": "edge_prep",
+      "text": "Preparation only. Admission is separate."
+    },
+    {
+      "type": "P",
+      "id": "kickstart_step",
+      "text": "03"
+    },
+    {
+      "type": "H3",
+      "id": "kickstart_title",
+      "text": "Kickstart"
+    },
+    {
+      "type": "P",
+      "id": "kickstart_desc",
+      "text": "Set one durable outer-loop owner."
+    },
+    {
+      "type": "P",
+      "id": "flywheel_step",
+      "text": "04"
+    },
+    {
+      "type": "H3",
+      "id": "flywheel_title",
+      "text": "Flywheel"
+    },
+    {
+      "type": "P",
+      "id": "flywheel_desc",
+      "text": "Coordinate progress and continuation."
+    },
+    {
+      "type": "P",
+      "id": "jog_step",
+      "text": "05"
+    },
+    {
+      "type": "H3",
+      "id": "jog_title",
+      "text": "Jog"
+    },
+    {
+      "type": "P",
+      "id": "jog_desc",
+      "text": "Revalidate at pickup. Execute serially."
+    },
+    {
+      "type": "P",
+      "id": "edge_refresh",
+      "text": "Stale at pickup? Refresh with Conveyor"
+    },
+    {
+      "type": "H2",
+      "id": "lane_lower",
+      "text": "VERIFY, HAND OFF & LAND"
+    },
+    {
+      "type": "P",
+      "id": "qa_step",
+      "text": "06"
+    },
+    {
+      "type": "H3",
+      "id": "qa_title",
+      "text": "Independent QA"
+    },
+    {
+      "type": "P",
+      "id": "qa_desc",
+      "text": "relay-xyz or independent QA verifies the exact head."
+    },
+    {
+      "type": "P",
+      "id": "handoff_step",
+      "text": "07"
+    },
+    {
+      "type": "H3",
+      "id": "handoff_title",
+      "text": "PR Handoff"
+    },
+    {
+      "type": "P",
+      "id": "handoff_desc",
+      "text": "Hand off viable PR. Live-repo Flywheel ends."
+    },
+    {
+      "type": "H2",
+      "id": "edge_gate_title",
+      "text": "APPROVAL"
+    },
+    {
+      "type": "P",
+      "id": "edge_gate_note",
+      "text": "Approve exact head to land"
+    },
+    {
+      "type": "P",
+      "id": "merge_step",
+      "text": "08"
+    },
+    {
+      "type": "H3",
+      "id": "merge_title",
+      "text": "Merge & Reconcile"
+    },
+    {
+      "type": "P",
+      "id": "merge_desc",
+      "text": "Separately authorized merge-cleanup lands and reconciles."
+    },
+    {
+      "type": "P",
+      "id": "radar_step",
+      "text": "09"
+    },
+    {
+      "type": "H3",
+      "id": "radar_title",
+      "text": "Radar & Closeout"
+    },
+    {
+      "type": "P",
+      "id": "radar_desc",
+      "text": "Measure outcomes and inform issue selection."
+    },
+    {
+      "type": "P",
+      "id": "edge_cycle",
+      "text": "Outcomes inform the next cycle"
+    },
+    {
+      "type": "H2",
+      "id": "lane_recovery",
+      "text": "RECOVERY & SUPPORT"
+    },
+    {
+      "type": "P",
+      "id": "lane_recovery_cue",
+      "text": "Re-enter at Jog"
+    },
+    {
+      "type": "H3",
+      "id": "workhorse_title",
+      "text": "WORKHORSE"
+    },
+    {
+      "type": "P",
+      "id": "workhorse_desc",
+      "text": "Own serial, evidence-backed repairs."
+    },
+    {
+      "type": "H3",
+      "id": "antistall_title",
+      "text": "ANTI-STALL"
+    },
+    {
+      "type": "P",
+      "id": "antistall_desc",
+      "text": "Classify stalls and route each one."
+    },
+    {
+      "type": "H3",
+      "id": "unstuck_title",
+      "text": "UNSTUCK"
+    },
+    {
+      "type": "P",
+      "id": "unstuck_desc",
+      "text": "Make one move toward the goal. Re-drive the primary engine."
+    },
+    {
+      "type": "P",
+      "id": "footer_message",
+      "text": "SCHEMATIC PUBLIC SIMPLIFICATION"
+    },
+    {
+      "type": "P",
+      "id": "footer_credit",
+      "text": "XYZ LAYOUT ENGINE"
+    },
+    {
+      "type": "P",
+      "id": "scale_note",
+      "text": "XYZ Forge workflows retain human approvals, safety gates, budgets and stops for unknown outcomes."
+    }
+  ],
+  "contrast": [
+    {
+      "id": "eyebrow",
+      "tag": "p",
+      "text": "XYZ FORGE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.15,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "title",
+      "tag": "h1",
+      "text": "THE SOFTWARE FACTORY",
+      "fontSize": 153,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "subtitle",
+      "tag": "p",
+      "text": "From selected GitHub issues to reviewed deliverables",
+      "fontSize": 53,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "guard_title",
+      "tag": "h2",
+      "text": "OPERATING LIMITS",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "guard_0",
+      "tag": "p",
+      "text": "Human approvals",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "guard_1",
+      "tag": "p",
+      "text": "Safety gates and budgets",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "guard_2",
+      "tag": "p",
+      "text": "Halt on unknown outcomes",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "lane_upper",
+      "tag": "h2",
+      "text": "PREPARE, COORDINATE & EXECUTE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 10.24,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "issue_step",
+      "tag": "p",
+      "text": "01",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "issue_title",
+      "tag": "h3",
+      "text": "Selected Issue",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "issue_desc",
+      "tag": "p",
+      "text": "Select a GitHub issue for delivery.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "conveyor_step",
+      "tag": "p",
+      "text": "02",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "conveyor_title",
+      "tag": "h3",
+      "text": "Conveyor",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "conveyor_desc",
+      "tag": "p",
+      "text": "Capture, Preflight Contract, rating.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "edge_prep",
+      "tag": "p",
+      "text": "Preparation only. Admission is separate.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "kickstart_step",
+      "tag": "p",
+      "text": "03",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "kickstart_title",
+      "tag": "h3",
+      "text": "Kickstart",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "kickstart_desc",
+      "tag": "p",
+      "text": "Set one durable outer-loop owner.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "flywheel_step",
+      "tag": "p",
+      "text": "04",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "flywheel_title",
+      "tag": "h3",
+      "text": "Flywheel",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "flywheel_desc",
+      "tag": "p",
+      "text": "Coordinate progress and continuation.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_step",
+      "tag": "p",
+      "text": "05",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_title",
+      "tag": "h3",
+      "text": "Jog",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_desc",
+      "tag": "p",
+      "text": "Revalidate at pickup. Execute serially.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "edge_refresh",
+      "tag": "p",
+      "text": "Stale at pickup? Refresh with Conveyor",
+      "fontSize": 38,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.15,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "lane_lower",
+      "tag": "h2",
+      "text": "VERIFY, HAND OFF & LAND",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 10.24,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "qa_step",
+      "tag": "p",
+      "text": "06",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "qa_title",
+      "tag": "h3",
+      "text": "Independent QA",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "qa_desc",
+      "tag": "p",
+      "text": "relay-xyz or independent QA verifies the exact head.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_step",
+      "tag": "p",
+      "text": "07",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_title",
+      "tag": "h3",
+      "text": "PR Handoff",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_desc",
+      "tag": "p",
+      "text": "Hand off viable PR. Live-repo Flywheel ends.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "edge_gate_title",
+      "tag": "h2",
+      "text": "APPROVAL",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.15,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "edge_gate_note",
+      "tag": "p",
+      "text": "Approve exact head to land",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_step",
+      "tag": "p",
+      "text": "08",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.75,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_title",
+      "tag": "h3",
+      "text": "Merge & Reconcile",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_desc",
+      "tag": "p",
+      "text": "Separately authorized merge-cleanup lands and reconciles.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "radar_step",
+      "tag": "p",
+      "text": "09",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "radar_title",
+      "tag": "h3",
+      "text": "Radar & Closeout",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "radar_desc",
+      "tag": "p",
+      "text": "Measure outcomes and inform issue selection.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "edge_cycle",
+      "tag": "p",
+      "text": "Outcomes inform the next cycle",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "lane_recovery",
+      "tag": "h2",
+      "text": "RECOVERY & SUPPORT",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "lane_recovery_cue",
+      "tag": "p",
+      "text": "Re-enter at Jog",
+      "fontSize": 38,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "workhorse_title",
+      "tag": "h3",
+      "text": "WORKHORSE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "workhorse_desc",
+      "tag": "p",
+      "text": "Own serial, evidence-backed repairs.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "antistall_title",
+      "tag": "h3",
+      "text": "ANTI-STALL",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "antistall_desc",
+      "tag": "p",
+      "text": "Classify stalls and route each one.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "unstuck_title",
+      "tag": "h3",
+      "text": "UNSTUCK",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "unstuck_desc",
+      "tag": "p",
+      "text": "Make one move toward the goal. Re-drive the primary engine.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "footer_message",
+      "tag": "p",
+      "text": "SCHEMATIC PUBLIC SIMPLIFICATION",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "footer_credit",
+      "tag": "p",
+      "text": "XYZ LAYOUT ENGINE",
+      "fontSize": 38,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "scale_note",
+      "tag": "p",
+      "text": "XYZ Forge workflows retain human approvals, safety gates, bu",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    }
+  ],
+  "visual": {
+    "changedPixels": 0,
+    "totalPixels": 3984000
+  },
+  "report": {
+    "pages": 1,
+    "pageSize": [
+      0,
+      0,
+      1800,
+      1245.12
+    ],
+    "marked": true,
+    "hasStructTree": true,
+    "lang": "en",
+    "title": "THE SOFTWARE FACTORY",
+    "displayDocTitle": true,
+    "tabsStructure": true,
+    "structureTypes": [
+      "Document",
+      "Figure",
+      "H1",
+      "H2",
+      "H3",
+      "NonStruct",
+      "P"
+    ],
+    "order": [
+      {
+        "type": "P",
+        "text": "XYZ FORGE"
+      },
+      {
+        "type": "H1",
+        "text": "THE SOFTWARE FACTORY"
+      },
+      {
+        "type": "P",
+        "text": "From selected GitHub issues to reviewed deliverables"
+      },
+      {
+        "type": "H2",
+        "text": "OPERATING LIMITS"
+      },
+      {
+        "type": "P",
+        "text": "Human approvals"
+      },
+      {
+        "type": "P",
+        "text": "Safety gates and budgets"
+      },
+      {
+        "type": "P",
+        "text": "Halt on unknown outcomes"
+      },
+      {
+        "type": "Figure",
+        "text": "",
+        "alt": "Conveyor flow schematic: selected GitHub issue (01) enters Conveyor (02) for preparation only, then Kickstart (03), Flywheel (04), and serial execution in Jog (05), which revalidates at pickup and loops back to Conveyor along a dashed refresh rail if preparation is stale. Jog hands off to Independent QA (06) and PR Handoff (07), where live-repository Flywheel ends. A prominent approval gate enforces exact-head approval before a separately authorized Merge & Reconcile receiver (08) lands work and Radar & Closeout (09) measures outcomes to feed the next cycle. Beneath a hairline divider, an off-line Recovery & Support Lane (Workhorse, Anti-Stall, Unstuck) connects back via a dashed bus to re-drive the primary engine when stalled."
+      },
+      {
+        "type": "H2",
+        "text": "PREPARE, COORDINATE & EXECUTE"
+      },
+      {
+        "type": "P",
+        "text": "01"
+      },
+      {
+        "type": "H3",
+        "text": "Selected Issue"
+      },
+      {
+        "type": "P",
+        "text": "Select a GitHub issue fordelivery."
+      },
+      {
+        "type": "P",
+        "text": "02"
+      },
+      {
+        "type": "H3",
+        "text": "Conveyor"
+      },
+      {
+        "type": "P",
+        "text": "Capture, PreflightContract, rating."
+      },
+      {
+        "type": "P",
+        "text": "Preparation only. Admission is separate."
+      },
+      {
+        "type": "P",
+        "text": "03"
+      },
+      {
+        "type": "H3",
+        "text": "Kickstart"
+      },
+      {
+        "type": "P",
+        "text": "Set one durable outer-loop owner."
+      },
+      {
+        "type": "P",
+        "text": "04"
+      },
+      {
+        "type": "H3",
+        "text": "Flywheel"
+      },
+      {
+        "type": "P",
+        "text": "Coordinate progress andcontinuation."
+      },
+      {
+        "type": "P",
+        "text": "05"
+      },
+      {
+        "type": "H3",
+        "text": "Jog"
+      },
+      {
+        "type": "P",
+        "text": "Revalidate at pickup.Execute serially."
+      },
+      {
+        "type": "P",
+        "text": "Stale at pickup? Refresh with Conveyor"
+      },
+      {
+        "type": "H2",
+        "text": "VERIFY, HAND OFF & LAND"
+      },
+      {
+        "type": "P",
+        "text": "06"
+      },
+      {
+        "type": "H3",
+        "text": "Independent QA"
+      },
+      {
+        "type": "P",
+        "text": "relay-xyz or independent QAverifies the exact head."
+      },
+      {
+        "type": "P",
+        "text": "07"
+      },
+      {
+        "type": "H3",
+        "text": "PR Handoff"
+      },
+      {
+        "type": "P",
+        "text": "Hand off viable PR. Live-repoFlywheel ends."
+      },
+      {
+        "type": "H2",
+        "text": "APPROVAL"
+      },
+      {
+        "type": "P",
+        "text": "Approve exacthead to land"
+      },
+      {
+        "type": "P",
+        "text": "08"
+      },
+      {
+        "type": "H3",
+        "text": "Merge & Reconcile"
+      },
+      {
+        "type": "P",
+        "text": "Separately authorized merge-cleanup lands and reconciles."
+      },
+      {
+        "type": "P",
+        "text": "09"
+      },
+      {
+        "type": "H3",
+        "text": "Radar & Closeout"
+      },
+      {
+        "type": "P",
+        "text": "Measure outcomes and informissue selection."
+      },
+      {
+        "type": "P",
+        "text": "Outcomes inform the next cycle"
+      },
+      {
+        "type": "H2",
+        "text": "RECOVERY & SUPPORT"
+      },
+      {
+        "type": "P",
+        "text": "Re-enter at Jog"
+      },
+      {
+        "type": "H3",
+        "text": "WORKHORSE"
+      },
+      {
+        "type": "P",
+        "text": "Own serial, evidence-backed repairs."
+      },
+      {
+        "type": "H3",
+        "text": "ANTI-STALL"
+      },
+      {
+        "type": "P",
+        "text": "Classify stalls and route each one."
+      },
+      {
+        "type": "H3",
+        "text": "UNSTUCK"
+      },
+      {
+        "type": "P",
+        "text": "Make one move toward the goal. Re-drive theprimary engine."
+      },
+      {
+        "type": "P",
+        "text": "SCHEMATIC PUBLIC SIMPLIFICATION"
+      },
+      {
+        "type": "P",
+        "text": "XYZ LAYOUT ENGINE"
+      },
+      {
+        "type": "P",
+        "text": "XYZ Forge workflows retain human approvals, safety gates, budgets and stops for unknown outcomes."
+      }
+    ],
+    "figures": [
+      {
+        "type": "Figure",
+        "text": "",
+        "alt": "Conveyor flow schematic: selected GitHub issue (01) enters Conveyor (02) for preparation only, then Kickstart (03), Flywheel (04), and serial execution in Jog (05), which revalidates at pickup and loops back to Conveyor along a dashed refresh rail if preparation is stale. Jog hands off to Independent QA (06) and PR Handoff (07), where live-repository Flywheel ends. A prominent approval gate enforces exact-head approval before a separately authorized Merge & Reconcile receiver (08) lands work and Radar & Closeout (09) measures outcomes to feed the next cycle. Beneath a hairline divider, an off-line Recovery & Support Lane (Workhorse, Anti-Stall, Unstuck) connects back via a dashed bus to re-drive the primary engine when stalled."
+      }
+    ]
+  },
+  "verdict": {
+    "pass": true,
+    "checks": {
+      "single page at the canvas size": true,
+      "tagged (MarkInfo /Marked true, StructTreeRoot)": true,
+      "document language set": true,
+      "title set and shown in the title bar": true,
+      "tab order follows structure": true,
+      "exactly one H1": true,
+      "headings do not skip levels": true,
+      "every figure has alt text": true,
+      "all non-decorative images are tagged figures": true,
+      "tag order matches the reading order (text decoded from the PDF)": true,
+      "all text meets WCAG AA contrast": true,
+      "semantic page paints like the plain export": true
+    },
+    "firstMismatch": null,
+    "contrastFailures": []
+  }
+}
