@@ -18,7 +18,7 @@
     {
       "type": "Figure",
       "id": "tracks",
-      "alt": "The diagram follows three example issues through one eight-hour shift. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+      "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
     },
     {
       "type": "H2",
@@ -33,12 +33,12 @@
     {
       "type": "H3",
       "id": "issue_title",
-      "text": "Select a batch"
+      "text": "Daily Planner"
     },
     {
       "type": "P",
       "id": "issue_desc",
-      "text": "Open from the shift record. Pick issues, set time and spend limits."
+      "text": "Surface carryover and conflicts. Operator picks work and sets limits."
     },
     {
       "type": "H3",
@@ -300,7 +300,7 @@
     {
       "id": "issue_title",
       "tag": "h3",
-      "text": "Select a batch",
+      "text": "Daily Planner",
       "fontSize": 43,
       "fontWeight": 700,
       "large": true,
@@ -311,7 +311,7 @@
     {
       "id": "issue_desc",
       "tag": "p",
-      "text": "Open from the shift record. Pick issues, set time and spend ",
+      "text": "Surface carryover and conflicts. Operator picks work and set",
       "fontSize": 38,
       "fontWeight": 400,
       "large": true,
@@ -803,7 +803,7 @@
       {
         "type": "Figure",
         "text": "",
-        "alt": "The diagram follows three example issues through one eight-hour shift. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+        "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
       },
       {
         "type": "H2",
@@ -815,11 +815,11 @@
       },
       {
         "type": "H3",
-        "text": "Select a batch"
+        "text": "Daily Planner"
       },
       {
         "type": "P",
-        "text": "Open from the shift record. Pick issues, set timeand spend limits."
+        "text": "Surface carryover and conflicts. Operator pickswork and sets limits."
       },
       {
         "type": "H3",
@@ -986,7 +986,7 @@
       {
         "type": "Figure",
         "text": "",
-        "alt": "The diagram follows three example issues through one eight-hour shift. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+        "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
       }
     ]
   },

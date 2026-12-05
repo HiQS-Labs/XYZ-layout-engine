@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 — Daily Planner opens the Software Factory shift (#113)
+
+Named Daily Planner at start of day and showed its carryover and checkout coordination role. The operator selects work and sets limits. **Easy** to reverse within the example. Both renders and the tagged PDF passed. All three red controls failed by name, and PDDA reported 0 errors and 43 existing warnings.
+
 ## 2026-12-05 — Software Factory shift and handoff (#113)
 
 Reframed the public diagram around an illustrative eight-hour shift. The single serial belt shows A landing with separate approval, B held for refreshed preparation, and C reaching verified PR handoff. A full-width record gives the next operator the evidence and remaining work. The bet is that readers can trace C past B’s hold and identify who acts next without inferring parallel builds or throughput. **Easy** to reverse within the example. Both PNGs and the tagged PDF passed, and all three red controls failed by name. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements and phone inspection limits. The cold-read test and human review remain pending.

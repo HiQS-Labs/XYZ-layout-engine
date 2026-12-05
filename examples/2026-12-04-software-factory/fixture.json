@@ -32,8 +32,8 @@
     "stations": [
       {
         "id": "issue",
-        "title": "Select a batch",
-        "desc": "Open from the shift record. Pick issues, set time and spend limits."
+        "title": "Daily Planner",
+        "desc": "Surface carryover and conflicts. Operator picks work and sets limits."
       },
       {
         "id": "conveyor",

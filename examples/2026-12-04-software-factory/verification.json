@@ -1,6 +1,6 @@
 {
   "renderer": "Shared root tools/render.mjs renderSatori / renderPlaywright functions; vendored Barlow Condensed fonts",
-  "generatedAt": "2026-12-05T23:29:04.954Z",
+  "generatedAt": "2026-12-05T23:32:53.797Z",
   "width": 2400,
   "height": 1660,
   "as12": {
@@ -104,10 +104,10 @@
     "footer_credit"
   ],
   "artifactDigests": {
-    "png": "b6bf8f47a40c3e516c2fc454978a1bd27d0c2442499bc50966f5ffc50e16e5ea",
-    "svg": "ffa4627213d8756a61a5a8318bd5a66bd0b57ce53c030dba890226cae25f83d2",
-    "html": "3ccba696de7a348cc2b6dc20a03f6c7146b3378c65a2ce10bc1298932ff62a6a",
-    "chromiumPng": "c536152e512eab84b51969ef547d0f7774091c7822941f2cfcdd6726cfef3c3a"
+    "png": "b7211d11ace6ff07a3f284cfe78086bf5cc59ab09fb70c0c3326e8664a2ad55e",
+    "svg": "511123318437d97dcc5811fccf54a7f1f966fec755f847f705179971ea2f6473",
+    "html": "a8ee86ec949f80854584c43f4906dd81934ffc06a74c716374a6ba4457103447",
+    "chromiumPng": "63451704c42404dc7bcbbc8f4b2bd1303dc982e99c05d4c33243d75eb48739d4"
   },
   "satoriBounds": {
     "canvas": {
@@ -685,9 +685,9 @@
     "issue_title": {
       "x": 158,
       "y": 402,
-      "width": 221.59,
+      "width": 204.13,
       "height": 52,
-      "text": "Select a batch",
+      "text": "Daily Planner",
       "scrollWidth": 634,
       "clientWidth": 634,
       "scrollHeight": 52,
@@ -697,9 +697,9 @@
     "issue_desc": {
       "x": 158,
       "y": 461.59,
-      "width": 621.16,
+      "width": 609.88,
       "height": 90.08,
-      "text": "Open from the shift record. Pick issues, set time and spend limits.",
+      "text": "Surface carryover and conflicts. Operator picks work and sets limits.",
       "scrollWidth": 634,
       "clientWidth": 634,
       "scrollHeight": 89,

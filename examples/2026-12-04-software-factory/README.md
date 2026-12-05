@@ -10,7 +10,7 @@ The diagram is a **schematic public simplification**: real runs preserve explici
 
 Tracking issue [#113](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/113).
 
-The audience is a semi-technical reader evaluating XYZ Forge. The shift follows three illustrative issues through a common set of gates. What matters is whether the next operator can resume with the same evidence, holds, and owners.
+The audience is a semi-technical reader evaluating XYZ Forge. The shift follows three illustrative issues through a common set of gates. What matters is whether the next operator can resume with the same evidence, holds, and owners. Daily Planner’s Daily Work Ledger surfaces unfinished work and potential checkout collisions at the start of day. The operator chooses the batch and its limits before Conveyor prepares it.
 
 Use solid drafting paper and steel rails, with vermilion for held work and human authorization. Keep the 2400 × 1660 canvas and vendored Barlow Condensed. For S = min(width, height) = 1660:
 

@@ -305,7 +305,7 @@ const pdfSpec={
  },
  images:{
   ...Object.fromEntries(stages.map(({id})=>['asset_'+id,''])),
-  tracks:'The diagram follows three example issues through one eight-hour shift. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record.'
+  tracks:'The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record.'
  },
  order:[
   'header','tracks','opening_title_box','resume_box',...opening.stations.map(({id})=>id),
