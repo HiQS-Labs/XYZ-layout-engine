@@ -85,6 +85,12 @@ Every visual recipe must satisfy four structural craft floor invariants:
 4. **No empty decorative plates**: Containers without text or imagery must be removed (`no-empty-decorative-plates`).
 Enforced deterministically by `tools/craft-lint.mjs`.
 
+**AS-15 Describe the target result positively; keep only the exclusions the output needs.**
+Keep image prompts concise and declarative: say what should appear, not the defects or leftovers to remove. Wording such as "remove leftover seams" or "NOT vertical, NOT horizontal" puts the unwanted tokens in front of the model and can produce them (extra seams, split lines), and longer prompts drift more. Hard exclusions the output genuinely requires stay, such as "no backdrop, no shadow, no text" for a transparent cutout or a banned brand colour. Evidence scope and revisit trigger: `SOP.md`, "Known limits".
+
+**AS-16 Pin exact geometry with a clean visual guide, not prose alone.**
+When split lines, grids or panel boundaries must land exactly (for example, clear of a protected focal mark), pass a clean layout guide as a reference instead of describing the cut in prose, and inspect the guide at target resolution first. Models copy a guide faithfully, rough paste seams included, so a guide with a visible seam is worse than none. Passing a local file as a reference uploads it: the consent rule in `skills/higgsfield-cli/SKILL.md` (trap 4) applies.
+
 ## Report
 
 Before composing, state the intended visual direction, the canvas shorter side `S = Math.min(width, height)`, the `% of S` → `px` type scale table (at most 4 sizes on the canvas, with `headline : body >= 4:1`), and the three most important hierarchy decisions.

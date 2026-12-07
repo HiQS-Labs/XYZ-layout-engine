@@ -27,7 +27,7 @@ Run one job at a time. Never retry a failed job automatically; read the failure 
 4. Generate. `higgsfield generate create gpt_image_2_5 --prompt "..." --variant flare --quality low --resolution 1k --aspect_ratio 1:1 --background transparent --wait --json`. Flare and Sunburst both returned alpha; Flare is faster.
 5. Download the `result_url` of the finished job (it is a signed URL; do not store its query string anywhere).
 6. Verify alpha. Run `node examples/2026-10-09-cell-division/inspect-alpha.mjs <file>`. Accept only `real_alpha: true` (an alpha channel, a minimum alpha below 255, and transparent pixels). An image that merely looks transparent, or has a baked checkerboard, fails.
-7. Look at the image on the colour it will sit on. Alpha can be real and still have a halo.
+7. Look at the image on the colour it will sit on. Alpha can be real and still have a halo. Do the same for transparent *input* artwork (a logo or mark) before the first paid shot that uses it: view it on both a dark and a light background to catch hidden white linework, open cutouts and stray dark specks. Keep the transparent master untouched and pass a derived background-backed copy when the target surface calls for it. Uploading a local reference needs the operator's approval (see `skills/higgsfield-cli/SKILL.md`, trap 4).
 8. Record the job: label, parameters, credits, job id, file hash, alpha result. Credits only; never the account email, token or full URL. `examples/2026-10-09-cell-division/higgsfield-cli-spike.py` is a worked runner (spend gate, ledger, redaction); copy its approach, not its prompts.
 9. Re-read `account status --json` at the end and compare the spend with the quote.
 
@@ -36,6 +36,7 @@ Run one job at a time. Never retry a failed job automatically; read the failure 
 - The setting is not proof. A flag the API accepts without error can still be ignored (REST did exactly this). Always run step 6.
 - Keep key files and tokens out of the repo, out of chat, out of logs. Never print any part of a key. If you must test a key file, check its mode is 600 first.
 - Spend only under an explicit operator cap, and stop at the cap.
+- Stop and touch up; do not retry a near-winner. When a take gets the lighting, camera angle and composition right (about 95%) and fails only on an isolated, verifiable defect (an emblem or mark, a grid or seam bleed, a small seam), stop spending and finish it deterministically at `0` credits. A "keep 95% identical, fix 5%" retry often regresses the rest of the frame. Record the step in the asset's `provenance.json`: `derivedFrom` (the accepted take) and `postProcess` (what was done to it).
 - Commit only the assets you use, with provenance (provider, model, parameters, job id, hashes). Raw downloads stay out of the repo.
 - In PRs and commits, never write a GitHub closing keyword next to an issue number unless you mean to close it, even in a negation: "does not close #8" closed #8 once.
 
@@ -45,6 +46,7 @@ Run one job at a time. Never retry a failed job automatically; read the failure 
 - The CLI needs an interactive browser sign-in, so unattended or CI use is untested.
 - Why the CLI returns alpha and REST does not is unknown. A CLI update or a REST docs change could flip either result.
 - The CLI's `image_background_remover` model and `remove_bg` parameter were not tried.
+- The prompting, reference and touch-up rules (`SYSTEM-INSTRUCTIONS.md` AS-15 and AS-16; `skills/higgsfield-cli/SKILL.md` traps 6 to 10) come from reference-led production runs on `nano_banana_2` and `gpt_image_2_5`, not from the transparent-PNG runs above. Per-rule run counts are in that trap table. Other models are unmeasured; revisit when a model or CLI version changes.
 
 ## When to change this SOP
 
