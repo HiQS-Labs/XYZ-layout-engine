@@ -289,7 +289,7 @@ What to read first:
 
 | File | Purpose |
 |---|---|
-| [`SYSTEM-INSTRUCTIONS.md`](SYSTEM-INSTRUCTIONS.md) | Anti-slop design rules `AS-1`..`AS-14` (typography, the proportional type scale, shadows, cutouts, steering verbs, craft invariants). They override recipe, skill and prompt defaults. |
+| [`SYSTEM-INSTRUCTIONS.md`](SYSTEM-INSTRUCTIONS.md) | Anti-slop design rules (the `AS-n` series: typography, the proportional type scale, shadows, cutouts, steering verbs, craft invariants). They override recipe, skill and prompt defaults. |
 | [`DESIGN.md`](DESIGN.md) | How to write a design brief, a profile of [Google Labs' alpha DESIGN.md format](https://github.com/google-labs-code/design.md). See also the [token-bearing sample](docs/design-md/DESIGN.md) and the [adoption review](docs/design-md/REVIEW.md). |
 | [`SOP.md`](SOP.md) | How to generate transparent PNG cutouts, verify their alpha, and record provenance. |
 
