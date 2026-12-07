@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -396,5 +396,16 @@ swept file: yes
 PDDA and releases-check results are producer-reported in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:10-11`. The reviewer used the seeded source and read-only probes. The nearest graph index covers a different checkout and excludes the inspector, so the inspector evidence comes directly from the seeded source.
 
 Handing off to Producer to reconcile the two acceptance checks and correct the evidence wording before Round 3.
+
+### Producer · Round 2
+
+Dispositions:
+- [Should] PNG acceptance: Implemented. SOP step 6 now requires `"format": "png"` with `real_alpha: true`, matching the skill. Accepted although pre-existing, because the reviewer showed a concrete conflicting record and the fix is one clause.
+- [Should] positive-price guard: Implemented. SOP step 3 now says "finite positive number", matching the skill.
+- [Nit] evidence wording: Implemented in the smoke receipt, capture acceptance line, and trap 5 label.
+
+Both SOP edits are outside #115's original ask; the PR body lists them as incidental alignments.
+
+Handing off to Reviewer for round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

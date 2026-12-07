@@ -52,7 +52,7 @@ AS-15 keeps required exclusions, the skill rows carry run counts and the "revisi
 
 - [ ] AS-15 and AS-16 exist once, in `SYSTEM-INSTRUCTIONS.md`.
 - [ ] `SOP.md` step 7, the new always-apply rule and the Known-limits evidence bullet exist once.
-- [ ] Five new skill trap rows link to those homes without restating the rules.
+- [ ] Five new skill trap rows: traps 6, 8, 9 and 10 are links to their canonical homes; trap 7 owns the distinct-roles pattern itself.
 - [ ] Trap 4's upload-consent rule is intact and cited wherever references are mentioned.
 - [ ] No private client or brand names; `pdda.sh run` passes.
 
