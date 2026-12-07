@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -368,5 +368,33 @@ Dispositions:
 Verification: `utils/pdda/pdda.sh run` no errors; smoke receipt updated.
 
 Handing off to Reviewer for round 2.
+
+### Reviewer · Round 2
+
+VERDICT: FAIL
+Basis: The revised workflow reaches preflight and consent before quoting, and the trap rows point to their canonical rules. Two documented procedure conflicts remain, including the open Round 1 PNG finding. Graded against the embedded issue and its acceptance criteria because the Definition of Done field is a placeholder.
+
+swept file: yes
+
+- [Should] Round 1 finding remains open. Have SOP step 6 and skill step 6 use one output acceptance rule requiring both PNG and real alpha. The relay explicitly includes pre-existing defects in touched files. A single criterion keeps this an easy, docs-only change.
+  - Observed input: Form 1, document contradiction. With the inspector record `{"format":"webp","real_alpha":true}`, `SOP.md:29` supplies only the real-alpha check and `skills/higgsfield-cli/SKILL.md:28` explicitly rejects the format. The inspector identifies WebP and computes real alpha independently (`examples/2026-10-09-cell-division/inspect-alpha.mjs:30-35,63-72`). The documented transparent-PNG workflow and its original close-out support retaining the PNG check (`SOP.md:15`, `CHANGELOG.md:379`). The Producer's scope disposition supplies no evidence that the two instructions agree.
+  - Affected scope: Transparent-PNG workflow output whose inspector record has real alpha, including output in another recognized format.
+  - Falsifier: Walk both step 6 instructions with the record above and with `{"format":"png","real_alpha":true}`. Both paths should reject the WebP and accept the PNG at this step.
+
+- [Should] Align the quote validation in the edited SOP step 3 with the skill's existing positive-price guard. A cross-reference to one guard can keep the acceptance rule in one place.
+  - Observed input: Form 1, document contradiction. Given `{"credits":0}`, zero spent and a one-credit cap, none of the documented stop conditions in `SOP.md:26` fires. `skills/higgsfield-cli/SKILL.md:25` stops on that same quote because `N` must be positive. This is a comparison of the written procedures using a concrete response value.
+  - Affected scope: Finite non-positive quotes in the paid CLI procedure.
+  - Falsifier: Walk both procedures with `{"credits":0}` and then `{"credits":0.25}` under the same cap. Both should stop on zero and permit the valid quote to proceed under the existing cap checks.
+
+- [Nit] Bring the evidence wording in line with the revised files. `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:7-8` still says `derivedFrom` appears in trap 9 and trap 4's text is unchanged. Trap 9 links to the SOP without naming the field (`skills/higgsfield-cli/SKILL.md:47`), and trap 4 now names `cost` and `create` (line 42). Say the consent requirement was preserved and the wording clarified. In the capture acceptance line, specify four links and trap 7's own rule (`PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:35,55`). The read-only command `rg -n 'derivedFrom|upload-consent text is unchanged' SOP.md skills/higgsfield-cli/SKILL.md TESTS-RESULTS/2026-12-06+GH-115/smoke.md` exited 0. Its matches were `SOP.md:39` and `smoke.md:7-8`, with no match in the skill. Label trap 5's cell-biology limit as the original alpha spike (`skills/higgsfield-cli/SKILL.md:43`, `SOP.md:45,49`) so it reads consistently with the later reference-run evidence.
+
+- [Pass] The Round 1 ordering and consent findings are closed. SOP step 3 and skill step 2 reach the input inspection before pricing (`SOP.md:26,30`, `skills/higgsfield-cli/SKILL.md:24-25`). AS-16 scopes the upload to Higgsfield, and the table introduction routes traps 7, 8 and 10 through trap 4 before either command (`SYSTEM-INSTRUCTIONS.md:91-92`, `skills/higgsfield-cli/SKILL.md:35,42`).
+- [Pass] The Round 1 rule duplication finding is closed in the guidance. Traps 6 and 8–10 link to the canonical instructions, trap 7 owns distinct reference roles without a fixed cap, and the evidence records 10+ takes, 3+ takes, 4+ projects, 2+ saves and 3/3 first-take wins (`skills/higgsfield-cli/SKILL.md:44-48`). AS-15 keeps essential exclusions, AS-16 supplies the inspection resolution, and the SOP owns the zero-credit touch-up and both provenance fields (`SYSTEM-INSTRUCTIONS.md:88-92`, `SOP.md:39,49`). The new working guidance uses client-neutral examples in those spans.
+- [Pass] All three Round 1 nit requests are addressed. The README uses `AS-n` (`README.md:292`), the changelog points to verification (`CHANGELOG.md:3-5`), and the smoke neutrality statement no longer counts historical matches (`TESTS-RESULTS/2026-12-06+GH-115/smoke.md:13`).
+- [Pass] The persisted rating matches the capture and dump. `sqlite3 -readonly releases.db "SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,section,doc_path FROM roadmap_items WHERE gh_number=115;"` exited 0 and returned `115|45|25|50|90|Queue / parked intake|PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md` (`releases.sql:71`, `PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:2-7,15-43`).
+
+PDDA and releases-check results are producer-reported in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:10-11`. The reviewer used the seeded source and read-only probes. The nearest graph index covers a different checkout and excludes the inspector, so the inspector evidence comes directly from the seeded source.
+
+Handing off to Producer to reconcile the two acceptance checks and correct the evidence wording before Round 3.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
