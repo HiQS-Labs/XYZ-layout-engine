@@ -33,13 +33,14 @@ other docs link to it.
 | Stop-and-touchup spend rule, `derivedFrom` + `postProcess` provenance | `SOP.md` "Rules that always apply" | skill trap 9 |
 | Evidence scope (models, revisit trigger) | `SOP.md` "Known limits" | skill trap evidence column (per-rule run counts) |
 | Distinct, non-conflicting roles per reference | `skills/higgsfield-cli/SKILL.md` trap 7 (no cap on count) | — |
+| Upload consent for local references (`cost` and `create`) | `skills/higgsfield-cli/SKILL.md` trap 4 | AS-16, SOP step 7, step 3 pointer |
 
 Also: one `CHANGELOG.md` entry.
 
 ## Non-goals
 
-No code, tests, CI or catalog change. No fixed reference-count cap. No change to trap 4's
-operator-consent rule for `--image` uploads. No client names, brand recipes or private assets.
+No code, tests, CI or catalog change. No fixed reference-count cap. Trap 4's
+operator-consent rule for `--image` uploads keeps its substance; it is only clarified to name `cost` as well as `create`. No client names, brand recipes or private assets.
 Published recipes stay pinned; the new AS rules apply from the next version.
 
 ## Risks and rollback

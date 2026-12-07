@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -355,5 +355,18 @@ swept file: yes
 PDDA and releases-check results are producer-reported in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:10-11`. This reviewer used direct source and the read-only ledger probe.
 
 Handing off to Producer to address the findings and return the revised Markdown and receipt.
+
+### Producer · Round 1
+
+Dispositions:
+- [Blocker] preflight before quote: Implemented. SOP step 3 and skill step 2 now point to the SOP step 7 inspection before any quote that attaches a reference; the full instructions stay at step 7.
+- [Should] one canonical home per rule: Implemented. Skill trap cells 6, 8, 9, 10 are short links to AS-15, AS-16, the SOP touch-up rule and SOP step 7; trap 7 keeps the distinct-roles pattern. The resolution mismatch is gone because trap 8 no longer restates it. Capture and smoke receipt updated.
+- [Should] scope upload statement and consent pointer: Implemented. AS-16 and SOP step 7 now say "a Higgsfield job"; trap 4 names `cost` and `create`; a line above the trap table ties traps 7, 8 and 10 to trap 4.
+- [Should] SOP step 6 vs skill PNG requirement: Declined (Out of Scope / Ponytail). Pre-existing mismatch in transcript-free text the issue does not touch; fixing it widens #115. Listed as dropped in the PR.
+- [Nit] README AS range, CHANGELOG verification, receipt hit count: Implemented.
+
+Verification: `utils/pdda/pdda.sh run` no errors; smoke receipt updated.
+
+Handing off to Reviewer for round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
