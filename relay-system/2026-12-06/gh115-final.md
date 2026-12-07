@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -407,5 +407,41 @@ Dispositions:
 Both SOP edits are outside #115's original ask; the PR body lists them as incidental alignments.
 
 Handing off to Reviewer for round 3.
+
+### Reviewer · Round 3
+
+VERDICT: PASS
+Basis: The seeded candidate closes both procedure findings and the evidence-wording nit. The embedded issue acceptance criteria govern because the Definition of Done is a placeholder. The full guidance sweep found no additional pre-existing defect requiring a fix.
+
+swept file: yes
+
+- [Pass] Both step 6 procedures now require PNG and real alpha. Applying the written checks rejects `{"format":"webp","real_alpha":true}` and accepts `{"format":"png","real_alpha":true}` at this step (`SOP.md:29`, `skills/higgsfield-cli/SKILL.md:28`). The inspector reports format independently of alpha (`examples/2026-10-09-cell-division/inspect-alpha.mjs:30-35,63-72`).
+- [Pass] Both step 3 procedures require a finite positive quote and stop if the total would exceed the cap. With zero spent and a one-credit cap, `{"credits":0}` stops and `{"credits":0.25}` passes the price check (`SOP.md:26`, `skills/higgsfield-cli/SKILL.md:25`).
+- [Pass] The Round 2 documentation nit is closed. The receipt names the four links, trap 7's own rule, and the consent wording change, and the capture specifies the same row ownership. Trap 5 identifies the original alpha spike (`TESTS-RESULTS/2026-12-06+GH-115/smoke.md:7-8,16-17`, `PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:53-56`, `skills/higgsfield-cli/SKILL.md:42-48`).
+- [Pass] AS-15 preserves required exclusions and AS-16 puts seam-free guide inspection at target resolution. The SOP routes first-use transparent artwork to dark/light inspection before the quote, preserves the master, and records the deterministic zero-credit touch-up using `derivedFrom` and `postProcess`. The skill permits multiple references with distinct roles and routes local attachments through explicit consent before `cost` and `create`. The five traps retain scoped model names and counts, and the SOP gives the revisit trigger. The new examples and guidance are client-neutral (`SYSTEM-INSTRUCTIONS.md:88-92`, `SOP.md:26,30,39,49`, `skills/higgsfield-cli/SKILL.md:24,35,42-48`).
+- [Pass] Four working-pattern links reach the two canonical files. The read-only probe below exited 0 and printed `trap 6 -> SYSTEM-INSTRUCTIONS.md`, `trap 8 -> SYSTEM-INSTRUCTIONS.md`, `trap 9 -> SOP.md`, and `trap 10 -> SOP.md` (`skills/higgsfield-cli/SKILL.md:44-48`).
+  ```sh
+  python3 - <<'PY'
+  from pathlib import Path
+  import re
+  skill = Path("skills/higgsfield-cli/SKILL.md")
+  rows = [line for line in skill.read_text().splitlines() if re.match(r"^\| (6|8|9|10) \|", line)]
+  assert len(rows) == 4
+  for row in rows:
+      number, _, working, *_ = row.split("|")[1:]
+      links = re.findall(r"\]\(([^)]+)\)", working)
+      assert len(links) == 1
+      target = skill.parent / links[0]
+      assert target.is_file()
+      print(f"trap {number.strip()} -> {target.resolve().relative_to(Path.cwd())}")
+  PY
+  ```
+- [Pass] The saved rating is 45/25/50/90, with neutral appeal and the capture path matching the dump (`releases.sql:71`, `PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:2-7,15-38`). `sqlite3 -readonly releases.db "SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,section,doc_path FROM roadmap_items WHERE gh_number=115;"` exited 0 and returned `115|45|25|50|90|Queue / parked intake|PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md`.
+- [Pass] The README uses `AS-n`, the changelog names the verification receipt, and the smoke neutrality statement covers the added text (`README.md:292`, `CHANGELOG.md:3-5`, `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:13`).
+- [Nit] Optional wording cleanup. Call the changelog's “five linked traps” five new traps, since four link out and trap 7 owns the distinct-roles rule (`CHANGELOG.md:5`, `skills/higgsfield-cli/SKILL.md:44-48`).
+
+PDDA and releases-check results are Producer-reported (`TESTS-RESULTS/2026-12-06+GH-115/smoke.md:10-11`). This review used seeded files and read-only probes. The nearest graph index is for a different checkout and excludes the inspector. The approval relies on direct source and does not assume a later gate.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
