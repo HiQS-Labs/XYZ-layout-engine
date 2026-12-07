@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 — Higgsfield retry-avoidance guardrails (#115)
+
+Added two prompting rules (AS-15, AS-16) to `SYSTEM-INSTRUCTIONS.md`, a transparent-input preflight, a stop-and-touchup spend rule and an evidence-scope note to `SOP.md`, and five linked traps (6 to 10) to the `higgsfield-cli` skill. Each rule has one home; upload consent (trap 4) is unchanged. Easy reversal: Markdown only. Verification: `utils/pdda/pdda.sh run` (no errors) and the manual check in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md`; Codex final QA in `relay-system/2026-12-06/gh115-final.md`.
+
 ## 2026-11-29 — Reusable calibration skill (#108)
 
 Added a family-neutral guide and recipe calibration skill with evidence, approval and stop conditions, plus discovery links. The separate intake pilot remains open.
