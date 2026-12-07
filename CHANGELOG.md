@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
+
+Measured the unchanged 4-canary suite on GitHub-hosted `macos-15` (`darwin/arm64/24.6.0`, run `47896330145`): all 4 canaries passed in `83.4s` (C1 `76.6s`, C2 `0.11s` with `12/12` byte-identical digests and 216 boxes within `0.5px`, C3 `0.28s`, C4 `6.02s`). Raised `test-budget.json` `maxSeconds` `60 -> 120` (~44% hosted headroom, no CI-only override) after run `47888515023` timed out at `60s`, pinned `.github/workflows/post-merge-canaries.yml` from `macos-latest` (`macos-26-arm64`, which hit 15m runner acquisition timeouts on runs `47888953969` and `47893803382`) to `macos-15`, and updated `README.md` to match. Easy reversal: revert the single commit.
+
 ## 2026-12-07 — Post-merge canary CI workflow on macOS (#117)
 
 Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary suite (`pnpm test`) on `macos-latest` (`darwin-arm64`) on push to `main` plus `workflow_dispatch`. Raised `test-budget.json` `ciWorkflows` 0→1 with a matching history entry; `testFiles`/`tests`/`maxSeconds` unchanged (no new test files or cases). Updated `README.md` to document macOS-only support, the post-merge workflow, and deferral of Linux container canary compatibility to #119. Easy reversal: delete the workflow file and revert the budget entry and README notes.
