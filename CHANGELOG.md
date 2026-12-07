@@ -1,8 +1,8 @@
 # Changelog
 
-## 2026-12-06 — Post-merge canary CI workflow (#117)
+## 2026-12-07 — Post-merge canary CI workflow on macOS (#117)
 
-Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary suite (`pnpm test`) on push to `main` plus `workflow_dispatch`, inside the exact `mcr.microsoft.com/playwright:v1.64.0-noble` image the `Dockerfile` already pins, so there is no drift between CI and the shipped Linux container target. Raised `test-budget.json` `ciWorkflows` 0→1 with a matching history entry; `testFiles`/`tests`/`maxSeconds` unchanged. No new test files or cases. Easy reversal: delete the workflow file and revert the one budget line.
+Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary suite (`pnpm test`) on `macos-latest` (`darwin-arm64`) on push to `main` plus `workflow_dispatch`. Raised `test-budget.json` `ciWorkflows` 0→1 with a matching history entry; `testFiles`/`tests`/`maxSeconds` unchanged (no new test files or cases). Updated `README.md` to document macOS-only support, the post-merge workflow, and deferral of Linux container canary compatibility to #119. Easy reversal: delete the workflow file and revert the budget entry and README notes.
 
 ## 2026-11-29 — Reusable calibration skill (#108)
 

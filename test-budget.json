@@ -1,25 +1,40 @@
 {
   "rules": [
     "This file is the single source of truth for the size of the test and CI suite; tools/spike/test/run.mjs enforces it on every `pnpm test`.",
-    "A test or CI gate is admitted only for a named material failure mode that existing tests and gates cannot catch (AGENTS.md, GUIDING-PRINCIPLES.md §6). Each test name starts with `guards: <failure mode>`.",
+    "A test or CI gate is admitted only for a named material failure mode that existing tests and gates cannot catch (AGENTS.md, GUIDING-PRINCIPLES.md \u00a76). Each test name starts with `guards: <failure mode>`.",
     "Ratchet: the actual suite must stay within `budget`. Any change to `budget`, up or down, appends a `history` entry whose `budget` equals the new one, so the last entry always matches.",
     "Lowering a limit needs only a short reason. Raising one needs the issue URL and a reason naming the failure mode the current tests cannot catch and why an existing test cannot be extended instead.",
     "Only plain node:test `test()` in tools/spike/test/canaries.test.mjs is allowed: no describe/it/suite, no skip/todo/only, no new frameworks or dependencies. Test-like files anywhere in the repo count against testFiles.",
     "`ciWorkflows` caps .github/workflows files; it is 0 because GH-1 lists CI machinery as a non-goal. Adding a workflow is a budget raise like any other."
   ],
-  "budget": { "testFiles": 1, "tests": 4, "maxSeconds": 60, "ciWorkflows": 1 },
+  "budget": {
+    "testFiles": 1,
+    "tests": 4,
+    "maxSeconds": 60,
+    "ciWorkflows": 1
+  },
   "history": [
     {
       "date": "2026-10-08",
       "issue": "https://github.com/HiQS-Labs/XYZ-layout-engine/issues/2",
-      "budget": { "testFiles": 1, "tests": 4, "maxSeconds": 60, "ciWorkflows": 0 },
+      "budget": {
+        "testFiles": 1,
+        "tests": 4,
+        "maxSeconds": 60,
+        "ciWorkflows": 0
+      },
       "reason": "Initial budget: four canaries (fresh render + verify, golden geometry/digest drift, committed evidence gate, verifier tamper detection) for the GH-1 spike; no CI workflow."
     },
     {
-      "date": "2026-12-06",
+      "date": "2026-12-07",
       "issue": "https://github.com/HiQS-Labs/XYZ-layout-engine/issues/117",
-      "budget": { "testFiles": 1, "tests": 4, "maxSeconds": 60, "ciWorkflows": 1 },
-      "reason": "Raise ciWorkflows 0->1 for one post-merge workflow (.github/workflows/post-merge-canaries.yml) running the unchanged 4-canary suite on push to main. Closes two failure modes existing tests cannot catch by running locally: (1) untested merged commits on a clean checkout -- a PR merged via the GitHub UI or a local run masked by untracked files/caches can land a broken main with no automated signal; (2) unverified shipped Linux container target -- the Dockerfile pins mcr.microsoft.com/playwright:v1.64.0-noble but every canary run happens on darwin-arm64, so the Linux target the Dockerfile ships is never exercised. No existing canary can be extended to cover this: the gap is where/when pnpm test runs (automatically, post-merge, on Linux), not what it asserts -- the 4-canary suite itself stays untouched."
+      "budget": {
+        "testFiles": 1,
+        "tests": 4,
+        "maxSeconds": 60,
+        "ciWorkflows": 1
+      },
+      "reason": "Raise ciWorkflows 0->1 for one post-merge workflow (.github/workflows/post-merge-canaries.yml) running the unchanged 4-canary suite on macos-latest (darwin-arm64) after pushes to main. Closes a failure mode existing local-only tests cannot catch: a PR merged via the GitHub UI, a fast edit, or a local run masked by untracked files/caches can land a broken main with no automated signal on the landed commit SHA. No existing canary can be extended to cover this: the gap is where/when pnpm test runs (automatically on a clean post-merge checkout), not what it asserts -- the 4-canary suite itself stays untouched. macOS darwin-arm64 is the sole supported host today; Linux container canary compatibility is deferred to https://github.com/HiQS-Labs/XYZ-layout-engine/issues/119."
     }
   ]
 }

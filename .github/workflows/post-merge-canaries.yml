@@ -10,15 +10,14 @@ permissions:
 
 jobs:
   canaries:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.64.0-noble
-      options: --init --ipc=host
-      env:
-        PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: npm install -g pnpm@10
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install chromium
       - run: pnpm test
