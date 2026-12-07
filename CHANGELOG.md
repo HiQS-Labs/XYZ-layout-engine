@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Post-merge canary CI workflow on macOS (#117)
+
+Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary suite (`pnpm test`) on `macos-latest` (`darwin-arm64`) on push to `main` plus `workflow_dispatch`. Raised `test-budget.json` `ciWorkflows` 0→1 with a matching history entry; `testFiles`/`tests`/`maxSeconds` unchanged (no new test files or cases). Updated `README.md` to document macOS-only support, the post-merge workflow, and deferral of Linux container canary compatibility to #119. Easy reversal: delete the workflow file and revert the budget entry and README notes.
+
 ## 2026-12-06 — Higgsfield retry-avoidance guardrails (#115)
 
 Added two prompting rules (AS-15, AS-16) to `SYSTEM-INSTRUCTIONS.md`, a transparent-input preflight, a stop-and-touchup spend rule and an evidence-scope note to `SOP.md`, and five linked traps (6 to 10) to the `higgsfield-cli` skill. Each rule has one home; upload consent (trap 4) is unchanged. Easy reversal: Markdown only. Verification: `utils/pdda/pdda.sh run` (no errors) and the manual check in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md`; Codex final QA in `relay-system/2026-12-06/gh115-final.md`.

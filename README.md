@@ -59,7 +59,7 @@ colours or positions with one command and re-render in seconds.
   `pnpm exec playwright install chromium`. `pnpm test` needs it, as do `--backend playwright`, PDF
   export and the example scripts that also make a Chromium render. Satori renders (quick-start steps
   1 and 2) do not.
-- The recorded and tested host is macOS on Apple silicon (darwin-arm64). Other platforms are untested.
+- **macOS on Apple silicon (`darwin-arm64`)** is the sole currently supported host — both locally and in post-merge CI ([`.github/workflows/post-merge-canaries.yml`](.github/workflows/post-merge-canaries.yml) on `macos-latest`). Linux and Windows are not supported right now (Linux container canary compatibility is tracked as a future goal in [#119](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/119)).
 
 ## Quick start
 
@@ -518,6 +518,7 @@ design records and crash recovery are in [docs/catalog.md](docs/catalog.md).
 - Fetching remote assets, multi-tenant isolation, SSRF protection, private caches and service
   queues. These are planned for later and switched off rather than half-built.
 - Recipe variants, slug renames and semver ranges in the catalog.
+- Linux and Windows test/container canary compatibility. Only macOS on Apple silicon (`darwin-arm64`) is supported right now; Linux container canary compatibility is a future goal ([#119](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/119)).
 
 ## Repository layout
 
@@ -547,8 +548,10 @@ utils/pdda/                  document-governance checks
 - [`FRONTDOOR.md`](FRONTDOOR.md) tracks onboarding health. After changing a setup-facing doc, re-run
   its check block; empty output means green.
 - The test suite is capped by [`test-budget.json`](test-budget.json): one test file, four tests,
-  60 seconds and no CI workflows. Adding a test means naming a failure the current tests cannot
-  catch and recording the budget raise.
+  60 seconds and one post-merge CI workflow
+  ([`.github/workflows/post-merge-canaries.yml`](.github/workflows/post-merge-canaries.yml), running
+  `pnpm test` on `macos-latest` after pushes to `main`). Adding a test or workflow means naming a
+  failure the current checks cannot catch and recording the budget raise.
 - Planning lives in `PROJECT/` (`1-INBOX`, `2-WORKING`, `3-COMPLETED`), and the release ledger is
   `releases.db` (dumped to `releases.sql`). Record outcomes in
   [`CHANGELOG.md`](CHANGELOG.md) at the end of each iteration.
