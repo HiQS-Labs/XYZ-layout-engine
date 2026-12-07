@@ -2,8 +2,9 @@
 gh_issue: 115
 source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/115
 title: Higgsfield prompting, reference-hygiene and stop-and-touchup guardrails
-status: Proposed (1-INBOX — not yet active)
+status: "Completed — landed in PR #116 (f8e18cf) on 2026-12-07"
 created: 2026-12-06
+updated: 2026-12-07
 doc_type: feedback
 ---
 
