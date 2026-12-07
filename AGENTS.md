@@ -45,10 +45,14 @@ project's own startup documents and policies when updating installed checks.
   persistence, and deployment concerns stay outside the domain-neutral core.
 - Preserve explicit local and remote workflows. Do not silently upload local input, switch engines,
   run tenant code, or weaken validation, tenant isolation, resource limits, or safe retry/recovery.
-- Keep edits surgical. Run relevant existing checks first; add tests or CI gates only for a named
-  material failure mode that existing checks cannot cover, and record that justification. Document
-  changes alone do not earn runtime tests. Never duplicate suites for thin protocol adapters.
-- The test/CI suite is ratcheted by `test-budget.json` (enforced by `pnpm test`); read its rules before adding or removing a test or workflow.
+- Keep edits surgical and run relevant existing checks first. **Do not add new tests without human
+  operator request, review, and approval.** This applies to new test files, new `test()` cases,
+  appending new test blocks or sub-cases into existing canaries (`tools/spike/test/canaries.test.mjs`),
+  and new CI gates. Even with operator approval, add a test or CI gate only for a named material
+  failure mode that existing checks cannot cover, and record that justification. Document changes
+  alone do not earn runtime tests. Never duplicate suites for thin protocol adapters.
+- The test/CI suite is ratcheted by `test-budget.json` (enforced by `pnpm test`); read its rules
+  before proposing or removing a test or workflow.
 - Separate targets from observations. Performance claims name the workload/runtime and measured
   result; deliberate simplifications name their limit and the trigger to revisit them.
 

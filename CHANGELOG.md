@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Require operator approval before adding new tests (#123)
+
+Added an explicit governance rule to `AGENTS.md` (`## Engineering standards`): *Do not add new tests without human operator request, review, and approval.* Clarified that the gate covers new test files, new `test()` cases, appending new test blocks/sub-cases into existing canaries (`tools/spike/test/canaries.test.mjs`), and new CI gates, and aligned the adjacent `test-budget.json` bullet. Easy reversal: Markdown only.
+
 ## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
 
 Measured the unchanged 4-canary suite on GitHub-hosted `macos-15` (`darwin/arm64/24.6.0`, run `47896330145`): all 4 canaries passed in `83.4s` (C1 `76.6s`, C2 `0.11s` with `12/12` byte-identical digests and 216 boxes within `0.5px`, C3 `0.28s`, C4 `6.02s`). Raised `test-budget.json` `maxSeconds` `60 -> 120` (~44% hosted headroom, no CI-only override) after run `47888515023` timed out at `60s`, pinned `.github/workflows/post-merge-canaries.yml` from `macos-latest` (`macos-26-arm64`, which hit 15m runner acquisition timeouts on runs `47888953969` and `47893803382`) to `macos-15`, and updated `README.md` to match. Easy reversal: revert the single commit.
