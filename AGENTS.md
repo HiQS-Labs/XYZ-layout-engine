@@ -45,8 +45,9 @@ project's own startup documents and policies when updating installed checks.
   persistence, and deployment concerns stay outside the domain-neutral core.
 - Preserve explicit local and remote workflows. Do not silently upload local input, switch engines,
   run tenant code, or weaken validation, tenant isolation, resource limits, or safe retry/recovery.
-- Keep edits surgical and run relevant existing checks first. **Do not add new tests without human
-  operator request, review, and approval.** This applies to new test files, new `test()` cases,
+- Keep edits surgical and run relevant existing checks first.
+  **Do not add new tests without human operator request, review, and approval.**
+  This applies to new test files, new `test()` cases,
   appending new test blocks or sub-cases into existing canaries (`tools/spike/test/canaries.test.mjs`),
   and new CI gates. Even with operator approval, add a test or CI gate only for a named material
   failure mode that existing checks cannot cover, and record that justification. Document changes
