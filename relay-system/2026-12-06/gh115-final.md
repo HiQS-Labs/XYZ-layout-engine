@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-06.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -319,5 +319,41 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+VERDICT: FAIL
+Basis: The main guidance and saved rating are present. The ordered reference workflow can reach the quote before preflight, and the trap table repeats directions that the issue assigns to canonical docs. Graded against the packet's issue body and acceptance criteria because the Definition of Done field is a placeholder.
+
+swept file: yes
+
+- [Blocker] Put a link to the canonical preflight before the quote. Keep the full transparent-input instructions at SOP step 7 as requested, and point to them from SOP step 3 and skill step 2 before the reference flags are finalized.
+  - Observed input: Form 1, ordered procedure contradiction. A first-use transparent local mark attached to both commands reaches `SOP.md:26` (“same flags as the create”) and `SOP.md:27` before the preflight at `SOP.md:30`. `skills/higgsfield-cli/SKILL.md:24-25` explicitly says the quote uploads local files and uses the create flags. Trap 10 calls for inspection “before first use” (`skills/higgsfield-cli/SKILL.md:46`), but the skill's job setup and quote give no pointer to that check.
+  - Affected scope: First use of a transparent local logo or mark in an approved Higgsfield job, including a cost quote that attaches it.
+  - Falsifier: Walk the numbered procedure for an approved transparent mark that needs a background-backed copy. Before preparing a quote with the reference, the reader reaches the dark/light inspection and chooses the intended approved file. A quote with no local reference follows the existing path.
+
+- [Should] Make one canonical home per rule effective in the Markdown. Keep trap descriptions and evidence. In the working-pattern cells, use short links to AS-15, AS-16, SOP's touch-up rule and SOP step 7. Leave trap 7 as the owner of distinct reference roles. Update the capture and smoke wording to match.
+  - Observed input: Form 1, acceptance contradiction. `PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:52-55` requires links “without restating the rules.” `skills/higgsfield-cli/SKILL.md:42,44-46` repeat how to prompt, inspect guides, record both provenance fields, and inspect and preserve transparent masters. The references are code-formatted document names, not Markdown links. The receipt at `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:6-8` claims the opposite. Trap 8's “full resolution” and AS-16's “target resolution” can give different instructions for the same source and output.
+  - Affected scope: Working-pattern cells of traps 6 and 8–10 and their canonical destinations. Trap 7 owns its own pattern.
+  - Falsifier: A reader using a layout guide whose native size differs from the target follows one clickable rule for inspection resolution. The other three trap cells similarly route the reader to the sole actionable rule while retaining their evidence.
+
+- [Should] Scope the upload statement to Higgsfield and make the pre-quote consent rule reachable from the new reference guidance. Link AS-16, SOP step 7 and traps 7, 8 and 10 to the consent rule, directly or through a shared pointer above the trap table. Let trap 4 or its linked procedure explicitly cover both `cost` and `create`.
+  - Observed input: Form 1, scope and acceptance contradiction. `SYSTEM-INSTRUCTIONS.md:92` says “Passing a local file as a reference uploads it” without naming a tool, while `README.md:286-289` documents a fully offline local reference workflow. `skills/higgsfield-cli/SKILL.md:40` requires explicit consent but omits the quote case spelled out at line 24. The reference guidance in traps 7 and 8 (`skills/higgsfield-cli/SKILL.md:43-44`) has no consent pointer. The packet's acceptance rule explicitly includes local uploads during `cost`.
+  - Affected scope: New instructions to attach local reference files to Higgsfield and AS-16 readers using an offline workflow.
+  - Falsifier: A reader preparing an approved three-reference Higgsfield quote is directed to consent before attaching files, and an offline reader receives the clean-guide rule without an upload claim about their local workflow.
+
+- [Should] Align the existing SOP alpha acceptance criterion with the skill's PNG requirement. Add the format requirement in SOP step 6, or link to one authoritative acceptance criterion.
+  - Observed input: Form 1, pre-existing document contradiction. For an inspector record with `format: "webp", real_alpha: true`, `SOP.md:29` gives real alpha as its only acceptance check, but `skills/higgsfield-cli/SKILL.md:28` requires both PNG and real alpha. The inspector recognizes WebP and sets real alpha separately from the format (`examples/2026-10-09-cell-division/inspect-alpha.mjs:30-35,63-72`).
+  - Affected scope: Output acceptance in this transparent-PNG workflow when the inspector reports real alpha for a non-PNG format.
+  - Falsifier: Apply both documents to that record and to `format: "png", real_alpha: true`. Both reject the first and accept the second under the same format/alpha check.
+
+- [Nit] Remove the hard-coded AS range from `README.md:292`, which still ends at AS-14. Add the verification receipt to the new `CHANGELOG.md:5` entry as called for in `PROJECT/PDDA.md:1003-1007`. Remove the unrelated historical hit count from the neutrality receipt (`TESTS-RESULTS/2026-12-06+GH-115/smoke.md:13`). The read-only command `rg -ic manga CHANGELOG.md` exited 0 and returned `14`; the new entry itself is client-neutral.
+- [Pass] AS-15 retains essential exclusions (`SYSTEM-INSTRUCTIONS.md:88-89`), AS-16 supplies the exact-geometry guide and target-resolution check (lines 91-92), and the SOP owns the deterministic zero-credit finish and both provenance fields (`SOP.md:39`). Trap 7 permits multiple distinct roles (`skills/higgsfield-cli/SKILL.md:43`), and step 2's explicit consent guard does not impose a numerical cap (line 24).
+- [Pass] The five rows retain the issue's observed model names and scopes: 10+ takes, 3+ takes, 4+ projects, 2+ multi-take saves and 3/3 first-take wins (`skills/higgsfield-cli/SKILL.md:42-46`). `SOP.md:43-49` distinguishes this evidence from the earlier alpha spike and names the revisit trigger. The new guidance and GH-115 changelog entry use client-neutral examples (`SYSTEM-INSTRUCTIONS.md:88-92`, `SOP.md:30,39,49`, `skills/higgsfield-cli/SKILL.md:42-46`, `CHANGELOG.md:3-5`).
+- [Pass] The capture records the issue, the four failure modes and the docs-only plan (`PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md:2-42`). Read-only probe `sqlite3 -readonly releases.db "SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort,section,doc_path FROM roadmap_items WHERE gh_number=115;"` exited 0 and returned `115|45|25|50|90|Queue / parked intake|PROJECT/1-INBOX/GH-115-HIGGSFIELD-GUARDRAILS.md`, matching the neutral appeal and the dump at `releases.sql:71`. The bounded docs update and recorded retry cases support the relative ease and modest severity of the rating.
+
+PDDA and releases-check results are producer-reported in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md:10-11`. This reviewer used direct source and the read-only ledger probe.
+
+Handing off to Producer to address the findings and return the revised Markdown and receipt.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
