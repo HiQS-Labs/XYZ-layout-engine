@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 — Post-merge canary CI workflow (#117)
+
+Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary suite (`pnpm test`) on push to `main` plus `workflow_dispatch`, inside the exact `mcr.microsoft.com/playwright:v1.64.0-noble` image the `Dockerfile` already pins, so there is no drift between CI and the shipped Linux container target. Raised `test-budget.json` `ciWorkflows` 0→1 with a matching history entry; `testFiles`/`tests`/`maxSeconds` unchanged. No new test files or cases. Easy reversal: delete the workflow file and revert the one budget line.
+
 ## 2026-11-29 — Reusable calibration skill (#108)
 
 Added a family-neutral guide and recipe calibration skill with evidence, approval and stop conditions, plus discovery links. The separate intake pilot remains open.
