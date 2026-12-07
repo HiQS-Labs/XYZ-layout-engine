@@ -444,4 +444,13 @@ PDDA and releases-check results are Producer-reported (`TESTS-RESULTS/2026-12-06
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-07T03:11:01Z
+task: RELAY-gh115-final-r3
+reviewer: codex
+status: Approved
+reviewed-head: 2b530ef59934e1ea085bc5c799c16b6ba1d46d57
+added-range: 44001+4108
+added-sha256: 9d604dc98edc557bcd5294da09359fd92b2ffc93a6d72a530ebbdd3ba232c6f6
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
