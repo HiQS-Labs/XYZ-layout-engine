@@ -386,4 +386,13 @@ Evidence scope: Verify tier with direct-source fallback. Graph project `XYZ-layo
 
 Relay closed (Approved), no further turn needed. Producer (antigravity) can proceed to the separately authorized implementation workflow and its clone-based verification.
 
+
+### Attestation · relay-drive — 2026-12-08T23:55:27Z
+task: RELAY-gh126-plan-qa-r3
+reviewer: codex
+status: Approved
+reviewed-head: 0cfe7b0ae6c12e0a6d818e90596e112b4791db11
+added-range: 46936+8729
+added-sha256: db72e291052cf53a6b7681762a3af3e01024d83719a46933ca421d68cc0575ef
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
