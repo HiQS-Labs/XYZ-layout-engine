@@ -2,9 +2,9 @@
 gh_issue: 126
 source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126
 title: "Support Gemini Nano Banana 3 (gemini-nano-banana-3) native alpha, hard-mask editing, and layered asset workflows"
-goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD spend-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
+goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD budget-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
 owner: Antigravity
-status: "Active — integration plan in Codex 6.1 Plan QA"
+status: "Active — integration plan revised for Codex 6.1 Plan QA Round 2"
 updated: 2026-12-08
 created: 2026-12-08
 doc_type: feature
@@ -19,20 +19,20 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 
 | What was just completed | What's next |
 |---|---|
-| Provisioned fresh sibling clone (`feat/XYZ-layout-engine-gh126-gemini-nano-banana-3-2026-12-08`), verified live Google AI Studio docs (`gemini-3-pro-image`, `gemini-nano-banana-3`, `/docs/image-generation`), completed 3-agent parallel architecture recon and reconciled all API/repo facts. | Run Codex 6.1 Plan QA (`relay-system/2026-12-08/gh126-plan-qa.md`), then promote to `PROJECT/2-WORKING/`, implement Phase 0/1 offline foundation, run full verification + smoke receipts, and complete Codex 6.1 Final QA. |
+| Addressed all 5 Codex 6.1 Plan QA Round 1 findings (F1 spend estimation honesty & `max_layers` reconciliation, F2 raw authoring vs renderer-compatible ingest split for >4096²/8K, F3 exact `acquireLock` handle API + reproduced SIGKILL clone probe + explicit `--break-dead-lock` recovery, F4 lookaround `GEMINI_KEY_RE` + literal key scrub, F5 unambiguous opaque-grayscale mask predicate) and verified GH issue recurrence history. | Complete Codex 6.1 Plan QA Round 2 (`relay-system/2026-12-08/gh126-plan-qa.md`), then promote to `PROJECT/2-WORKING/`, implement Phase 0/1 offline foundation, run full verification + smoke receipts, and complete Codex 6.1 Final QA. |
 
 ## Asks
 
 1. Support **Gemini Nano Banana 3 (`gemini-nano-banana-3`)** authoring workflows on the asset-generation side (`tools/asset-gen-spike/`), keeping rendering 100% offline, deterministic, and zero-network:
    - Native RGBA transparency (`response_format: { type: "image", background: "transparent"|"opaque"|"auto", mime_type: "image/png"|"image/jpeg", aspect_ratio, image_size }`).
-   - Full-canvas registered **layer decomposition** (`steps[]` extraction of 3–6 PNGs with `generation_config.thinking_level: "high"`).
-   - **Hard mask-based editing** (`annotations: [{ type: "image_metadata", reference_type: "base_image" | "mask" }]`, lossless PNG mask matching base pixel dimensions, white `> 127` editable, black `<= 127` preserved).
+   - Full-canvas registered **layer decomposition** (`steps[]` extraction of 2–8 PNGs, expected 3–6, with `generation_config.thinking_level: "high"`).
+   - **Hard mask-based editing** (`annotations: [{ type: "image_metadata", reference_type: "base_image" | "mask" }]`, lossless opaque-grayscale PNG mask matching base pixel dimensions, white `> 127` editable, black `<= 127` preserved).
    - **Direct upsampling** (`generation_config.image_config.task: "upscale"` to `2K`, `4K`, or `8K` with image-only input and strict patch/dimension validation).
    - Full Nano Banana 3 **aspect ratios** (`1:1, 1:4, 1:8, 2:3, 3:2, 3:4, 4:1, 4:3, 4:5, 5:4, 8:1, 9:16, 16:9, 21:9`) and **resolutions** (`1K, 2K, 4K, 8K`).
-2. Bridge Gemini-generated PNGs cleanly into the strict renderer contract (`tools/spike/assets.mjs` `inspectPng` requires exactly 3-chunk `IHDR`/`IDAT`/`IEND`, 8-bit non-interlaced RGBA) without mutating any catalog-pinned file (`tools/catalog.sql`).
+2. Bridge Gemini-generated PNGs cleanly into the strict renderer contract (`tools/spike/assets.mjs` `inspectPng` requires exactly 3-chunk `IHDR`/`IDAT`/`IEND`, 8-bit non-interlaced RGBA, `width * height <= 16,777,216`, and file size `<= 5 MiB`) without mutating any catalog-pinned file (`tools/catalog.sql`), while separating raw authoring output (`<= 8192x8192`) from optional renderer-compatible derivatives (`<= 4096x4096`, `<= 5 MiB`).
 3. Measure and report Nano Banana 3's documented trace-alpha pixels (`alpha 1..5`, docs recommend `alpha < 16` empty threshold) so tight-bbox and alpha verification are deterministic and honest.
-4. Enforce fail-closed USD spend gating (integer micro-USD ledger, explicit `--live` + `--cap-usd` + `--ledger` + `GEMINI_API_KEY`, pre-fetch reserve, zero auto-retry on ambiguous timeout, exclusive `O_EXCL` lock, secret/inline-base64 redaction).
-5. Document the new provider honestly in `SOP.md`, `tools/asset-gen-spike/REPORT.md`, and `CHANGELOG.md` without prematurely claiming live pixel proof.
+4. Enforce fail-closed USD budget gating (integer micro-USD ledger, explicit `--live` + `--cap-usd` + `--ledger` + `GEMINI_API_KEY`, pre-fetch reserve, zero auto-retry on ambiguous timeout, exclusive `O_EXCL` lock with safe dead-owner recovery, secret/inline-base64 redaction).
+5. Document the new provider honestly in `SOP.md`, `tools/asset-gen-spike/REPORT.md`, and `CHANGELOG.md` without prematurely claiming live pixel proof or provider-enforced thinking-token caps.
 
 ## Deferred / Out of Scope (Explicit Non-Goals)
 
@@ -40,6 +40,7 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 - **No `skills/gemini-image/SKILL.md` in this PR:** Deferred until after a live pixel spike passes, matching `SOP.md`'s rule ("The setting is not proof") and the `higgsfield-cli` precedent.
 - **No edits to catalog-pinned files or immutable contracts:** `tools/spike/assets.mjs` (SHA-256 pinned in 23 `tools/catalog.sql` rows across all 4 published recipes), `tools/request.mjs`, `tools/recipes/*`, `tools/catalog.sql`, `Dockerfile`, `package.json`, and `test-budget.json` remain untouched.
 - **No `test-budget.json` ratchet raise and no new `*.test.mjs` / `test()` calls:** `testFiles` stays `1`, `tests` stays `4`, `maxSeconds` stays `120`, `ciWorkflows` stays `1`.
+- **No silent downsampling:** Outputs exceeding renderer limits (`> 16,777,216` px such as square `8K` `8192x8192`, or `> 5 MiB`) are preserved as valid raw authoring outputs with `rendererCompatible: false` rather than silently resized.
 - **Deferred Nano Banana 3 features:** Batch API (`50%` discount async batches), `svg_layering` / `SVG_LAYERING`, dense visual perception (`media_resolution`), multi-turn `previous_interaction_id` chaining, Google Search grounding tools, and `gemini-3-pro-image` (legacy Nano Banana Pro, no native alpha).
 - **LTVera Pandas downstream sync:** Tracked separately in `BinoidCBD/LTVera-Pandas#1511`; no files outside this repo are modified.
 
@@ -49,27 +50,28 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 - **Priority (`pri: 60`):** Operator requested standalone Layout Engine implementation now to unblock native RGBA / layer / mask authoring workflows and the subsequent LTVera Pandas `#1511` sync.
 - **Severity (`sev: 30`):** Additive provider & pre-ingest PNG normalization capability; no defect or regression in existing offline renderer or Higgsfield CLI / OpenAI paths.
 - **Appeal (`appeal: 50`):** Neutral (no explicit numeric score supplied by operator).
-- **Effort/cheapness (`effort: 55`):** Medium-bounded additive change (~900–1,100 LOC across pure Web-Standard `core/` modules, Node 22 CLI + PNG normalizer adapters, offline red/green controls in `verify.mjs`, 1 assertion in `canaries.test.mjs`, and governance docs).
-- **Recurrence:** 0 prior issues in the last 14 days vs preceding 14 days for Gemini Nano Banana 3 in this repo (new Dec 2026 model release; builds directly on GH-8 Higgsfield spike and GH-85 JS asset-gen spike).
+- **Effort/cheapness (`effort: 55`):** Medium-bounded additive change (~950–1,150 LOC across pure Web-Standard `core/` modules, Node 22 CLI + PNG normalizer adapters, offline red/green controls in `verify.mjs`, 1 assertion in `canaries.test.mjs`, and governance docs).
+- **Recurrence:** Verified via `gh issue list -R HiQS-Labs/XYZ-layout-engine --state all --limit 50` (querying `gemini|nano.?banana`): 0 prior issues in the last 14 days vs preceding 14 days (only `#126`, created `2026-12-08T23:08:54Z`).
 
 ## Grounded Recon (Base `c76f48b`)
 
 ### Repository Constraints Verified
 1. **Catalog immutability (`tools/catalog.sql`, `tools/catalog.mjs`):**
-   - `tools/spike/assets.mjs` (`inspectPng`) is SHA-256 pinned in 23 rows across all 4 published recipes (`nutrition`, `solar-system`, `recursive-process`, `design-intake`), protected by `versions_no_update` SQLite trigger.
-   - `inspectPng` strictly accepts only 8-bit, colorType 6 (RGBA), non-interlaced PNGs containing ONLY `IHDR`, `IDAT`, `IEND` chunks (any ancillary chunk like `sRGB`, `pHYs`, `tEXt`, `caBX` throws `Unexpected PNG chunk`).
-   - Therefore, PNG normalization must happen at **pre-ingest** (`tools/asset-gen-spike/core/png.mjs` + `node/png-ingest.mjs`) to produce strict 3-chunk derivatives that pass unchanged `inspectPng()`.
+   - `tools/spike/assets.mjs` (`inspectPng`) is SHA-256 pinned in 23 rows across all 4 published recipes (`nutrition`, `solar-system`, `recursive-process`, `design-intake`), protected by `files_no_update` SQLite trigger (`tools/catalog.sql:12-13`).
+   - `inspectPng` (`tools/spike/assets.mjs:10-38`) strictly accepts only 8-bit, colorType 6 (RGBA), non-interlaced PNGs containing ONLY `IHDR`, `IDAT`, `IEND` chunks, with `width * height <= LIMITS.assetPixels` (`16,777,216` at `tools/request.mjs:7`), and `assets.mjs:52` enforces a `5 MiB` read cap.
+   - Therefore, PNG normalization happens at **pre-ingest** (`tools/asset-gen-spike/core/png.mjs` + `node/png-ingest.mjs`) without editing `tools/spike/assets.mjs`, and explicitly distinguishes **raw authoring outputs** (up to `8192x8192`) from **renderer-compatible derivatives** (`<= 16,777,216` px and `<= 5 MiB`).
 2. **Zero-Node Static Scan (`tools/asset-gen-spike/verify.mjs:21-40`):**
-   - Every `.mjs` file under `tools/asset-gen-spike/core/` is scanned line-by-line and fails if any non-comment line contains `node:*`, unadorned Node built-in imports, `require(`, `process.`, or `Buffer` (including in inline trailing comments).
-   - Pure core modules must use only Web Standards (`Uint8Array`, `DataView`, `TextEncoder`, `DecompressionStream('deflate')`, `atob`/`btoa`, `crypto.subtle`, `URL`).
+   - Every top-level `.mjs` file under `tools/asset-gen-spike/core/` is scanned line-by-line and fails if any non-comment line contains `node:*`, unadorned Node built-in imports, `require(`, `process.`, or `Buffer` (including in inline trailing comments).
+   - Pure core modules use only Web Standards (`Uint8Array`, `DataView`, `TextEncoder`, `DecompressionStream('deflate')`, `atob`/`btoa`, `crypto.subtle`, `URL`).
 3. **Test Budget Ratchet (`test-budget.json` & `tools/spike/test/run.mjs`):**
    - `testFiles: 1`, `tests: 4`, `maxSeconds: 120`, `ciWorkflows: 1`.
-   - Offline unit/red-control verification belongs in `tools/asset-gen-spike/verify.mjs` (which is neither `*.test.mjs` nor under `test/`).
-   - Existing `tools/spike/test/canaries.test.mjs:279-283` already validates `inspectPng`; adding one assertion inside that existing `test()` block adds 0 new tests while proving `inspectPng` still rejects ancillary `sRGB` chunks.
+   - Offline verification belongs in `tools/asset-gen-spike/verify.mjs` (neither `*.test.mjs` nor under `test/`).
+   - Existing `tools/spike/test/canaries.test.mjs:279-283` validates `inspectPng`; adding one assertion inside that existing `test()` block adds 0 new tests while proving `inspectPng` rejects ancillary `sRGB` chunks.
 4. **Existing Asset-Gen Spike Patterns (`tools/asset-gen-spike/`):**
-   - `core/json.mjs` (`parseJsonText`, `canonicalJson`, `sha256Sync`), `core/redact.mjs`, `core/png.mjs` (`inspectPngHeader`, `crc32`, `inspectAlphaFromImageData`), `core/spend-gate.mjs`, `node/lock.mjs` (`acquireLock`, `updateLock`, `releaseLock` with atomic `O_EXCL` `'wx'`), `node/higgsfield-cli.mjs` (`selftest` pattern).
+   - `core/json.mjs`, `core/redact.mjs`, `core/png.mjs`, `core/spend-gate.mjs`, `node/higgsfield-cli.mjs`.
+   - `node/lock.mjs:4` exports **only** `acquireLock(lockPath)`, returning a handle `{ lockPath, registerAttempt(attemptId), release() }` (or `null` on `EEXIST`). Verified by clone probe: `SIGKILL` leaves `<lockPath>` on disk and blocks contenders fail-closed.
 5. **LTVera Downstream Seam:**
-   - LTVera's `scripts/sync_xyz_layout_engine.sh` mirrors `tools/` wholesale and patches exact lines in `Dockerfile`. Keeping `Dockerfile`, `tools/spike/assets.mjs`, and existing exports intact guarantees a clean downstream sync for `#1511`.
+   - LTVera's `scripts/sync_xyz_layout_engine.sh` mirrors `tools/` wholesale and patches exact lines in `Dockerfile`. Keeping `Dockerfile`, `tools/spike/assets.mjs`, and existing exports intact preserves clean downstream sync for `#1511`.
 
 ### Verified Gemini Nano Banana 3 API Contract (Fetched 2026-12-08)
 Source docs: `https://aistudio.google.com/docs/models/gemini-nano-banana-3` and `https://aistudio.google.com/docs/image-generation`.
@@ -85,32 +87,42 @@ Source docs: `https://aistudio.google.com/docs/models/gemini-nano-banana-3` and 
     "image_size": "1K | 2K | 4K | 8K"
   }
   ```
-  - `background: "transparent"` + `mime_type: "image/jpeg"` is invalid (`400 INVALID_ARGUMENT`); reject locally before any network call.
+  - `background: "transparent"` + `mime_type: "image/jpeg"` is invalid (`400 INVALID_ARGUMENT`); rejected locally before any network call.
   - Empty areas in transparent PNGs can carry trace alpha (`1..5`); docs recommend thresholding `alpha < 16` as empty for tight bounding boxes.
 - **Thinking level (`generation_config.thinking_level`):** `"minimal" | "medium" | "high"` (default `"medium"`). Always placed inside `generation_config` (never top-level).
-- **Forbidden / unsupported parameters:** Reject `max_output_tokens` (unsupported on Interactions image generation, causes failures), `temperature`, and `top_p`.
+- **Forbidden / unsupported parameters:** Reject `max_output_tokens` (unsupported on Interactions image generation; does not cap billed output and causes failures), `temperature`, and `top_p`.
 - **Layer decomposition (`mode: "layers"`):**
   - Omit `background` or use `"auto"`, require `mime_type: "image/png"`, set `generation_config: { thinking_level: "high" }`, client timeout `>= 300s`.
-  - Response returns 3–6 full-canvas registered PNGs across `steps[]` entries where `step.type === "model_output"` and `content[]` items have `type === "image"`.
+  - Admit `max_layers` as integer `2..8` (default `6`), matching the response validator's minimum of `2` returned PNGs (`steps[]` entries with `step.type === "model_output"` -> `content[]` `type === "image"`). Emit a non-fatal warning if returned count is outside `3..6`.
+  - **Pricing & reserve honesty:** Reserve `max_layers` images (at least `2`, default `6`), never fewer than the minimum valid response (`2`).
 - **Hard mask-based editing (`mode: "mask_edit"`):**
   - `input` array includes base image with `annotations: [{ type: "image_metadata", reference_type: "base_image" }]`, mask PNG with `annotations: [{ type: "image_metadata", reference_type: "mask" }]`, plus text instruction.
-  - Local preflight enforces: lossless PNG mask, exact pixel dimensions matching base image, base dimensions `>= 512x512` and within 2K patch budget (`<= 4096` patches of `32x32`, i.e., `ceil(w/32) * ceil(h/32) <= 4096` and long side `<= 4096`), aspect ratio `<= 8:1`, and mask decoded pixels contain at least one editable pixel (`> 127`, using luminance/red channel on opaque/RGBA mask; transparent mask pixels rejected or treated strictly — require opaque grayscale/RGB/RGBA PNG mask with non-empty white region `> 127`).
+  - **Single unambiguous local mask admission predicate:**
+    1. Mask MUST be a non-interlaced 8-bit PNG in colorType `0` (grayscale), `2` (RGB), or `6` (RGBA).
+    2. Exact pixel dimensions matching base image; base dimensions `>= 512x512`, `<= 4096` patches of `32x32` (`ceil(w/32) * ceil(h/32) <= 4096`), and aspect ratio `<= 8:1`.
+    3. Every pixel MUST be opaque (for colorType `6`, `a === 255` for all pixels; transparent mask pixels are explicitly rejected).
+    4. Every pixel MUST be grayscale (`r === g && g === b` for colorTypes `2` and `6`; non-grayscale colored pixels like `[255, 0, 0, 255]` are explicitly rejected to eliminate red-channel vs luminance ambiguity).
+    5. Threshold the grayscale sample `v`: `v > 127` is editable (white), `v <= 127` is preserved (black). Require `editablePixels >= 1`. **All-white masks are admitted; all-black masks (`editablePixels === 0`) are rejected.**
 - **Direct upsampling (`mode: "upscale"`):**
   - `generation_config: { image_config: { task: "upscale" } }`, image-only `input` (1–14 images, NO text prompt, NO `aspect_ratio`, NO tools/thinking effect).
   - Target `image_size`: `"2K" | "4K" | "8K"`.
   - Input limits: each side `16..16384` px, total pixels `<= 8192 * 8192`, aspect ratio `1:8..8:1`.
   - `8K` upscale requires `2K`-tier input: `ceil(w/32) * ceil(h/32) > 2048` OR `Math.max(w, h) >= 4096`; smaller inputs must upscale to `2K` first.
   - Client timeout `>= 300s` for `4K` and `8K`.
-- **Standard-tier USD pricing (exact integer micro-USD, `1 USD = 1_000_000 µUSD`):**
-  - Input: `$1.50 / 1M` tokens (`3 µUSD` per 2 tokens, exact `Math.ceil(tokens * 1.5)` µUSD).
-  - Text & thinking output: `$7.50 / 1M` tokens (`Math.ceil(tokens * 7.5)` µUSD).
-  - Image output: `$30.00 / 1M` tokens (`30 µUSD` per token):
-    - `1K`: `1,120` tokens = `33,600 µUSD` (`$0.0336`)
-    - `2K`: `1,680` tokens = `50,400 µUSD` (`$0.0504`)
-    - `4K`: `3,780` tokens = `113,400 µUSD` (`$0.1134`; conservative exact token math vs rounded `$0.113` prose)
-    - `8K`: `11,340` tokens = `340,200 µUSD` (`$0.3402`)
-  - Upscale input image: `1,120` input tokens per image (`1,680 µUSD`).
-  - Conservative pre-call reserve estimation includes requested image output count (default `1` for `generate`/`mask_edit`, `N` inputs for `upscale`, configurable `max_layers` default `6` for `layers`) plus worst-case text/thinking overhead margin so a call never silently exceeds `--cap-usd`.
+- **Standard-tier USD pricing & honest budgeting (exact integer micro-USD, `1 USD = 1_000_000 µUSD`):**
+  - Documented Standard rates (from `gemini-nano-banana-3` docs):
+    - Input (text/image): `$1.50 / 1M` tokens (`Math.ceil(tokens * 1.5)` µUSD).
+    - Text & thinking output: `$7.50 / 1M` tokens (`Math.ceil(tokens * 7.5)` µUSD).
+    - Image output: `$30.00 / 1M` tokens (`30 µUSD` per token): `1K` (`1,120` tok = `33,600 µUSD`), `2K` (`1,680` tok = `50,400 µUSD`), `4K` (`3,780` tok = `113,400 µUSD`), `8K` (`11,340` tok = `340,200 µUSD`).
+    - Upscale input image: `1,120` tokens per image (`1,680 µUSD`).
+  - **Honest scope of budget enforcement:** Because the Interactions API does not support `max_output_tokens`, **neither image count in `layers` nor thinking tokens are provider-capped**. Therefore:
+    - `estimateJobMicroUsd(job)` computes a **conservative pre-call planning reserve** covering:
+      1. Estimated input tokens (`Math.ceil(promptChars / 4)` + `1,120` per input image),
+      2. Requested/expected output images (`1` for `generate`/`mask_edit`, `images.length` for `upscale`, `max_layers` `[2..8, default 6]` for `layers`), and
+      3. Planning-reserve thinking/text overhead (`THINKING_ESTIMATE_TOKENS = { minimal: 512, medium: 2048, high: 8192 }`, explicitly labeled an estimate, NOT a provider-enforced cap).
+    - Post-response accounting computes actual µUSD from `usage` when present; if `usage` is missing or incomplete, the ledger retains **`Math.max(reserve_micro_usd, computed_image_and_input_micro_usd)`** (never silently drops to a smaller fallback).
+    - If actual spend exceeds `--cap-usd` on a completed call, the ledger records the true actual spend and subsequent calls are refused immediately (`projectedMicroUsd > capMicroUsd`).
+    - Both the CLI help/stderr and `SOP.md` explicitly state that `--cap-usd` is a **local planning & post-call reconciliation budget**, not a provider-enforced hard billing ceiling.
 
 ## Detailed Design & File Plan
 
@@ -120,119 +132,117 @@ Preserve existing `inspectPngHeader`, `crc32`, `inspectAlphaFromImageData` expor
 - `readPngChunks(bytes, { maxBytes = 64 * 1024 * 1024 } = {})`: strict signature check, bounds-checked chunk walking, per-chunk CRC-32 verification, `IHDR` first, `IEND` last, no trailing garbage.
 - `normalizeCriticalChunks(bytes)`:
   - Validates 8-bit, colorType `6` (RGBA), compression `0`, filter `0`, interlace `0`, `width > 0`, `height > 0`, at least one `IDAT`.
-  - **Refuses** `iCCP` (ICC color profile — stripping silently shifts colors) and `tRNS` on colorType `6` (invalid per PNG spec) and any unrecognized **critical** chunk (bit 5 of first type byte is 0).
-  - **Strips** safe ancillary metadata chunks (`sRGB`, `gAMA`, `cHRM`, `pHYs`, `tEXt`, `iTXt`, `zTXt`, `tIME`, `bKGD`, `caBX`, `eXIf`, etc. — any chunk where bit 5 of byte 0 is 1, except `iCCP` which is refused).
+  - **Refuses** `iCCP` (ICC color profile — stripping silently shifts colors), `tRNS` on colorType `6` (invalid per PNG spec), and any unrecognized **critical** chunk (bit 5 of first type byte is 0).
+  - **Strips** safe ancillary metadata chunks (`sRGB`, `gAMA`, `cHRM`, `pHYs`, `tEXt`, `iTXt`, `zTXt`, `tIME`, `bKGD`, `caBX`, `eXIf`, etc. — any chunk where bit 5 of byte 0 is 1, except `iCCP`).
   - Re-emits a canonical 3-chunk-type PNG (`IHDR`, original `IDAT` chunk(s) verbatim, `IEND`) with freshly verified CRCs and returns `{ bytes, strippedChunks, width, height }`.
 - `async decodeRgba8(bytes, { maxPixels = 67_108_864, maxInflatedBytes = 270_000_000 } = {})`:
-  - Uses Web-Standard `DecompressionStream('deflate')` (zero `node:zlib`, zero `Buffer`) with streaming byte-cap enforcement to defeat zlib decompression bombs BEFORE full buffer materialization.
-  - Concatenates `IDAT` payloads, verifies exact decompressed length `height * (1 + width * 4)`, reconstructs all 5 PNG scanline filters (`0: None`, `1: Sub`, `2: Up`, `3: Average`, `4: Paeth`), and returns `{ width, height, data: Uint8ClampedArray }`.
-  - Also supports `decodeMaskPixels(bytes)` (8-bit grayscale colorType 0, RGB colorType 2, or RGBA colorType 6, non-interlaced) for local `mask_edit` validation without needing Chromium or resvg.
+  - Checks `width * height <= maxPixels` and `expectedInflated = height * (1 + width * 4) <= maxInflatedBytes` **before** inflating or allocating pixel buffers.
+  - Uses Web-Standard `DecompressionStream('deflate')` (RFC 1950 zlib stream, which is what PNG `IDAT` carries; zero `node:zlib`, zero `Buffer`) with streaming chunk-by-chunk byte-cap enforcement (`totalBytes > expectedInflated || totalBytes > maxInflatedBytes` aborts immediately before allocating full output).
+  - Supports multi-`IDAT` concatenation, verifies exact decompressed length `height * (1 + width * 4)`, reconstructs all 5 PNG scanline filters (`0: None`, `1: Sub`, `2: Up`, `3: Average`, `4: Paeth`), and returns `{ width, height, data: Uint8ClampedArray }`.
+- `async decodeMaskPng(bytes, { maxPixels = 16_777_216 } = {})`:
+  - Pure Web-Standard decoder for non-interlaced 8-bit PNG masks in colorTypes `0` (grayscale, 1 Bpp), `2` (RGB, 3 Bpp), and `6` (RGBA, 4 Bpp).
+  - Validates opacity (`a === 255` for colorType `6`) and grayscale uniformity (`r === g && g === b` for colorTypes `2`/`6`) across every pixel, returning `{ width, height, colorType, editablePixels, preservedPixels, totalPixels }`.
 - `alphaBBox(imageData, { emptyBelow = 16 } = {})`:
-  - Scans RGBA pixels and computes `{ width, height, totalPixels, emptyBelow, emptyCount, traceCount, partialCount, opaqueCount, minAlpha, maxAlpha, realAlpha, transparentPixelRatio, bbox }` where:
-    - `emptyCount`: `a < emptyBelow`
-    - `traceCount`: `a > 0 && a < emptyBelow` (surfaces Nano Banana 3's documented `1..5` trace alpha)
-    - `partialCount`: `a >= emptyBelow && a < 255`
-    - `opaqueCount`: `a === 255`
-    - `bbox`: `{ x, y, width, height }` over pixels with `a >= emptyBelow`, or `null` if all pixels are below threshold.
-    - `realAlpha`: `minAlpha < 255`.
+  - Scans RGBA pixels and returns `{ width, height, totalPixels, emptyBelow, emptyCount, traceCount, partialCount, opaqueCount, minAlpha, maxAlpha, realAlpha, transparentPixelRatio, bbox }` (`emptyCount`: `a < emptyBelow`, `traceCount`: `a > 0 && a < emptyBelow`, `partialCount`: `a >= emptyBelow && a < 255`, `opaqueCount`: `a === 255`, `bbox`: `{ x, y, width, height }` over `a >= emptyBelow` or `null`, `realAlpha`: `minAlpha < 255`).
 
 ### 2. `tools/asset-gen-spike/core/redact.mjs` (Extend existing pure Web-Standard ESM)
 Preserve all existing exports and add:
-- `GEMINI_KEY_RE = /AIza[0-9A-Za-z_-]{30,}/g` and include it in `redactSecrets(text)` so Gemini API keys are scrubbed everywhere (CLI stderr, receipts, ledgers, error excerpts).
-- `stripInlineData(obj)`: recursively clones JSON-like values, replacing large base64 `data` fields (when sibling `mime_type` is `image/*` or `type === "image"` and `typeof data === "string"` and `data.length > 64`) with `{ redacted: 'inline_image_base64', byteLength }` (plus `sha256` if caller provides a hash fn) while keeping all non-image metadata intact.
+- `GEMINI_KEY_RE = /(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{30,}(?![0-9A-Za-z_-])/g` (alphabet lookarounds instead of ``, so hyphen-terminated keys like `"AIza" + "-".repeat(35)` are fully redacted while ordinary words remain untouched). Include `GEMINI_KEY_RE` in `redactSecrets(text)`.
+- `redactLiteralSecret(text, secret)`: exact literal secret replacement helper used at the Node boundary to scrub the injected `GEMINI_API_KEY` even if a non-standard key shape is used.
+- `stripInlineData(obj)`: recursively clones JSON-like values, replacing base64 image payloads (`typeof v.data === 'string' && v.data.length > 64` inside objects with `type === 'image'` or `mime_type` starting with `image/`) with `{ redacted: 'inline_image_base64', byteLength }` while keeping all metadata intact.
 
 ### 3. `tools/asset-gen-spike/core/spend-usd.mjs` (New pure Web-Standard ESM)
-Integer micro-USD (`µUSD`) pricing and spend-gate ledger evaluation (zero floating-point drift, zero `node:*`):
-- Pricing table constants for `gemini-nano-banana-3` (Standard tier):
-  - `INPUT_MICRO_USD_PER_M = 1_500_000` (`$1.50 / 1M`)
-  - `TEXT_OUT_MICRO_USD_PER_M = 7_500_000` (`$7.50 / 1M`)
-  - `IMAGE_OUT_MICRO_USD_PER_M = 30_000_000` (`$30.00 / 1M`)
-  - `IMAGE_OUTPUT_TOKENS = { '1K': 1120, '2K': 1680, '4K': 3780, '8K': 11340 }`
-  - `UPSCALE_INPUT_TOKENS = 1120`
-  - `THINKING_RESERVE_TOKENS = { minimal: 256, medium: 2048, high: 8192 }` (conservative upper-bound reserve for pre-call budgeting; actual spend is computed from response `usage` when available).
-- `estimateJobMicroUsd(job)`: deterministic integer micro-USD upper-bound reserve for `generate`, `layers`, `mask_edit`, `upscale`.
-- `actualUsageMicroUsd(usage, { fallbackImageSize, imageCount })`: computes integer micro-USD from API `usage` metadata (falling back conservatively to requested tier when `usage` is omitted).
-- `usdToMicroUsd(usd)`: strict finite positive number parser (`"1.50"` or `1.5` -> `1_500_000`), rejects `NaN`, `Infinity`, `<= 0`, booleans.
+Integer micro-USD (`µUSD`) planning-reserve estimation and ledger evaluation (zero `node:*`):
+- Pricing constants (`INPUT_MICRO_USD_PER_M = 1_500_000`, `TEXT_OUT_MICRO_USD_PER_M = 7_500_000`, `IMAGE_OUT_MICRO_USD_PER_M = 30_000_000`, `IMAGE_OUTPUT_TOKENS = { '1K': 1120, '2K': 1680, '4K': 3780, '8K': 11340 }`, `UPSCALE_INPUT_TOKENS = 1120`, `THINKING_ESTIMATE_TOKENS = { minimal: 512, medium: 2048, high: 8192 }`).
+- `estimateJobMicroUsd(job)`: returns `{ reserveMicroUsd, breakdown: { inputMicroUsd, thinkingEstimateMicroUsd, imageOutputMicroUsd, expectedImages }, isHardProviderCap: false }`.
+- `actualUsageMicroUsd(usage, { reserveMicroUsd, fallbackImageSize, imageCount, inputImageCount, promptChars })`: computes actual integer µUSD when `usage` provides token counts; when `usage` is absent/incomplete, returns `Math.max(reserveMicroUsd, computedFallbackMicroUsd)` so missing telemetry never undercounts spend.
+- `usdToMicroUsd(usd)`: strict finite positive number parser (`> 0`, finite, non-boolean).
 - `evaluateUsdLedger(rows, capMicroUsd, nextReserveMicroUsd)`:
-  - Scans JSONL ledger rows (`event: 'reserve' | 'result' | 'manual_reconcile'`).
-  - **Fail-closed on unresolved reserves:** if any `reserve` `attempt_id` has neither a matching `result` nor a matching `manual_reconcile`, returns `{ allowed: false, reason: 'unresolved_reserve', unresolvedAttemptIds }` (blocks all further paid calls until explicitly reconciled).
-  - Computes total committed micro-USD = sum of `actual_micro_usd` (or `max(reserve_micro_usd, actual_micro_usd)` when reconciled without actual) for completed attempts + `nextReserveMicroUsd`.
-  - Rejects if `projectedMicroUsd > capMicroUsd`.
+  - Scans JSONL rows (`event: 'reserve' | 'result' | 'manual_reconcile'`).
+  - Fail-closed if any `reserve` `attempt_id` lacks a matching `result` or `manual_reconcile` (`allowed: false, reason: 'unresolved_reserve', unresolvedAttemptIds`).
+  - Sums committed µUSD across settled attempts (`result` or `manual_reconcile`, using `actual_micro_usd` when present else `reserve_micro_usd`) and rejects if `committedMicroUsd + nextReserveMicroUsd > capMicroUsd`.
 
 ### 4. `tools/asset-gen-spike/core/nano-banana.mjs` (New pure Web-Standard ESM)
 Pure job admission, request builder, and response parser for `gemini-nano-banana-3`:
-- Constants: `NANO_BANANA_MODEL = 'gemini-nano-banana-3'`, `INTERACTIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions'`, `API_REVISION = '2026-05-20'`, `ASPECT_RATIOS` (all 14), `IMAGE_SIZES` (`1K, 2K, 4K, 8K`), `UPSCALE_SIZES` (`2K, 4K, 8K`), `THINKING_LEVELS` (`minimal, medium, high`), `FORBIDDEN_KEYS` (`max_output_tokens, temperature, top_p`).
-- `validateJob(job, { inputMeta } = {})`:
-  - Rejects unknown modes (only `generate`, `layers`, `mask_edit`, `upscale`), forbidden keys (top-level or nested under `generation_config`), unsafe job `id` (same strict `^[a-zA-Z0-9._-]+$` / no path traversal rule as `core/jobs.mjs`), invalid `aspect_ratio`, invalid `image_size`, invalid `thinking_level`.
-  - Mode-specific admission rules:
-    - `generate`: non-empty `prompt`; rejects `background: "transparent"` with `mime_type: "image/jpeg"`.
-    - `layers`: non-empty `prompt`; requires `mime_type: "image/png"` (default); forbids `background: "opaque"` or `"transparent"` (allows omitted or `"auto"`); forces `thinking_level: "high"`; requires `max_layers` integer in `1..8` (default `6`).
-    - `mask_edit`: non-empty `prompt`, `base_image` path, `mask_image` path; validates `inputMeta.base` and `inputMeta.mask` (mask is PNG, exact width/height match with base, base `>= 512x512`, `<= 4096` patches of `32x32`, aspect ratio `<= 8:1`, mask has `>= 1` white editable pixel `> 127` and `>= 1` black preserved pixel `<= 127` — wait: docs require `>= 1` white pixel; all-white mask is valid per docs, all-black mask `0` white pixels is rejected!).
-    - `upscale`: `images` array length `1..14`, FORBIDS `prompt` and `aspect_ratio`, requires `image_size` in `['2K', '4K', '8K']`, validates each input image dimensions (`16..16384` per side, total pixels `<= 8192*8192`, aspect ratio `1:8..8:1`), and for `8K` enforces `ceil(w/32) * ceil(h/32) > 2048 || Math.max(w, h) >= 4096`.
-- `buildInteractionRequest(job, { encodedInputs = [] } = {})`:
-  - Emits exact `v1beta` Interactions API JSON body and required headers (`Content-Type`, `Api-Revision: 2026-05-20`; `x-goog-api-key` injected ONLY in the Node transport layer so core never handles secrets).
-  - Places `thinking_level` strictly inside `generation_config`.
-  - Computes recommended `timeoutMs` (`>= 300_000` for `layers` and `4K`/`8K` `upscale`, `180_000` otherwise).
-- `parseInteractionResponse(doc, { mode, expectedMimeType } = {})`:
-  - Extracts images from `steps[]` (`type === 'model_output'` -> `content[]` `type === 'image'`) and also handles single-image convenience shape `output_image` if returned.
-  - Validates non-empty base64 payload, MIME type match (if PNG requested, rejects JPEG), extracts `interaction_id`, `usage`, and any text notes.
-  - For `layers`, enforces `>= 2` returned PNGs (warns if outside 3–6) and checks all layers share identical width/height once decoded.
-- `decodeBase64Bytes(b64)`: pure Web-Standard strict base64 decoder (`atob` + `Uint8Array`, rejects whitespace/corrupt padding).
+- Constants: `NANO_BANANA_MODEL = 'gemini-nano-banana-3'`, `INTERACTIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions'`, `API_REVISION = '2026-05-20'`, `ASPECT_RATIOS` (all 14), `IMAGE_SIZES` (`1K, 2K, 4K, 8K`), `UPSCALE_SIZES` (`2K, 4K, 8K`), `THINKING_LEVELS` (`minimal, medium, high`), `FORBIDDEN_KEYS` (`max_output_tokens, temperature, top_p`), `RENDERER_MAX_PIXELS = 16_777_216`, `RENDERER_MAX_BYTES = 5 * 1024 * 1024`.
+- `validateJob(job, { inputMeta } = {})`: enforces all mode-specific rules (`generate`, `layers` with `max_layers` integer `2..8` default `6`, `mask_edit` with the single unambiguous opaque-grayscale predicate, `upscale` with `2K|4K|8K`, no prompt/aspect_ratio, `8K` 2K-tier patch/side check).
+- `buildInteractionRequest(job, { encodedInputs = [] } = {})`: builds exact `v1beta` Interactions JSON body with `generation_config.thinking_level` (never top-level), headers (`Content-Type`, `Api-Revision`), and `timeoutMs` (`>= 300_000` for `layers` and `4K`/`8K` `upscale`, `180_000` otherwise).
+- `parseInteractionResponse(doc, { mode, expectedMimeType } = {})`: extracts images from `steps[]` (`type === 'model_output'` -> `content[]` `type === 'image'`) or single `output_image`, validates MIME match and strict base64, enforces `>= 2` PNGs for `layers` (with non-fatal warning outside `3..6`).
+- `decodeBase64Bytes(b64)`: pure Web-Standard strict base64 decoder.
 
 ### 5. `tools/asset-gen-spike/node/png-ingest.mjs` (New Node 22 Adapter)
-Pre-ingest derivative pipeline bridging Gemini/external PNGs into strict `inspectPng()` compatibility:
-- Exports `ingestPngFile({ inputPath, outputPath, emptyBelow = 16, requireAlpha = false })` and CLI entrypoint (`node tools/asset-gen-spike/node/png-ingest.mjs --in <raw.png> --out <clean.png> [--require-alpha] [--empty-below 16]`).
-- Rejects symlink escapes / oversized files (`> 64 MiB`), runs `normalizeCriticalChunks(rawBytes)`, verifies the normalized bytes against **unchanged** `inspectPng` imported from `../../spike/assets.mjs`, decodes RGBA via `decodeRgba8`, computes `alphaBBox(..., { emptyBelow })`, refuses if `requireAlpha && !bbox.realAlpha`, writes atomically (`tmp` + `renameSync`), and returns structured provenance metadata (`rawSha256`, `normalizedSha256`, `strippedChunks`, `width`, `height`, `alphaStats`).
+Separates **raw authoring validation** from **renderer-compatible strict ingest**:
+- Exports `ingestPngBytes(rawBytes, { emptyBelow = 16, requireAlpha = false, requireRendererCompatible = false })` and `ingestPngFile({ inputPath, outputPath, ... })` plus CLI entrypoint.
+- Steps:
+  1. Validates raw bytes with `readPngChunks` + `normalizeCriticalChunks` (strips safe ancillary chunks, refuses `iCCP`, `tRNS` on colorType 6, corrupt CRCs, interlaced/non-RGBA).
+  2. Decodes RGBA via `decodeRgba8` and computes `alphaBBox(..., { emptyBelow })`; refuses if `requireAlpha && !bbox.realAlpha`.
+  3. Checks strict renderer compatibility against unchanged `tools/spike/assets.mjs`:
+     - If `width * height <= 16_777_216` AND `normalized.bytes.byteLength <= 5 * 1024 * 1024`: calls unchanged `inspectPng(normalized.bytes)` to prove compatibility -> `rendererCompatible: true`.
+     - If `width * height > 16_777_216` (e.g. `8192x8192` square 8K) OR `normalized.bytes.byteLength > 5 * 1024 * 1024`: does **NOT** silently downsample; sets `rendererCompatible: false` with explicit `rendererIncompatibilityReason`. If `requireRendererCompatible` is true, throws a clear error; otherwise succeeds as a valid normalized authoring output with honest provenance.
+  4. Writes output atomically (`tmp` + `renameSync`) and returns structured provenance (`rawSha256`, `normalizedSha256`, `strippedChunks`, `width`, `height`, `rendererCompatible`, `rendererIncompatibilityReason`, `alphaStats`).
 
 ### 6. `tools/asset-gen-spike/node/nano-banana.mjs` (New Node 22 CLI Adapter)
 Fail-closed CLI supporting 4 subcommands: `plan`, `run`, `reconcile`, `selftest`:
-- **Offline by default:** `plan` validates jobs, checks local `base_image`/`mask_image`/`upscale` inputs, prints exact request shape (with base64 stripped) and integer µUSD cost estimate, and makes **zero** network calls.
-- **Strict live gate (`run`):** refuses (exit `4`) unless ALL of `--live`, `--cap-usd <N>`, `--ledger <path>`, and non-empty `process.env.GEMINI_API_KEY` are provided.
-- **Concurrency & spend discipline:**
-  - Acquires exclusive `O_EXCL` lock via existing `node/lock.mjs` (`acquireLock`/`updateLock`/`releaseLock`) next to the ledger before reading ledger or dispatching.
-  - Refuses if ledger has any unresolved `reserve` row (exit `4`, pointing operator to `reconcile`).
-  - Appends `reserve` JSONL row (fsynced / flushed) BEFORE calling `fetch(INTERACTIONS_ENDPOINT, { signal: AbortSignal.timeout(timeoutMs), headers: { 'x-goog-api-key': apiKey, ... } })`.
-  - **Zero automatic retries:** on timeout/network ambiguity, keeps the `reserve` unresolved so subsequent invocations fail closed until operator explicitly runs `reconcile --ledger <path> --attempt <id> --note "..." [--actual-usd <N>]`.
-  - On HTTP response: scrubs secrets & inline base64 before writing redacted receipt JSON; decodes returned PNGs; for PNG outputs runs `normalizeCriticalChunks` + unchanged `inspectPng` + `decodeRgba8` + `alphaBBox`; writes outputs atomically; records `result` JSONL row with actual/estimated µUSD and `provenance.json` entry.
-- **`selftest`:** runs completely offline with an injected fake `fetchFn` (zero network, zero real `GEMINI_API_KEY` required) covering 17+ red/green controls + 3 mutation checks (verifying a broken guard actually flips the control red).
+- **Single ledger lock identity (`<ledger>.lock`)** shared by BOTH `run` and `reconcile`, using the actual `node/lock.mjs` API: `const lock = acquireLock(lockPath)` -> `lock.registerAttempt(attemptId)` -> `lock.release()`.
+- **Offline by default (`plan`):** validates jobs + local mask/upscale files, prints redacted request JSON and integer µUSD reserve breakdown, makes 0 network calls.
+- **Strict live gate (`run`):** refuses (exit `4`) unless ALL of `--live`, `--cap-usd <N>`, `--ledger <path>`, and non-empty `GEMINI_API_KEY` are supplied.
+- **Crash & timeout semantics:**
+  - Acquires `<ledger>.lock` before reading/writing `<ledger>`.
+  - Refuses if `<ledger>` has any unresolved `reserve` row (exit `4`).
+  - Registers `attemptId` on `lock.registerAttempt(attemptId)` and appends+fsyncs `reserve` JSONL row BEFORE calling `fetch`.
+  - **Normal timeout / network error:** `finally { lock.release(); }` releases `<ledger>.lock` cleanly, while the `reserve` row remains unresolved in `<ledger>` so no automatic retry can happen until `reconcile` runs under `<ledger>.lock`.
+  - **Hard crash (`SIGKILL` / power loss):** `<ledger>.lock` survives on disk (confirmed by clone probe) and blocks contenders fail-closed. `reconcile` never auto-steals locks; an operator recovers explicitly via `reconcile --ledger <path> --attempt <id> --note "..." --break-dead-lock`, which:
+    1. Reads `<ledger>.lock` and requires a valid positive integer `parentPid`.
+    2. Probes `process.kill(parentPid, 0)` — if alive (no error) or `EPERM`, **REFUSES** (exit `4`, never steals a live lock).
+    3. Only on `ESRCH` (proven dead PID), renames `<ledger>.lock` to `<ledger>.lock.recovered-<timestamp>`, immediately acquires a fresh `O_EXCL` `<ledger>.lock`, writes the `manual_reconcile` row (recording `recovered_dead_lock_pid`, `actual_micro_usd` defaulting conservatively to `reserve_micro_usd` unless `--actual-usd` is passed), fsyncs, and releases the fresh lock.
+- **Response handling:**
+  - Scrubs secrets (`redactSecrets` + `redactLiteralSecret(text, apiKey)`) and `stripInlineData` before writing redacted receipt JSON or stderr excerpts.
+  - For PNG outputs: runs `ingestPngBytes` (`normalizeCriticalChunks` + `decodeRgba8` + `alphaBBox` + unchanged `inspectPng` when within renderer pixel/byte limits). Never discards a valid paid `8K` output — preserves raw/normalized authoring PNG and records `rendererCompatible: false` honestly in provenance.
+  - When `background: "transparent"` was requested, marks output failed if `!alphaStats.realAlpha` (`opaque_when_transparent`).
+  - For `layers`, verifies all returned layer PNGs have identical `width` and `height`.
+- **`selftest`:** runs completely offline with injected fake `fetchFn` (zero network, zero real `GEMINI_API_KEY`) covering all boundary controls + 3 explicit mutation checks (recording exact mutated guard, observed failure message, and restored pass).
 
 ### 7. Verification & Regression Suites (Zero Test-Budget Raise)
 - **`tools/asset-gen-spike/verify.mjs`:**
-  - Existing Step 1 automatically scans all new `core/*.mjs` files (`spend-usd.mjs`, `nano-banana.mjs`, updated `png.mjs`, `redact.mjs`) for zero `node:*` / `Buffer` / `process.` / `require(`.
-  - Extend Step 2b with **R1–R15 PNG/Alpha/Normalizer red & green controls**:
-    - Synthesized valid 3-chunk RGBA PNG passes `normalizeCriticalChunks` + `inspectPng`.
+  - Step 1 automatically scans every top-level `core/*.mjs` for zero `node:*` / `Buffer` / `process.` / `require(`.
+  - Step 2b (R1–R16 PNG/Alpha/Normalizer/Redaction controls):
+    - Valid 3-chunk RGBA PNG passes `normalizeCriticalChunks` + unchanged `inspectPng`.
     - PNG with `sRGB` + `pHYs` + `tEXt` + `caBX` fails raw `inspectPng`, succeeds after `normalizeCriticalChunks`, and normalized output passes unchanged `inspectPng`.
-    - PNG with `iCCP` is **refused** by `normalizeCriticalChunks`.
-    - PNG with `tRNS` on colorType 6 is **refused** by `normalizeCriticalChunks`; `tRNS` on indexed/RGB is detected by `inspectPngHeader().hasTrns`.
-    - PNG with corrupted chunk CRC or truncated `IDAT` or interlaced (`interlaceMethod === 1`) or non-RGBA (`colorType === 2`) is **refused**.
-    - All 5 PNG scanline filters (`None`, `Sub`, `Up`, `Average`, `Paeth`) decode pixel-identically to known RGBA test matrices.
-    - Decompression bomb (highly compressible zero-filled stream exceeding `maxInflatedBytes`) is **refused** before allocating runaway memory.
-    - `alphaBBox` with `emptyBelow = 16` counts trace alpha (`1..5`) in `traceCount` and excludes it from `bbox`, while keeping pixels `>= 16` inside `bbox`, and reports `realAlpha: false` on opaque-only RGBA.
-    - `GEMINI_KEY_RE` and `stripInlineData` scrub keys and base64 payloads without leaking into receipts.
-  - Add Step 5 calling `runSelftest()` from `node/nano-banana.mjs`:
-    - All 4 modes (`generate`, `layers`, `mask_edit`, `upscale`) request-schema verification (exact `generation_config.thinking_level`, no top-level `thinking_level`, no forbidden keys).
-    - Red controls: `background: "transparent"` + `image/jpeg` refused; `max_output_tokens`/`temperature`/`top_p` refused; `upscale` with `prompt` or `aspect_ratio` refused; `upscale` to `8K` from `1024x1024` (below 2048-patch threshold) refused while `2048x2048` (4096 patches) allowed; `mask_edit` dimension mismatch or all-black mask refused; missing `--live` / `--cap-usd` / `GEMINI_API_KEY` refused with 0 fetch calls; cap exceeded refused with 0 fetch calls; unresolved reserve blocks next run until `reconcile`; timeout leaves reserve unresolved and blocks retry; opaque PNG returned for `background: "transparent"` flagged/failed (`realAlpha: false`); lock contention fails closed; key & base64 never appear in ledger or receipt; 3 self-check mutation tests proving broken guards fail.
+    - Multi-`IDAT` split PNG decodes identically and passes `normalizeCriticalChunks` + `inspectPng`.
+    - PNG with `iCCP` refused; `tRNS` on colorType 6 refused; `tRNS` on colorType 2/3 detected by `inspectPngHeader().hasTrns`.
+    - Corrupt CRC, truncated `IDAT`, interlaced (`interlaceMethod === 1`), non-RGBA (`colorType === 2`) refused.
+    - All 5 PNG scanline filters (`None`, `Sub`, `Up`, `Average`, `Paeth`) tested with **non-zero left/up/upper-left neighbor rows** decode pixel-identically.
+    - Decompression bomb exceeding `maxInflatedBytes` refused before full allocation.
+    - `alphaBBox` (`emptyBelow = 16`) counts trace alpha (`1..5`) in `traceCount`, excludes it from `bbox`, keeps `a >= 16` in `bbox`, and reports `realAlpha: false` on opaque RGBA.
+    - Renderer compatibility boundary control: `4096x4096` (within `16,777,216` px & `<= 5 MiB`) -> `rendererCompatible: true` via unchanged `inspectPng`; `8192x8192` (`67,108,864` px) -> valid raw authoring PNG, `rendererCompatible: false` with explicit reason, zero silent downsampling, refused only when `requireRendererCompatible: true`.
+    - Redaction controls: `"AIza" + "-".repeat(35)` (hyphen suffix), normal alphanumeric `"AIza..."`, literal injected key scrub, non-secret string unchanged, and `stripInlineData` redacting base64.
+  - Step 5 (`node/nano-banana.mjs selftest`):
+    - All 4 modes request-schema checks (`generation_config.thinking_level`, no top-level `thinking_level`, no forbidden keys).
+    - `max_layers: 1` refused; `max_layers: 2` and default `6` admitted and reserve `>= 2` images; missing `usage` retains `>= reserve_micro_usd`.
+    - Mask controls: all-white admitted; all-black refused; colored `[255,0,0,255]` refused; semi-transparent RGBA mask refused; dimension mismatch refused.
+    - Upscale controls: `prompt` / `aspect_ratio` refused; `1024x1024 -> 8K` refused; `2048x2048 -> 8K` admitted.
+    - Spend & lock controls: missing `--live`/`--cap-usd`/`GEMINI_API_KEY` refused (0 fetch calls); cap exceeded refused (0 fetch calls); unresolved reserve blocks next run; timeout releases lock cleanly while leaving reserve unresolved; `reconcile` under same lock settles unresolved reserve; live-PID `--break-dead-lock` refused; dead-PID (`SIGKILL`) `--break-dead-lock` recovers cleanly; opaque PNG for `background: "transparent"` flagged; 3 explicit mutation checks (each mutates a real guard, asserts failure, restores guard, asserts pass).
 - **`tools/spike/test/canaries.test.mjs`:**
-  - Add 1 assertion inside existing PNG validation block (around line 283, 0 new `test()` calls) verifying `inspectPng` still rejects a PNG carrying an ancillary `sRGB` chunk (proving the immutable renderer boundary stays strict).
+  - Add 1 assertion inside existing PNG validation block (`canaries.test.mjs:279-283`, 0 new `test()` calls) verifying unchanged `inspectPng` still rejects a PNG carrying an ancillary `sRGB` chunk.
 
 ### 8. Documentation & Governance
-- **`SOP.md`:** Add a row to the method table for `Gemini Interactions API (gemini-nano-banana-3, tools/asset-gen-spike/node/nano-banana.mjs)` with status **`UNVERIFIED (offline code only; live pixel proof pending)`**, noting native RGBA `background: "transparent"`, `alpha < 16` trace-alpha guidance, integer µUSD spend gate, and explicit requirement to pass live pixel proof before switching status to `GO` or authoring `skills/gemini-image/SKILL.md`.
-- **`tools/asset-gen-spike/REPORT.md`:** Document the Nano Banana 3 modules, PNG critical-chunk normalizer, pure-ESM `DecompressionStream` RGBA decoder, and offline verification evidence.
+- **`SOP.md`:** Add a row to the method table for `Gemini Interactions API (gemini-nano-banana-3, tools/asset-gen-spike/node/nano-banana.mjs)` with status **`UNVERIFIED (offline code only; live pixel proof pending)`**, noting native RGBA `background: "transparent"`, `alpha < 16` trace-alpha guidance, local µUSD planning/reconciliation budget (not a provider-side hard cap), and live pixel proof requirement before switching to `GO` or adding `skills/gemini-image/SKILL.md`.
+- **`tools/asset-gen-spike/REPORT.md`:** Document Nano Banana 3 modules, PNG normalizer, Web-Standard `DecompressionStream` RGBA decoder, raw vs renderer-compatible ingest split, and offline verification evidence.
 - **`CHANGELOG.md`:** Append dated entry under `Unreleased` summarizing GH-126.
 
 ## Alternatives Rejected & Rollback / Containment
 
-- **Rejected Alternative 1 — Relaxing `tools/spike/assets.mjs` `inspectPng` to ignore ancillary chunks:** Rejected because `tools/spike/assets.mjs` is SHA-256 pinned in 23 immutable `tools/catalog.sql` rows; editing it breaks `node tools/catalog.mjs verify` and forces version bumps across all 4 published recipes. Pre-ingest normalization preserves catalog immutability and guarantees strict 3-chunk PNGs everywhere.
-- **Rejected Alternative 2 — Adding `@google/genai` npm dependency:** Rejected per `/ponytail` and `package.json` hygiene. Node 22 ships native `fetch` + `AbortSignal.timeout`, and the `v1beta/interactions` REST schema is 1 endpoint with 3 headers. Zero new dependencies keeps `pnpm-lock.yaml`, `Dockerfile`, and LTVera sync surface untouched.
-- **Rejected Alternative 3 — Using `@resvg/resvg-js` or Playwright Chromium to inspect PNG alpha inside `core/`:** Rejected because `core/` must have zero Node/native dependencies for browser/Vite portability; Web-Standard `DecompressionStream('deflate')` + 5-filter PNG decoder is ~110 lines, deterministic, bomb-guarded, and works identically in Node 22 and browsers.
-- **Rollback / Containment:** Reverting the single feature branch (or deleting the additive files under `tools/asset-gen-spike/` and reverting the 1-line canary assertion + doc edits) restores base `c76f48b` with zero data migration or catalog impact.
+- **Rejected Alternative 1 — Relaxing `tools/spike/assets.mjs` `inspectPng`:** Rejected because `tools/spike/assets.mjs` is SHA-256 pinned in 23 immutable `tools/catalog.sql` rows (`files_no_update` trigger). Pre-ingest normalization + raw/renderer-compatible split preserves catalog immutability.
+- **Rejected Alternative 2 — Adding `@google/genai` npm dependency:** Rejected per `/ponytail`. Node 22 native `fetch` + `AbortSignal.timeout` covers the single Interactions endpoint with zero new dependencies.
+- **Rejected Alternative 3 — Using `@resvg/resvg-js` or Playwright inside `core/`:** Rejected because `core/` must stay zero-Node/Web-Standard portable; `DecompressionStream('deflate')` + 5-filter PNG decoder is ~120 lines and works in Node 22 and browsers.
+- **Rollback / Containment:** Reverting the feature branch restores base `c76f48b` with zero catalog or lockfile impact.
 
 ## Acceptance Criteria (Falsifiable)
 
-1. `node tools/asset-gen-spike/verify.mjs` exits `0` offline (zero network, zero API key):
-   - Step 1 confirms 0 `node:*` / `Buffer` / `process.` / `require(` violations across all `core/*.mjs` files (including new `spend-usd.mjs` and `nano-banana.mjs`).
-   - Step 2b passes R1–R15 PNG/normalizer/filter/bomb/alphaBBox/redaction controls, proving a raw PNG with `sRGB`/`pHYs`/`tEXt` fails `inspectPng` before normalization and passes unchanged `inspectPng` after `normalizeCriticalChunks`.
-   - Step 5 passes all `nano-banana.mjs selftest` controls and mutation checks, proving every invalid request, cap overrun, unresolved reserve, timeout, opaque-when-transparent response, and secret/base64 leak is rejected.
+1. `node tools/asset-gen-spike/verify.mjs` exits `0` offline (zero network, zero real API key):
+   - Step 1 confirms 0 `node:*` / `Buffer` / `process.` / `require(` violations across all `core/*.mjs`.
+   - Step 2b passes R1–R16 PNG/normalizer/multi-IDAT/5-filter/bomb/alphaBBox/4096²-vs-8192²/redaction controls.
+   - Step 5 passes all `nano-banana.mjs selftest` controls (including dead-lock recovery, live-lock refusal, all-white/all-black/colored/transparent mask controls, `max_layers` bounds, missing-usage reserve retention) and 3 explicit mutation checks.
 2. `node tools/catalog.mjs verify` exits `0` (all 23 catalog-pinned hashes unchanged).
 3. `pnpm test` exits `0` with `test-budget.json` untouched (`testFiles: 1`, `tests: 4`, `maxSeconds: 120`, `ciWorkflows: 1`).
 4. `utils/pdda/pdda.sh run` exits `0` and `releases_app.py check` passes clean.

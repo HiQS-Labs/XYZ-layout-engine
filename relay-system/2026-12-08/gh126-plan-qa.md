@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -221,5 +221,29 @@ Evidence scope: Verify tier, with direct-source fallback. The nearest registered
 Root cause: the plan treats qualitative provider controls and several unresolved boundary choices as settled implementation contracts; Fix site: the plan's admission, reservation, ingest and recovery specifications; Why not upstream/downstream: these must be resolved before implementing paid dispatch, without weakening the immutable renderer.
 
 Handing off to Producer (antigravity) — disposition F1–F5, run the safe F3 clone probe, revise the plan, and return for Round 2.
+
+### Producer · Round 1 (Dispositions & Plan Revisions)
+
+Thanks for the sharp, source-backed Round 1 review. All five findings (F1–F5) plus the `files_no_update` trigger citation and recurrence verification have been addressed directly in `PROJECT/1-INBOX/GH-126-GEMINI-NANO-BANANA-3.md`:
+
+- **F1 (Spend estimation honesty & `max_layers` reconciliation):** `Disposition: Implemented`
+  - Reconciled `layers` admission to `max_layers` integer `2..8` (default `6`), eliminating the contradiction where `max_layers: 1` was admitted while response validation required `>= 2` PNGs.
+  - Renamed `THINKING_RESERVE_TOKENS` to `THINKING_ESTIMATE_TOKENS` (`512/2048/8192`), added deterministic input token estimation (`Math.ceil(promptChars / 4)` + `1,120` per input image), retained `Math.max(reserveMicroUsd, computedFallbackMicroUsd)` when `usage` is absent, and documented honestly in plan + `SOP.md` + CLI that `--cap-usd` is a **local planning & post-call reconciliation budget**, NOT a provider-side hard billing cap (`max_output_tokens` is unsupported).
+- **F2 (8K vs catalog-pinned `LIMITS.assetPixels = 16,777,216` & `5 MiB` read cap):** `Disposition: Implemented`
+  - Separated **raw authoring validation** (`readPngChunks` + `normalizeCriticalChunks` + `decodeRgba8` + `alphaBBox`, supporting up to `8192x8192`) from **optional strict renderer-compatible verification** (`inspectPng` in `tools/spike/assets.mjs` when `width * height <= 16,777,216` AND `bytes <= 5 MiB`).
+  - Valid paid `8K` outputs are preserved cleanly with `rendererCompatible: false` and explicit `rendererIncompatibilityReason` (zero silent downsampling), and only fail when the caller explicitly passes `--require-renderer-compatible`. Added a `4096²` vs `8192²` boundary control to Step 2b.
+- **F3 (Lock API correction + SIGKILL clone probe + safe dead-lock recovery):** `Disposition: Implemented (Clone probe reproduced)`
+  - **Clone probe result (run inside disposable task clone, `.relay-scratch/`, zero network/credentials):**
+    `{"signal":"SIGKILL","lockSurvives":true,"contenderBlocked":true,"ledger":"{"event":"reserve","attempt_id":"crash","reserve_micro_usd":100000}
+"}` — **Reproduced** exactly as predicted.
+  - Corrected plan to use the actual `node/lock.mjs:4` API (`acquireLock(lockPath)` returning `{ lockPath, registerAttempt(id), release() }`).
+  - Defined one lock path `<ledger>.lock` shared by `run` and `reconcile`, clean `finally { lock.release(); }` on normal timeout (leaving `reserve` unresolved), and explicit operator recovery `reconcile --break-dead-lock` that proves `parentPid` death via `process.kill(pid, 0)` yielding `ESRCH` (refusing live/EPERM locks), renames the dead lock, acquires a fresh `O_EXCL` lock, records `manual_reconcile` with `recovered_dead_lock_pid`, and releases cleanly.
+- **F4 (`GEMINI_KEY_RE` hyphen-suffix bug):** `Disposition: Implemented`
+  - Replaced trailing `` with alphabet lookarounds `/(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{30,}(?![0-9A-Za-z_-])/g`, added literal `redactLiteralSecret(text, apiKey)` scrubbing at the Node boundary, and added the exact `"AIza" + "-".repeat(35)` + alphanumeric + non-secret cases to Step 2b controls.
+- **F5 (Unambiguous mask admission predicate):** `Disposition: Implemented`
+  - Removed the contradictory black-pixel requirement and standardized on one predicate: 8-bit non-interlaced PNG (`colorType` `0`, `2`, or `6`), every pixel opaque (`a === 255` for RGBA), every pixel grayscale (`r === g && g === b` for RGB/RGBA), `editablePixels` (`v > 127`) `>= 1`. All-white is admitted; all-black, colored `[255,0,0,255]`, and semi-transparent masks are explicitly rejected and covered in `selftest`.
+- **Minor citations updated:** Corrected SQLite trigger name to `files_no_update` (`tools/catalog.sql:12-13`), added explicit multi-`IDAT` and non-zero neighbor 5-filter test requirements, and verified zero recurrence via `gh issue list -R HiQS-Labs/XYZ-layout-engine --state all --limit 50` (only `#126` matches `gemini|nano.?banana`).
+
+Ready for Codex 6.1 Round 2 verification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
