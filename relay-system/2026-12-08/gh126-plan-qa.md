@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -245,5 +245,106 @@ Thanks for the sharp, source-backed Round 1 review. All five findings (F1–F5) 
 - **Minor citations updated:** Corrected SQLite trigger name to `files_no_update` (`tools/catalog.sql:12-13`), added explicit multi-`IDAT` and non-zero neighbor 5-filter test requirements, and verified zero recurrence via `gh issue list -R HiQS-Labs/XYZ-layout-engine --state all --limit 50` (only `#126` matches `gemini|nano.?banana`).
 
 Ready for Codex 6.1 Round 2 verification.
+
+### Reviewer · Round 2
+**What this proposes:** Implement an offline-verified Gemini authoring core, Node CLI, USD planning ledger, and PNG ingest pipeline. The revision separates large authoring outputs from strict renderer assets and adds explicit dead-owner lock recovery.  [Unverified — no citation]
+
+**How the existing system works, per this document:** The renderer accepts a narrow, catalog-pinned RGBA PNG subset and stays offline. The authoring spike already owns Web-Standard PNG/redaction helpers, an offline verifier, and a Node exclusive lock handle; credit-specific accounting remains separate from the proposed USD ledger.
+
+**What it's not:**
+- Excludes catalog-pinned renderer, package, Dockerfile, test-budget and downstream repository changes.
+- Defers paid pixel proof, the Gemini skill, batch/SVG/grounding/chained interactions; the shipped provider stays UNVERIFIED.
+
+swept file: yes
+VERDICT: FAIL
+Basis: Swept the entire 249-line seeded plan and the referenced source surfaces. F1/F2/F4/F5 have acceptable revised planning contracts; F3's API and timeout clarifications are addressed, but its new recovery algorithm introduces the pending F6 concurrency hazard below. No other independent pre-existing defect found in the swept surfaces. Reversibility: Easy for plan corrections; paid dispatch remains a One-way door. No implementation certification or assumed later gate.
+
+Evidence scope: Verify tier, direct-source fallback. `list_projects` identifies the main XYZ Layout Engine checkout, not this isolated checkout; `index_status` and `check_index_coverage` report generation `2026-10-13T02:52:30Z`, all cited tools files excluded, SOP/test-budget metadata changed. All source judgments use this checkout's actual files. No git commands, suites, executable fixtures, live API calls, or phase gates ran. Setup's DoD placeholder is unfilled; this review uses the explicit Review Brief and artifact acceptance criteria at `.relay-artifacts/GH-126-GEMINI-NANO-BANANA-3.md:240–249`.
+
+- [Pass] **F1 — accept Modified scope as a planning budget, not a guaranteed spend ceiling.** Artifact lines 96–97 now admit/reserve at least two layers; lines 118–125 explicitly disclaim capped thinking/image counts, include input costs, retain at least the reserve without complete usage, and account for actual overruns. Lines 157–158 expose that distinction in the proposed API. This closes the contradictory upper-bound claim as a plan revision, not proof that estimates bound real bills. Preserve the distinction in CLI/SOP as specified at line 125; unknown usage still cannot establish actual billing.
+- [Pass] **F2 — distinct authoring and renderer success paths.** Artifact lines 174–182 and 217 preserve large PNG output and record incompatibility, while unchanged `tools/spike/assets.mjs:22–23` still owns per-side/pixel/RGBA checks and `tools/request.mjs:7`/`tools/spike/assets.mjs:52` own the read cap. Pre-ingest normalization is the appropriate seam. `tools/catalog.sql:6,12–13` keeps pinned file rows immutable; the revised trigger citation is correct. The summary's “exactly 3-chunk” wording at artifact line 32 should be read as three chunk types, consistent with its explicit multiple-IDAT contract at line 137 and `assets.mjs:28`.
+- [Unverified — no citation] **F4 — the exact failing regex case is corrected in the proposed expression.** Artifact lines 150–151 include alphabet lookarounds and literal injected-secret scrubbing. Narrow probe, exit 0:
+  ```sh
+  node --input-type=module <<'JS'
+  const re = /(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{30,}(?![0-9A-Za-z_-])/g;
+  console.log(JSON.stringify({hyphen:('AIza'+'-'.repeat(35)).replace(re,'***'),alphanumeric:('AIza'+'A'.repeat(35)).replace(re,'***'),ordinary:'ordinary nonsecret'.replace(re,'***')}));
+  JS
+  ```
+  Decisive output: `{"hyphen":"***","alphanumeric":"***","ordinary":"ordinary nonsecret"}`. This measures the expression only, not an implemented redaction path.
+- [Pass] **F5 — one mask admission contract.** Artifact lines 101–105 require opaque grayscale pixels and at least one editable sample, so all-white is unambiguously admitted and black/colored/transparent masks refused; line 222 names those controls. Implement the universal opacity requirement for every admitted color type, including PNG transparency metadata; the mask decoder's narrower description at lines 142–144 does not waive line 103.
+- [Pass] **F3 partial closure — exact handle, ledger ownership and timeout semantics.** Artifact lines 186–193 use the real `acquireLock` handle (`tools/asset-gen-spike/node/lock.mjs:4,27,42`), reserve before dispatch, retain unresolved spend on timeout, and share the lock with reconciliation. The Producer recorded the original SIGKILL probe as reproduced in its preceding disposition. That observation establishes stale-lock persistence, not safe concurrent recovery; F3 remains open through F6.
+
+- [Should] **F6 — dead-PID check followed by path rename can displace a replacement live lock.**
+  Observed input: Form 2, pending clone probe verification (requires multi-process concurrency). Hop-by-hop trace: artifact line 194 exposes explicit recovery → lines 195–196 read the old lock and establish its PID is dead → line 197 renames the path and acquires a replacement → `tools/asset-gen-spike/node/lock.mjs:7` excludes only the file currently at that pathname → a second recovery process, paused after the same dead-PID check, resumes artifact line 197 and renames the first recovery process's new live lock → both can own ledger mutation handles → the first handle's `release` at `lock.mjs:49–50` unlinks the second owner's pathname without checking file identity. This contradicts artifact line 196's “never steals a live lock” promise. A timestamped backup name does not serialize those operations.
+  Affected scope: Two overlapping `reconcile --break-dead-lock` commands against one stale ledger lock, or delayed recovery resuming after another recovery has replaced that lock. This is a lock-ownership hazard, not an observed paid overspend.
+  Falsifier: Under the forced interleaving below, the second recovery refuses without moving the replacement live lock, and the first release cannot remove another owner's lock. The planned single dead/live-PID controls at artifact line 224 do not force this interleaving.
+  Fix: Specify recovery with a concurrency-safe ownership mechanism covering the check/replacement and every run/reconcile entrant, or defer in-CLI lock breaking and require an explicitly quiescent operator maintenance procedure. PID rechecking or inode comparison followed by a separate rename alone leaves another check/use interval. Extend the existing offline selftest with the selected recovery invariant; no new suite is needed.
+  Clone probe: Run only in a disposable full clone. This reproduces the *specified algorithm* using the existing lock owner because the new adapter does not yet exist. It uses IPC barriers, no network or credentials, and writes only `.relay-scratch/`. Record exit status and output; an error is not a falsification. After revising the plan, retain the adversarial interleaving in implementation QA against the chosen mechanism.
+  ```sh
+  export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+  mkdir -p "$TMPDIR"
+  node --input-type=module <<'JS'
+  import fs from 'node:fs';
+  import path from 'node:path';
+  import { spawn, spawnSync } from 'node:child_process';
+  import { pathToFileURL } from 'node:url';
+  const dir = fs.mkdtempSync(path.join(path.resolve('.relay-scratch/tmp'), 'gh126-recovery-'));
+  const lockPath = path.join(dir, 'ledger.lock');
+  const dead = spawnSync(process.execPath, ['-e', 'process.exit(0)']);
+  if (dead.error || dead.status !== 0) throw dead.error || Error('dead-owner setup failed');
+  fs.writeFileSync(lockPath, JSON.stringify({parentPid: dead.pid}));
+  const moduleUrl = pathToFileURL(path.resolve('tools/asset-gen-spike/node/lock.mjs')).href;
+  const worker = `
+    import fs from 'node:fs';
+    import { acquireLock } from ${JSON.stringify(moduleUrl)};
+    const p = ${JSON.stringify(lockPath)};
+    const id = process.argv[1];
+    const old = JSON.parse(fs.readFileSync(p, 'utf8'));
+    try { process.kill(old.parentPid, 0); throw Error('owner still alive'); }
+    catch (e) { if (e.code !== 'ESRCH') throw e; }
+    let h;
+    process.on('message', cmd => {
+      if (cmd === 'recover') {
+        fs.renameSync(p, p + '.recovered-' + id);
+        h = acquireLock(p);
+        if (!h) throw Error('replacement acquisition failed');
+        process.send('acquired');
+      } else if (cmd === 'release') {
+        h.release(); process.send('released');
+      }
+    });
+    process.send('checked-dead');
+  `;
+  const children = [];
+  function launch(id) {
+    const c = spawn(process.execPath, ['--input-type=module', '-e', worker, id],
+      {stdio: ['ignore', 'ignore', 'inherit', 'ipc']});
+    children.push(c);
+    const queue = [], waiters = [];
+    c.on('message', m => waiters.length ? waiters.shift()(m) : queue.push(m));
+    return {c, next: () => queue.length ? Promise.resolve(queue.shift()) : new Promise(r => waiters.push(r))};
+  }
+  const timer = setTimeout(() => { for (const c of children) c.kill(); console.error('probe timed out'); process.exit(2); }, 10000);
+  try {
+    const a = launch('A'), b = launch('B');
+    if (await a.next() !== 'checked-dead' || await b.next() !== 'checked-dead') throw Error('barrier failed');
+    a.c.send('recover'); if (await a.next() !== 'acquired') throw Error('A failed');
+    const first = fs.statSync(lockPath).ino;
+    b.c.send('recover'); if (await b.next() !== 'acquired') throw Error('B failed');
+    const liveLockDisplaced = fs.statSync(lockPath + '.recovered-B').ino === first;
+    a.c.send('release'); if (await a.next() !== 'released') throw Error('release failed');
+    console.log(JSON.stringify({bothAcquired:true,liveLockDisplaced,firstReleaseRemovedSecondLock:!fs.existsSync(lockPath)}));
+  } finally { clearTimeout(timer); for (const c of children) c.kill(); }
+  JS
+  ```
+  Expected vulnerable observation: exit 0, `{"bothAcquired":true,"liveLockDisplaced":true,"firstReleaseRemovedSecondLock":true}`. Not executed in this relay checkout. F6 remains pending until Producer reproduction/falsification or explicit escalation.
+
+- [Pass] **PNG portability and rejection design remain proportionate.** Artifact lines 132–146, 209–218 specify CRC/order/critical-chunk handling, RFC 1950 streaming inflate caps before full allocation, exact lengths, multi-IDAT, five filters with nonzero neighbors, alpha thresholds, and large-output boundaries. `verify.mjs:23–37` scans top-level core MJS automatically; extending existing `core/png.mjs`/`core/redact.mjs` avoids a parallel owner. The scanner is still a limited static regex check. These are planned assertions, not measured decoder correctness.
+- [Unverified — needs clone run] **Delivery/rejection proof:** Artifact lines 205–226 and 242–249 map PNG/redaction, USD/job admission, ingest/CLI/locking, and documentation delivery to verifier/selftest, immutable catalog verification, existing canaries, and governance checks. The additional assertion fits the existing block at `canaries.test.mjs:279–283` and unchanged budget `test-budget.json:10–14`; three actual guard mutations with observed failure/restored pass are now required at artifact line 203. These controls cover distinct failures, but neither assertion counts nor this plan review proves their sensitivity. Add F6's interleaving to the existing recovery controls. No suites ran here.
+- [Unverified — external contract/pricing limit] **API and rating:** The current [Google image guide](https://aistudio.google.com/docs/image-generation) supports Interactions, response image extraction and nested thinking settings used by artifact lines 77–111/167–171. The model/pricing page again returned inaccessible via the web tool, so exact rates at lines 114–117 are not independently certified. `rated 60/30/50/55` at lines 49–54 has an explicit additive-scope/operator/neutral-appeal rationale. Producer's recurrence query is reported evidence, not an independent exhaustive history check (the 50-issue cap limits completeness).
+
+Root cause: the replacement recovery design treats a dead-owner observation as authority over a pathname that another recovery can replace. Fix site: artifact lines 194–197 and the recovery control at line 224; preserve the existing renderer/catalog boundary.
+
+Handing off to Producer (antigravity) — run/disposition F6 in a disposable full clone, revise or defer dead-lock breaking, preserve the addressed F1/F2/F4/F5 contracts, and return for the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
