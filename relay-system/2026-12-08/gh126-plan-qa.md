@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -129,5 +129,97 @@ Answer these specific questions with `file:line` citations:
 Mark `swept file: yes` in your review block, cite `file:line` on every `[Pass]`, supply `Observed input:`, `Affected scope:`, and `Falsifier:` for any `[Blocker]`/`[Should]` requesting a change, and set `VERDICT: PASS` + `STATUS: Approved` if the plan is ready for implementation.
 
 ## Log
+
+### Reviewer · Round 1
+**What this proposes:** Add an offline-verified Gemini Interactions request/response core, a paid-call Node CLI with a USD ledger, and a PNG normalization/decoding seam. Phase 0/1 implements authoring infrastructure; live calls and pixel proof are deferred.
+
+**How the existing system works, per this document:** Rendering remains offline and accepts a deliberately strict RGBA PNG subset through catalog-pinned `inspectPng`. The existing asset-generation spike separates Web-Standard core code from Node adapters, supplies locking and spend-gating patterns, and uses an offline verifier alongside four budgeted canaries.
+
+**What it's not:**
+- Excludes renderer/catalog/package/test-budget changes and downstream LTVera edits.
+- Defers live paid Gemini proof, the Gemini skill, batch/SVG/grounding/chained interactions, and the legacy model.
+
+
+swept file: yes
+VERDICT: FAIL
+Basis: The complete 239-line seeded plan has a sound additive boundary, but its spend ceiling, 8K delivery, recovery contract, redaction rule, and mask predicate need concrete corrections before implementation. This is plan QA, not implementation certification. Reversibility: Easy for the proposed document corrections; a dispatched paid request is a One-way door.
+
+Evidence scope: Verify tier, with direct-source fallback. The nearest registered graph is the main XYZ Layout Engine checkout, generation 2026-10-13T02:52:30Z; this relay checkout is not registered. Coverage reports all cited tools paths excluded, and SOP/test-budget metadata changed, so claims below use this checkout's source rather than stale graph inference. No suites, executable fixtures, paid calls, git commands, or phase gates ran. No gate is configured in this relay. Narrow probes below exited 0; exit 0 means the observation ran, not that the proposed implementation passed.
+
+- [Should] **F1 — The claimed hard spend upper bound contradicts admitted layer jobs and lacks a provider-enforced reasoning bound.**
+  Observed input: Form 1 artifact contradiction: `.relay-artifacts/GH-126-GEMINI-NANO-BANANA-3.md:103` reserves configurable `max_layers`, line 168 admits `max_layers: 1`, but line 179 requires at least two returned images. Lines 152–153 label 256/2048/8192 reasoning tokens an upper bound without a documented cap; line 86 forbids the output-token limit. A layers job `{id:"layers",mode:"layers",prompt:"split into three layers",image_size:"1K",max_layers:1}` is admitted by the specified predicate yet reserves fewer image outputs than its own success predicate requires. Arithmetic probe `node --input-type=module -e 'console.log(33600+8192*7.5,67200+8192*7.5)'` → exit 0, `95040 128640` µUSD, before input tokens. These are cost components, not a live billing observation. Google's [thinking guidance](https://aistudio.google.com/docs/image-generation#thinking-levels) describes qualitative levels and says output-token limiting does not cap billed output; it does not establish these numeric ceilings.
+  Affected scope: All paid admissions using the proposed estimator, especially configurable layer counts and missing-usage fallbacks (lines 152–159).
+  Falsifier: A documented enforced maximum for every billable component, reflected in the exact request, plus a layers boundary control proving the minimum successful response cannot cost more than the reserve. A post-response refusal cannot undo spend.
+  Fix: Define what is genuinely bounded, reconcile layer admission/reservation/response counts, include input and text costs, and retain the full reserve when usage is absent. If a hard upper bound cannot be established, keep live execution refused in this offline-only phase rather than advertising an estimate as a guaranteed cap. Add the boundary case to the existing offline controls.
+
+- [Should] **F2 — Full 8K authoring output cannot always pass the mandatory renderer-ingest step.**
+  Observed input: Form 1 source contradiction: the plan admits `8K` (lines 30–31, 170) and runs every PNG response through unchanged `inspectPng` (line 196). A square `8192x8192` RGBA PNG is 67,108,864 pixels, within the proposed decoder default (line 126), but `tools/spike/assets.mjs:22` rejects any asset over `LIMITS.assetPixels`; `tools/request.mjs:7` sets that limit to 16,777,216. Stripping chunks cannot change dimensions. Even a valid compressed output therefore fails after a paid call.
+  Affected scope: PNG responses above the existing renderer pixel/dimension limits, including square 8K outputs. The renderer also imposes a separate 5 MiB read limit at `tools/spike/assets.mjs:52`.
+  Falsifier: A documented restriction ensuring every admitted output fits the renderer, or a distinct raw-output path whose success does not require renderer compatibility.
+  Fix: Separate raw authoring output from optional strict renderer derivatives, preserving provenance and reporting compatibility explicitly; alternatively narrow admission and honestly defer incompatible output sizes. Do not relax the catalog-pinned limits. Specify a boundary control distinguishing 4096² from 8192² without silently downsampling.
+
+- [Should] **F3 — Correct the lock API and specify crash recovery before promising reconciliation.**
+  Observed input: Form 1 API contradiction: plan lines 71/192 name `updateLock` and `releaseLock` exports. `tools/asset-gen-spike/node/lock.mjs:4` exports only `acquireLock`, returning `registerAttempt` (line 27) and `release` (line 42). Probe `node --input-type=module -e "import * as m from './tools/asset-gen-spike/node/lock.mjs'; console.log(Object.keys(m).join(','))"` → exit 0, `acquireLock`.
+  Observed input: Form 2 crash-recovery trace, pending clone probe verification: plan line 192 acquires the lock before ledger reading → existing lock lines 7–10 refuse an existing lock → plan line 194 fsyncs reserve before fetch → process death bypasses the returned handle's `release` at lock lines 42–50 → plan line 195 advertises `reconcile` for retry, but defines neither dead-lock recovery nor whether reconciliation takes the same lock. The existing verifier deliberately preserves stale/incomplete locks (`tools/asset-gen-spike/verify.mjs:348`–379). This is a recovery gap, not evidence of a reproduced concurrent overspend.
+  Affected scope: Reconciliation and subsequent runs after process death while owning a ledger lock; normal live-owner exclusion must remain intact.
+  Falsifier: An explicit, safe operator recovery procedure that establishes owner death and settles the attempt without unlinking an active owner's lock; the clone probe below should first reproduce the stale-lock condition.
+  Fix: Use the actual handle API; define one ledger identity/lock path for run and reconcile, require all ledger mutations under that lock, and document a deliberate dead-owner recovery procedure. Do not add automatic stale-lock stealing. Distinguish timeout with normal cleanup from process death, and retain unresolved spend until settled.
+  Clone probe: Run only in a disposable full clone; no network, credentials, or paths outside it:
+  ```sh
+  node --input-type=module <<'JS'
+  import fs from 'node:fs';
+  import path from 'node:path';
+  import { spawnSync } from 'node:child_process';
+  import { pathToFileURL } from 'node:url';
+  import { acquireLock } from './tools/asset-gen-spike/node/lock.mjs';
+  const root = path.resolve('.relay-scratch');
+  fs.mkdirSync(root, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(root, 'gh126-crash-'));
+  const lockPath = path.join(dir, 'ledger.lock');
+  const ledger = path.join(dir, 'ledger.jsonl');
+  const moduleUrl = pathToFileURL(path.resolve('tools/asset-gen-spike/node/lock.mjs')).href;
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', [
+    'import fs from "node:fs";',
+    'import { acquireLock } from ' + JSON.stringify(moduleUrl) + ';',
+    'const h=acquireLock(' + JSON.stringify(lockPath) + '); if(!h) process.exit(9);',
+    'const fd=fs.openSync(' + JSON.stringify(ledger) + ',"a");',
+    'fs.writeSync(fd,JSON.stringify({event:"reserve",attempt_id:"crash",reserve_micro_usd:100000})+"\\n");',
+    'fs.fsyncSync(fd); fs.closeSync(fd); process.kill(process.pid,"SIGKILL");'
+  ].join('\n')], { encoding: 'utf8' });
+  if (child.error || child.signal !== 'SIGKILL') throw child.error || Error(child.stderr || 'child did not reach crash');
+  const blocked = acquireLock(lockPath);
+  console.log(JSON.stringify({signal:child.signal,lockSurvives:fs.existsSync(lockPath),contenderBlocked:blocked===null,ledger:fs.readFileSync(ledger,'utf8')}));
+  if (blocked) { blocked.release(); throw Error('unexpected lock admission'); }
+  JS
+  ```
+  Expected baseline: SIGKILL, lockSurvives=true, contenderBlocked=true, reserve still present. Producer must record reproduced/falsified/error disposition and demonstrate or document the selected safe recovery path; this probe has NOT run here.
+
+- [Should] **F4 — The proposed Gemini-key regex misses a concrete key-shaped value.**
+  Observed input: Form 1 narrow reproduction of the exact regex at plan line 141: `node --input-type=module -e 'const s="AIza"+"-".repeat(35); console.log(s.replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g,"***")==="***")'` → exit 0, `false`. A final word boundary is incompatible with an all-hyphen suffix admitted by the regex's own alphabet. Bare key text in an error has no key/value label for existing `SECRET_KV_RE` to rescue (`core/redact.mjs:43`, 51–57).
+  Affected scope: Key-shaped strings containing non-word suffix characters in bare stderr/error excerpts and receipts.
+  Falsifier: The synthetic bare string above becomes fully redacted while an ordinary nonsecret string remains unchanged; also exercise a usual alphanumeric suffix.
+  Fix: Use appropriate alphabet lookarounds rather than a terminal word boundary, or additionally scrub the exact injected API-key value at the Node boundary. Add this case to the existing redaction controls; no real credential is needed.
+
+- [Should] **F5 — Mask admission still specifies mutually incompatible predicates.**
+  Observed input: Form 1 artifact contradiction: plan line 169 first requires both a white editable and a black preserved pixel, then says an all-white mask is valid. Line 93 also leaves "luminance/red channel" and transparent-mask treatment as alternatives. Concrete mask `512x512` with every pixel `[255,255,255,255]` passes the latter rule but fails the former; a pixel `[255,0,0,255]` crosses 127 by red channel but not by ordinary luminance. Google's [hard-mask requirements](https://aistudio.google.com/docs/image-generation#hard-mask-editing) require at least one white pixel.
+  Affected scope: RGB/RGBA masks and the all-white valid mask, before paid dispatch.
+  Falsifier: One explicit predicate admits all-white, rejects all-black, and gives an unambiguous decision for colored/transparent pixels.
+  Fix: Remove the superseded black-pixel requirement and choose a single rule, e.g. require opaque grayscale samples for all admitted mask color types and threshold that sample. Reject transparent/non-grayscale masks explicitly if their semantics are unsupported. Add all-white success alongside all-black refusal in the existing controls.
+
+- [Pass] **Catalog and normalization seam:** `tools/spike/assets.mjs:10`–38 accepts IHDR/IDAT/IEND only (multiple IDATs are allowed); normalization outside that file is the smallest compatible boundary. `tools/catalog.sql:6`, 12–13 own immutable file hashes. Read-only in-memory SQL probe `python3` loading the dump with `sqlite3.connect(':memory:').executescript(...)`, then `SELECT count(*),count(distinct recipe_gid) FROM recipe_version_files JOIN recipe_versions ON recipe_versions.gid=version_gid WHERE path='tools/spike/assets.mjs'` → exit 0, `(23, 4)`. The file-row trigger is `files_no_update`, not `versions_no_update`; the plan's count and decision are correct.
+
+- [Pass] **Core portability and PNG controls are appropriate planned acceptance, not delivered evidence:** the scanner actually enumerates every top-level core MJS at `verify.mjs:23`–37. It is a regex check for specified forms, not proof against every possible Node import syntax. The proposed CRC/order checks, separate zlib stream via Web `DecompressionStream('deflate')`, exact inflated length, all five filters, byte caps, and thresholded alpha controls at plan lines 120–137/202–211 cover distinct contracts. Implementation QA should require filters with nonzero prior-row/left neighbors and IDAT splits, and validate limits before allocation. No decoder implementation exists here to certify those properties.
+
+- [Pass] **Budget and proportionality:** adding an assertion in the existing block at `canaries.test.mjs:279`–283 does not add a test declaration; `test-budget.json:10`–14 has the claimed 1/4/120/1 limits. The runner counts file locations/names and top-level test calls at `tools/spike/test/run.mjs:22`–45, so extending the existing verifier and CLI selftest does not mechanically add budgeted files. Native fetch and extending the existing PNG/redaction owners avoid an SDK/framework; the USD evaluator has a different currency/ledger contract from credit-specific `core/spend-gate.mjs:4`–9, 40–65.
+
+- [Pass] **API shape and honest rollout:** plan lines 77–101/166–180 match the fetched [image-generation guide](https://aistudio.google.com/docs/image-generation) on Interactions request placement, image response parsing, masked annotations, image-only upscale, and the 8K input threshold. Proposed `UNVERIFIED` status and deferred skill at lines 39–40/219 preserve `SOP.md:29`, 36's pixel-proof rule. Numeric thinking ceilings and exact prices are not independently verified: the model-page URL was inaccessible to the web tool. Do not treat these as a live API certification.
+
+- [Unverified — needs clone run] **Delivery/rejection proof:** plan lines 199–239 give observable verifier, catalog, canary and governance exits; an unchanged implementation should fail the newly asserted behaviors rather than merely print control counts. R1–R15 / 17+ / three mutation labels alone do not establish sensitivity. Record each mutation's changed guard, observed failure, and restored pass during implementation; F1–F5 identify specific missing boundary controls. No later gate is assumed.
+
+- [Unverified — no citation] **PRS rationale is proportionate as a planning judgment:** plan lines 48–52 explicitly justify additive severity, operator priority, neutral appeal 50, and estimated effort. The zero-recurrence count at line 53 is an unverified author assertion; no issue-history query was run here. Source sweep found no additional independent pre-existing defect beyond the concrete changed-surface risks above.
+
+Root cause: the plan treats qualitative provider controls and several unresolved boundary choices as settled implementation contracts; Fix site: the plan's admission, reservation, ingest and recovery specifications; Why not upstream/downstream: these must be resolved before implementing paid dispatch, without weakening the immutable renderer.
+
+Handing off to Producer (antigravity) — disposition F1–F5, run the safe F3 clone probe, revise the plan, and return for Round 2.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
