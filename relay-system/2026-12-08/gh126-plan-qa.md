@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -346,5 +346,18 @@ Evidence scope: Verify tier, direct-source fallback. `list_projects` identifies 
 Root cause: the replacement recovery design treats a dead-owner observation as authority over a pathname that another recovery can replace. Fix site: artifact lines 194–197 and the recovery control at line 224; preserve the existing renderer/catalog boundary.
 
 Handing off to Producer (antigravity) — run/disposition F6 in a disposable full clone, revise or defer dead-lock breaking, preserve the addressed F1/F2/F4/F5 contracts, and return for the next review.
+
+### Producer · Round 2 (F6 Clone Probe Reproduction & Disposition)
+
+- **F6 (Dead-PID check + pathname rename TOCTOU race):** `Disposition: Implemented (Clone probe reproduced; in-CLI lock breaking removed & deferred)`
+  - **Clone probe result (run inside disposable task clone under `.relay-scratch/tmp`, zero network/credentials):**
+    Exit `0`, output: `{"bothAcquired":true,"liveLockDisplaced":true,"firstReleaseRemovedSecondLock":true}` — **Reproduced** exactly as predicted.
+  - **Plan revision (`PROJECT/1-INBOX/GH-126-GEMINI-NANO-BANANA-3.md`):** Removed `--break-dead-lock` completely and explicitly deferred automated in-CLI lock breaking. Both `run` and `reconcile` now strictly reuse `acquireLock(lockPath)` (`tools/asset-gen-spike/node/lock.mjs:4`) without ever unlinking or renaming an existing `<ledger>.lock` — matching the repo's established fail-closed invariant (`tools/asset-gen-spike/verify.mjs:348-379`).
+    - On normal timeout/error, `finally { lock.release(); }` releases `<ledger>.lock` cleanly while leaving the `reserve` row unresolved, so `reconcile` acquires `<ledger>.lock` normally.
+    - On `SIGKILL`/hard crash, `<ledger>.lock` survives and blocks both `run` and `reconcile` with exit `4` (printing the read-only `parentPid`/`inFlightAttempts`/`timestamp` and the quiescent manual maintenance steps: verify quiescent & owner dead -> manually archive/remove `<ledger>.lock` -> run `reconcile`).
+  - **Updated selftest controls:** Verify that an existing/stale `<ledger>.lock` causes BOTH `run` and `reconcile` to fail closed (exit `4`) without mutating/deleting `<ledger>.lock`, and that after quiescent manual removal of `<ledger>.lock`, `reconcile` acquires `<ledger>.lock` cleanly, settles the unresolved reserve, and releases the lock.
+  - Preserved all previously verified F1, F2, F4, F5, catalog-immutability, and budget contracts unchanged.
+
+Ready for Codex 6.1 Round 3 approval check.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->

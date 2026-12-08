@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126
 title: "Support Gemini Nano Banana 3 (gemini-nano-banana-3) native alpha, hard-mask editing, and layered asset workflows"
 goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD budget-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
 owner: Antigravity
-status: "Active — integration plan revised for Codex 6.1 Plan QA Round 2"
+status: "Active — integration plan revised for Codex 6.1 Plan QA Round 3"
 updated: 2026-12-08
 created: 2026-12-08
 doc_type: feature
@@ -19,7 +19,7 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 
 | What was just completed | What's next |
 |---|---|
-| Addressed all 5 Codex 6.1 Plan QA Round 1 findings (F1 spend estimation honesty & `max_layers` reconciliation, F2 raw authoring vs renderer-compatible ingest split for >4096²/8K, F3 exact `acquireLock` handle API + reproduced SIGKILL clone probe + explicit `--break-dead-lock` recovery, F4 lookaround `GEMINI_KEY_RE` + literal key scrub, F5 unambiguous opaque-grayscale mask predicate) and verified GH issue recurrence history. | Complete Codex 6.1 Plan QA Round 2 (`relay-system/2026-12-08/gh126-plan-qa.md`), then promote to `PROJECT/2-WORKING/`, implement Phase 0/1 offline foundation, run full verification + smoke receipts, and complete Codex 6.1 Final QA. |
+| Addressed all Codex 6.1 Plan QA Round 1–2 findings (F1–F6): reproduced F6 lock-recovery TOCTOU clone probe and removed in-CLI `--break-dead-lock` in favor of strict fail-closed quiescent operator lock maintenance matching `node/lock.mjs` and `verify.mjs:348-379`. | Complete Codex 6.1 Plan QA Round 3 (`relay-system/2026-12-08/gh126-plan-qa.md`), then promote to `PROJECT/2-WORKING/`, implement Phase 0/1 offline foundation, run full verification + smoke receipts, and complete Codex 6.1 Final QA. |
 
 ## Asks
 
@@ -31,7 +31,7 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
    - Full Nano Banana 3 **aspect ratios** (`1:1, 1:4, 1:8, 2:3, 3:2, 3:4, 4:1, 4:3, 4:5, 5:4, 8:1, 9:16, 16:9, 21:9`) and **resolutions** (`1K, 2K, 4K, 8K`).
 2. Bridge Gemini-generated PNGs cleanly into the strict renderer contract (`tools/spike/assets.mjs` `inspectPng` requires exactly 3-chunk `IHDR`/`IDAT`/`IEND`, 8-bit non-interlaced RGBA, `width * height <= 16,777,216`, and file size `<= 5 MiB`) without mutating any catalog-pinned file (`tools/catalog.sql`), while separating raw authoring output (`<= 8192x8192`) from optional renderer-compatible derivatives (`<= 4096x4096`, `<= 5 MiB`).
 3. Measure and report Nano Banana 3's documented trace-alpha pixels (`alpha 1..5`, docs recommend `alpha < 16` empty threshold) so tight-bbox and alpha verification are deterministic and honest.
-4. Enforce fail-closed USD budget gating (integer micro-USD ledger, explicit `--live` + `--cap-usd` + `--ledger` + `GEMINI_API_KEY`, pre-fetch reserve, zero auto-retry on ambiguous timeout, exclusive `O_EXCL` lock with safe dead-owner recovery, secret/inline-base64 redaction).
+4. Enforce fail-closed USD budget gating (integer micro-USD ledger, explicit `--live` + `--cap-usd` + `--ledger` + `GEMINI_API_KEY`, pre-fetch reserve, zero auto-retry on ambiguous timeout, exclusive `O_EXCL` lock (strict fail-closed; quiescent manual dead-lock maintenance), secret/inline-base64 redaction).
 5. Document the new provider honestly in `SOP.md`, `tools/asset-gen-spike/REPORT.md`, and `CHANGELOG.md` without prematurely claiming live pixel proof or provider-enforced thinking-token caps.
 
 ## Deferred / Out of Scope (Explicit Non-Goals)
@@ -191,10 +191,11 @@ Fail-closed CLI supporting 4 subcommands: `plan`, `run`, `reconcile`, `selftest`
   - Refuses if `<ledger>` has any unresolved `reserve` row (exit `4`).
   - Registers `attemptId` on `lock.registerAttempt(attemptId)` and appends+fsyncs `reserve` JSONL row BEFORE calling `fetch`.
   - **Normal timeout / network error:** `finally { lock.release(); }` releases `<ledger>.lock` cleanly, while the `reserve` row remains unresolved in `<ledger>` so no automatic retry can happen until `reconcile` runs under `<ledger>.lock`.
-  - **Hard crash (`SIGKILL` / power loss):** `<ledger>.lock` survives on disk (confirmed by clone probe) and blocks contenders fail-closed. `reconcile` never auto-steals locks; an operator recovers explicitly via `reconcile --ledger <path> --attempt <id> --note "..." --break-dead-lock`, which:
-    1. Reads `<ledger>.lock` and requires a valid positive integer `parentPid`.
-    2. Probes `process.kill(parentPid, 0)` — if alive (no error) or `EPERM`, **REFUSES** (exit `4`, never steals a live lock).
-    3. Only on `ESRCH` (proven dead PID), renames `<ledger>.lock` to `<ledger>.lock.recovered-<timestamp>`, immediately acquires a fresh `O_EXCL` `<ledger>.lock`, writes the `manual_reconcile` row (recording `recovered_dead_lock_pid`, `actual_micro_usd` defaulting conservatively to `reserve_micro_usd` unless `--actual-usd` is passed), fsyncs, and releases the fresh lock.
+  - **Hard crash (`SIGKILL` / power loss) — strict fail-closed (no in-CLI lock breaking):** `<ledger>.lock` survives on disk (confirmed by F3 clone probe) and blocks ALL contenders (`run` AND `reconcile`) fail-closed via `acquireLock(lockPath)` without ever deleting, renaming, or stealing `<ledger>.lock` (avoiding the F6 check-then-rename TOCTOU race and matching `tools/asset-gen-spike/verify.mjs:348-379`). When `acquireLock(lockPath)` returns `null`, both `run` and `reconcile` exit `4`, print the exact lock path plus the lock file's recorded `parentPid` / `inFlightAttempts` / `timestamp` (read-only), and instruct the operator to follow the quiescent recovery procedure:
+    1. Confirm no `nano-banana.mjs` process is running for `<ledger>` (`ps -p <parentPid>`).
+    2. While quiescent, inspect `<ledger>` and move/remove the stale `<ledger>.lock` manually.
+    3. Run `reconcile --ledger <path> --attempt <id> --note "..." [--actual-usd <N>]` (which acquires a fresh `<ledger>.lock` via `acquireLock()`, writes+fsyncs `manual_reconcile`, and releases the lock in `finally`).
+  - **Deferred:** Automated in-CLI dead-lock breaking is explicitly deferred (out of scope for Phase 0/1).
 - **Response handling:**
   - Scrubs secrets (`redactSecrets` + `redactLiteralSecret(text, apiKey)`) and `stripInlineData` before writing redacted receipt JSON or stderr excerpts.
   - For PNG outputs: runs `ingestPngBytes` (`normalizeCriticalChunks` + `decodeRgba8` + `alphaBBox` + unchanged `inspectPng` when within renderer pixel/byte limits). Never discards a valid paid `8K` output — preserves raw/normalized authoring PNG and records `rendererCompatible: false` honestly in provenance.
@@ -221,7 +222,7 @@ Fail-closed CLI supporting 4 subcommands: `plan`, `run`, `reconcile`, `selftest`
     - `max_layers: 1` refused; `max_layers: 2` and default `6` admitted and reserve `>= 2` images; missing `usage` retains `>= reserve_micro_usd`.
     - Mask controls: all-white admitted; all-black refused; colored `[255,0,0,255]` refused; semi-transparent RGBA mask refused; dimension mismatch refused.
     - Upscale controls: `prompt` / `aspect_ratio` refused; `1024x1024 -> 8K` refused; `2048x2048 -> 8K` admitted.
-    - Spend & lock controls: missing `--live`/`--cap-usd`/`GEMINI_API_KEY` refused (0 fetch calls); cap exceeded refused (0 fetch calls); unresolved reserve blocks next run; timeout releases lock cleanly while leaving reserve unresolved; `reconcile` under same lock settles unresolved reserve; live-PID `--break-dead-lock` refused; dead-PID (`SIGKILL`) `--break-dead-lock` recovers cleanly; opaque PNG for `background: "transparent"` flagged; 3 explicit mutation checks (each mutates a real guard, asserts failure, restores guard, asserts pass).
+    - Spend & lock controls: missing `--live`/`--cap-usd`/`GEMINI_API_KEY` refused (0 fetch calls); cap exceeded refused (0 fetch calls); unresolved reserve blocks next run; timeout releases lock cleanly while leaving reserve unresolved; `reconcile` under same lock settles unresolved reserve; stale/crashed `<ledger>.lock` blocks BOTH `run` AND `reconcile` with exit `4` without deleting or renaming the lock file (even under concurrent contenders), and after quiescent manual removal of `<ledger>.lock`, `reconcile` acquires the lock cleanly and settles the unresolved reserve; opaque PNG for `background: "transparent"` flagged; 3 explicit mutation checks (each mutates a real guard, asserts failure, restores guard, asserts pass).
 - **`tools/spike/test/canaries.test.mjs`:**
   - Add 1 assertion inside existing PNG validation block (`canaries.test.mjs:279-283`, 0 new `test()` calls) verifying unchanged `inspectPng` still rejects a PNG carrying an ancillary `sRGB` chunk.
 
@@ -242,7 +243,7 @@ Fail-closed CLI supporting 4 subcommands: `plan`, `run`, `reconcile`, `selftest`
 1. `node tools/asset-gen-spike/verify.mjs` exits `0` offline (zero network, zero real API key):
    - Step 1 confirms 0 `node:*` / `Buffer` / `process.` / `require(` violations across all `core/*.mjs`.
    - Step 2b passes R1–R16 PNG/normalizer/multi-IDAT/5-filter/bomb/alphaBBox/4096²-vs-8192²/redaction controls.
-   - Step 5 passes all `nano-banana.mjs selftest` controls (including dead-lock recovery, live-lock refusal, all-white/all-black/colored/transparent mask controls, `max_layers` bounds, missing-usage reserve retention) and 3 explicit mutation checks.
+   - Step 5 passes all `nano-banana.mjs selftest` controls (including stale-lock fail-closed refusal on both `run` and `reconcile` plus post-quiescent-removal `reconcile`, all-white/all-black/colored/transparent mask controls, `max_layers` bounds, missing-usage reserve retention) and 3 explicit mutation checks.
 2. `node tools/catalog.mjs verify` exits `0` (all 23 catalog-pinned hashes unchanged).
 3. `pnpm test` exits `0` with `test-budget.json` untouched (`testFiles: 1`, `tests: 4`, `maxSeconds: 120`, `ciWorkflows: 1`).
 4. `utils/pdda/pdda.sh run` exits `0` and `releases_app.py check` passes clean.
