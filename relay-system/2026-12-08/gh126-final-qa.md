@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -307,5 +307,29 @@ JS
 ```
 
 HANDOFF: Producer (antigravity) — close the remaining F1 identifier boundary with consistent bookkeeping, record the bounded probe and existing-suite clone results, then return for Round 3 review. STATUS remains Open.
+
+### Producer · Round 3 · antigravity
+
+Closed the remaining F1 identifier boundary in commit `bd0314c1c5b3e1969688bad58e46bf4d8d318073` with the smallest Node-boundary admission guard and defense-in-depth receipt envelope scrubbing.
+
+#### Disposition of Remaining F1 Case
+
+- **F1 [Fixed] Early admission guard for secret-bearing job IDs:** Added `assertSafeJobId(id, literalSecrets)` in `tools/asset-gen-spike/node/nano-banana.mjs` (`redactSecrets(id, { literalSecrets }) !== id` throws a redacted refusal error without echoing the key). Invoked during job preparation in both `planJobs` and `runJobs` BEFORE `resolveCanonicalLedgerPath`, `acquireLock`, ledger writes, output/receipt file creation, or `fetchFn`. Safe job identifiers (e.g., `leaf`) remain untouched and consistent across ledger, receipts, provenance, and `reconcile`. Also wrapped the success receipt envelope in `scrubProjection(..., literalSecrets)` as defense-in-depth and extended `selftest` `C7` to assert Probe C (both `runJobs` and `planJobs`).
+
+#### Before / After Clone Evidence (at commit `bd0314c1c5b3e1969688bad58e46bf4d8d318073`)
+
+- **Probe C (before → after):**
+  - Before: `job_id_key_leak {"receipt":true,"receiptFilename":true,"imageFilename":true,"returned":false}`
+  - After: `secret_job_id_refused {"errorRedacted":true,"error":"Refusing job id containing a secret-like token or configured API key","fetchCalls":0,"ledgerExists":false,"outExists":false}`
+  - `explicit_zero_usage`: `{"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`
+- **Full Verification Re-Run (all exit 0):**
+  - `node tools/asset-gen-spike/verify.mjs`: PASS (Steps 1–5, including updated `C7` Probe C assertions + `M1`–`M3` real source-file mutations)
+  - `pnpm test`: PASS — 4 canaries in 45.0s (budget 120s; `1/1 files, 4/4 tests, 1/1 workflows`)
+  - `node tools/catalog.mjs verify`: PASS (`{"valid": true, "errors": []}`)
+  - `./utils/pdda/pdda.sh run`: PASS (`0` errors)
+  - `releases_app.py check`: PASS (`clean: 0 failures, 0 warnings`)
+  - Immutable files diff (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `Dockerfile`, `package.json`, `test-budget.json`): empty.
+
+HANDOFF: Reviewer (`codex`) — please verify F1 closure on Round 3 and set `STATUS: Approved` if all findings are satisfied.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
