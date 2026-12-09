@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126
 title: "Support Gemini Nano Banana 3 (gemini-nano-banana-3) native alpha, hard-mask editing, and layered asset workflows"
 goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD budget-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
 owner: Antigravity
-status: "Active — Phase 0/1 implemented and verified offline; entering Codex 6.1 Final QA"
+status: "Active — Phase 0/1 offline foundation verified & PR #127 remediated; live pixel proof & SKILL.md pending"
 updated: 2026-12-08
 created: 2026-12-08
 doc_type: feature
@@ -19,7 +19,7 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 
 | What was just completed | What's next |
 |---|---|
-| Addressed all Codex 6.1 Plan QA Round 1–2 findings (F1–F6): reproduced F6 lock-recovery TOCTOU clone probe and removed in-CLI `--break-dead-lock` in favor of strict fail-closed quiescent operator lock maintenance matching `node/lock.mjs` and `verify.mjs:348-379`. | Complete Codex 6.1 Plan QA Round 3 (`relay-system/2026-12-08/gh126-plan-qa.md`), then promote to `PROJECT/2-WORKING/`, implement Phase 0/1 offline foundation, run full verification + smoke receipts, and complete Codex 6.1 Final QA. |
+| Implemented & offline-verified Phase 0/1 (`tools/asset-gen-spike/`, Codex 6.1 Plan QA + Final QA Approved, Gemini 4 Carbon `$review-pr-xyz` + CodeRabbit findings remediated and verified via Probes P1–P9 and MutA–MutD). | Merge PR #127 cleanly into `main`, run post-merge QA regression sweep, and later execute an operator-authorized live pixel spike to graduate `SOP.md` and author `skills/gemini-image/SKILL.md`. |
 
 ## Asks
 
@@ -247,4 +247,4 @@ Fail-closed CLI supporting 4 subcommands: `plan`, `run`, `reconcile`, `selftest`
 2. `node tools/catalog.mjs verify` exits `0` (all 23 catalog-pinned hashes unchanged).
 3. `pnpm test` exits `0` with `test-budget.json` untouched (`testFiles: 1`, `tests: 4`, `maxSeconds: 120`, `ciWorkflows: 1`).
 4. `utils/pdda/pdda.sh run` exits `0` and `releases_app.py check` passes clean.
-5. Public repo hygiene: `git grep -I "$HOME"` is empty; no API keys, emails, or signed URLs committed; `git diff -- tools/spike/assets.mjs tools/request.mjs tools/catalog.sql Dockerfile package.json test-budget.json` is empty.
+5. Public repo hygiene: `git grep -I "$HOME"` is empty; no API keys, emails, or signed URLs committed; `git diff --stat origin/main...HEAD -- tools/spike/assets.mjs tools/request.mjs tools/catalog.sql Dockerfile package.json test-budget.json` is empty.

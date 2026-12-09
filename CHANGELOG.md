@@ -7,7 +7,7 @@ Added an offline-verified, runtime-agnostic Gemini Nano Banana 3 (`gemini-nano-b
 - Extended `tools/asset-gen-spike/core/redact.mjs` with alphabet-lookaround `GEMINI_KEY_RE`, `redactLiteralSecret`, and `stripInlineData`.
 - Added `tools/asset-gen-spike/core/spend-usd.mjs`, `core/nano-banana.mjs`, `node/png-ingest.mjs` (raw vs renderer-compatible `4096²`/`5 MiB` split without silent downsampling), and `node/nano-banana.mjs` (`plan`, `run`, `reconcile`, `selftest`; strict fail-closed lock and local planning/reconciliation USD ledger).
 - Extended `tools/asset-gen-spike/verify.mjs` with PNG/normalizer/5-filter/bomb/4K-vs-8K/redaction controls and Nano Banana `selftest` (11 control groups + 3 explicit guard mutations), and added one ancillary-chunk guard assertion inside the existing PNG check in `tools/spike/test/canaries.test.mjs` (0 new `test()` calls).
-- Recorded `gemini-nano-banana-3` as `UNVERIFIED (offline code only; live pixel proof pending)` in `SOP.md` and deferred `skills/gemini-image/SKILL.md` until an operator-authorized live pixel spike passes. Easy reversal: revert the feature branch.
+- Recorded `gemini-nano-banana-3` as `UNVERIFIED (offline code only; live pixel proof pending)` in `SOP.md` and deferred `skills/gemini-image/SKILL.md` until an operator-authorized live pixel spike passes. Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS, including 12 offline control groups and 3 guard mutations), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check` (receipts in `TESTS-RESULTS/2026-12-08+GH-126/smoke.md`). Easy reversal: revert the feature branch.
 
 ## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
 

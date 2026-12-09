@@ -69,6 +69,7 @@ export function readPngChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTES } = {}) 
   const chunks = [];
   let offset = 8;
   let sawIend = false;
+  let idatState = 0; // 0=none, 1=in-run, 2=ended
 
   while (offset < u8.length) {
     if (sawIend) {
@@ -92,6 +93,14 @@ export function readPngChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTES } = {}) 
     const actualCrc = crc32(u8.subarray(offset + 4, dataEnd));
     if (actualCrc !== expectedCrc) {
       throw new Error(`PNG chunk ${type} CRC mismatch (expected 0x${expectedCrc.toString(16)}, got 0x${actualCrc.toString(16)})`);
+    }
+    if (type === 'IDAT') {
+      if (idatState === 2) {
+        throw new Error('Non-consecutive IDAT chunks violate PNG specification');
+      }
+      idatState = 1;
+    } else if (idatState === 1) {
+      idatState = 2;
     }
     const data = u8.subarray(dataStart, dataEnd);
     chunks.push({ type, length, offset, data, crc: expectedCrc });
@@ -148,7 +157,7 @@ export function readPngChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTES } = {}) 
 
 export function inspectPngHeader(bytes) {
   const u8 = asUint8Array(bytes);
-  if (u8.length < 29 || !hasPngSignature(u8)) {
+  if (u8.length < 33 || !hasPngSignature(u8)) {
     throw new Error('Invalid PNG signature or truncated header');
   }
   const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -157,8 +166,16 @@ export function inspectPngHeader(bytes) {
   if (ihdrLen !== 13 || ihdrType !== 'IHDR') {
     throw new Error(`Expected 13-byte IHDR chunk, got ${ihdrType} (${ihdrLen})`);
   }
+  const expectedCrc = view.getUint32(29, false);
+  const actualCrc = crc32(u8.subarray(12, 29));
+  if (actualCrc !== expectedCrc) {
+    throw new Error(`PNG IHDR CRC mismatch (expected 0x${expectedCrc.toString(16)}, got 0x${actualCrc.toString(16)})`);
+  }
   const width = view.getUint32(16, false);
   const height = view.getUint32(20, false);
+  if (width === 0 || height === 0) {
+    throw new Error(`Invalid PNG dimensions ${width}x${height}`);
+  }
   const bitDepth = u8[24];
   const colorType = u8[25];
   const compressionMethod = u8[26];
@@ -206,9 +223,10 @@ function makeChunkBytes(type, data) {
   return out;
 }
 
-export function normalizeCriticalChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTES } = {}) {
+export function normalizeCriticalChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTES, allowRgb = false } = {}) {
   const { ihdr, chunks } = readPngChunks(bytes, { maxBytes });
-  if (ihdr.bitDepth !== 8 || ihdr.colorType !== 6) {
+  const validColorType = ihdr.colorType === 6 || (allowRgb && ihdr.colorType === 2);
+  if (ihdr.bitDepth !== 8 || !validColorType) {
     throw new Error(`normalizeCriticalChunks requires 8-bit RGBA (colorType 6), got bitDepth=${ihdr.bitDepth} colorType=${ihdr.colorType}`);
   }
   if (ihdr.compressionMethod !== 0 || ihdr.filterMethod !== 0 || ihdr.interlaceMethod !== 0) {
@@ -233,7 +251,11 @@ export function normalizeCriticalChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTE
       throw new Error('Refusing PNG with iCCP color profile; stripping would silently alter colors');
     }
     if (chunk.type === 'tRNS') {
-      throw new Error('Invalid tRNS chunk on RGBA (colorType 6) PNG');
+      throw new Error(
+        ihdr.colorType === 6
+          ? 'Invalid tRNS chunk on RGBA (colorType 6) PNG'
+          : 'Refusing tRNS chunk on RGB (colorType 2) PNG; stripping would silently alter transparency'
+      );
     }
     const isAncillary = (chunk.type.charCodeAt(0) & 0x20) !== 0;
     if (!isAncillary) {
@@ -262,7 +284,8 @@ export function normalizeCriticalChunks(bytes, { maxBytes = DEFAULT_MAX_PNG_BYTE
     bytes: out,
     strippedChunks,
     width: ihdr.width,
-    height: ihdr.height
+    height: ihdr.height,
+    colorType: ihdr.colorType
   };
 }
 
@@ -380,33 +403,116 @@ function unfilterScanlines(raw, width, height, bpp) {
   return pixels;
 }
 
+async function deflateZlib(rawBytes) {
+  const cs = new CompressionStream('deflate');
+  const writer = cs.writable.getWriter();
+  const reader = cs.readable.getReader();
+
+  const writePromise = (async () => {
+    const SLICE = 65536;
+    for (let offset = 0; offset < rawBytes.length; offset += SLICE) {
+      await writer.write(rawBytes.subarray(offset, Math.min(offset + SLICE, rawBytes.length)));
+    }
+    await writer.close();
+  })();
+  writePromise.catch(() => {});
+
+  const parts = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  await writePromise;
+
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const part of parts) {
+    out.set(part, pos);
+    pos += part.byteLength;
+  }
+  return out;
+}
+
+export async function encodeRgba8Png(rgbaBytes, width, height) {
+  const u8 = asUint8Array(rgbaBytes);
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
+    throw new Error(`Invalid PNG dimensions ${width}x${height}`);
+  }
+  const stride = width * 4;
+  if (u8.byteLength !== stride * height) {
+    throw new Error(`RGBA pixel byte length ${u8.byteLength} does not match ${width}x${height}x4`);
+  }
+  const raw = new Uint8Array(height * (stride + 1));
+  for (let y = 0; y < height; y++) {
+    raw[y * (stride + 1)] = 0; // filter 0 (None)
+    raw.set(u8.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  }
+  const compressed = await deflateZlib(raw);
+  const ihdrData = new Uint8Array(13);
+  const iv = new DataView(ihdrData.buffer);
+  iv.setUint32(0, width, false);
+  iv.setUint32(4, height, false);
+  ihdrData[8] = 8; // bitDepth
+  ihdrData[9] = 6; // RGBA
+  const ihdrChunk = makeChunkBytes('IHDR', ihdrData);
+  const idatChunk = makeChunkBytes('IDAT', compressed);
+  const iendChunk = makeChunkBytes('IEND', new Uint8Array(0));
+  const out = new Uint8Array(PNG_SIG.length + ihdrChunk.length + idatChunk.length + iendChunk.length);
+  let pos = 0;
+  out.set(PNG_SIG, pos); pos += PNG_SIG.length;
+  out.set(ihdrChunk, pos); pos += ihdrChunk.length;
+  out.set(idatChunk, pos); pos += idatChunk.length;
+  out.set(iendChunk, pos);
+  return out;
+}
+
 export async function decodeRgba8(
   bytes,
   {
     maxPixels = DEFAULT_MAX_RGBA_PIXELS,
     maxInflatedBytes = DEFAULT_MAX_RGBA_INFLATED,
-    maxBytes = DEFAULT_MAX_PNG_BYTES
+    maxBytes = DEFAULT_MAX_PNG_BYTES,
+    allowRgb = false
   } = {}
 ) {
   const { ihdr, chunks } = readPngChunks(bytes, { maxBytes });
-  if (ihdr.bitDepth !== 8 || ihdr.colorType !== 6) {
+  const validColorType = ihdr.colorType === 6 || (allowRgb && ihdr.colorType === 2);
+  if (ihdr.bitDepth !== 8 || !validColorType) {
     throw new Error(`decodeRgba8 requires 8-bit RGBA (colorType 6), got bitDepth=${ihdr.bitDepth} colorType=${ihdr.colorType}`);
   }
   if (ihdr.compressionMethod !== 0 || ihdr.filterMethod !== 0 || ihdr.interlaceMethod !== 0) {
     throw new Error(`Unsupported PNG encoding: compression=${ihdr.compressionMethod} filter=${ihdr.filterMethod} interlace=${ihdr.interlaceMethod}`);
   }
+  const bpp = ihdr.colorType === 2 ? 3 : 4;
   const pixelCount = ihdr.width * ihdr.height;
   if (!Number.isSafeInteger(pixelCount) || pixelCount > maxPixels) {
     throw new Error(`PNG pixel count ${pixelCount} exceeds limit ${maxPixels}`);
   }
-  const expectedInflated = ihdr.height * (1 + ihdr.width * 4);
+  const expectedInflated = ihdr.height * (1 + ihdr.width * bpp);
   if (!Number.isSafeInteger(expectedInflated) || expectedInflated > maxInflatedBytes) {
     throw new Error(`PNG expected inflated size ${expectedInflated} exceeds limit ${maxInflatedBytes}`);
   }
 
   const idat = concatIdatChunks(chunks);
   const raw = await inflateZlibBounded(idat, expectedInflated, maxInflatedBytes);
-  const pixels = unfilterScanlines(raw, ihdr.width, ihdr.height, 4);
+  const pixels = unfilterScanlines(raw, ihdr.width, ihdr.height, bpp);
+  if (ihdr.colorType === 2) {
+    const rgba = new Uint8ClampedArray(pixelCount * 4);
+    for (let i = 0; i < pixelCount; i++) {
+      rgba[i * 4] = pixels[i * 3];
+      rgba[i * 4 + 1] = pixels[i * 3 + 1];
+      rgba[i * 4 + 2] = pixels[i * 3 + 2];
+      rgba[i * 4 + 3] = 255;
+    }
+    return { width: ihdr.width, height: ihdr.height, data: rgba };
+  }
   return {
     width: ihdr.width,
     height: ihdr.height,

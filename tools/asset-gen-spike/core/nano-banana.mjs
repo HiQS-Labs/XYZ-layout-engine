@@ -20,6 +20,7 @@ export const FORBIDDEN_KEYS = Object.freeze(['max_output_tokens', 'temperature',
 
 // Renderer hard limits mirrored from tools/request.mjs and tools/spike/assets.mjs
 // (kept as read-only constants here so catalog-pinned files stay untouched).
+export const RENDERER_MAX_SIDE = 8192;
 export const RENDERER_MAX_PIXELS = 16_777_216; // 4096 x 4096
 export const RENDERER_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -69,8 +70,8 @@ export function validateJob(job, { inputMeta = null } = {}) {
   assertNoForbiddenKeys(job);
   validateJobId(job.id);
 
-  const mode = job.mode || 'generate';
-  if (!MODES.includes(mode)) {
+  const mode = job.mode === undefined ? 'generate' : job.mode;
+  if (typeof mode !== 'string' || !MODES.includes(mode)) {
     throw new Error(`Unsupported mode "${mode}" (expected one of: ${MODES.join(', ')})`);
   }
 
@@ -78,10 +79,15 @@ export function validateJob(job, { inputMeta = null } = {}) {
     throw new Error(`Unsupported model "${job.model}" (expected "${NANO_BANANA_MODEL}")`);
   }
 
+  if (job.require_renderer_compatible !== undefined && typeof job.require_renderer_compatible !== 'boolean') {
+    throw new Error('require_renderer_compatible must be a boolean');
+  }
+
   const normalized = {
     id: job.id,
     mode,
-    model: NANO_BANANA_MODEL
+    model: NANO_BANANA_MODEL,
+    require_renderer_compatible: job.require_renderer_compatible ?? false
   };
 
   if (mode === 'generate') {
@@ -123,7 +129,10 @@ export function validateJob(job, { inputMeta = null } = {}) {
       if (!Array.isArray(job.references) || job.references.some(r => typeof r !== 'string' || !r.trim())) {
         throw new Error('references must be an array of non-empty paths');
       }
-      normalized.references = job.references;
+      if (job.references.length > 14) {
+        throw new Error(`generate mode supports at most 14 references, got ${job.references.length}`);
+      }
+      normalized.references = job.references.map(r => r.trim());
     }
   } else if (mode === 'layers') {
     if (typeof job.prompt !== 'string' || job.prompt.trim().length === 0) {
@@ -166,9 +175,15 @@ export function validateJob(job, { inputMeta = null } = {}) {
       if (!Array.isArray(job.references) || job.references.some(r => typeof r !== 'string' || !r.trim())) {
         throw new Error('references must be an array of non-empty paths');
       }
-      normalized.references = job.references;
+      if (job.references.length > 14) {
+        throw new Error(`layers mode supports at most 14 references, got ${job.references.length}`);
+      }
+      normalized.references = job.references.map(r => r.trim());
     }
   } else if (mode === 'mask_edit') {
+    if (job.references !== undefined) {
+      throw new Error('mask_edit mode does not support references (only base_image and mask_image)');
+    }
     if (typeof job.prompt !== 'string' || job.prompt.trim().length === 0) {
       throw new Error('mask_edit mode requires a non-empty prompt');
     }
@@ -471,7 +486,10 @@ export function encodeBase64Bytes(bytes) {
   return btoa(bin);
 }
 
-export function parseInteractionResponse(doc, { mode = 'generate', expectedMimeType = 'image/png' } = {}) {
+export function parseInteractionResponse(
+  doc,
+  { mode = 'generate', expectedMimeType = 'image/png', expectedImageCount = undefined } = {}
+) {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
     throw new Error('Interaction response must be a JSON object');
   }
@@ -480,14 +498,25 @@ export function parseInteractionResponse(doc, { mode = 'generate', expectedMimeT
   const textNotes = [];
   const warnings = [];
 
+  const fail = msg => {
+    const err = new Error(msg);
+    err.validImageCount = images.length;
+    return err;
+  };
+
   const collectContentItem = item => {
     if (!item || typeof item !== 'object') return;
     if (item.type === 'image') {
       const mimeType = item.mime_type || item.mimeType || '';
       if (expectedMimeType && mimeType !== expectedMimeType) {
-        throw new Error(`Response image mime_type mismatch: expected "${expectedMimeType}", got "${mimeType}"`);
+        throw fail(`Response image mime_type mismatch: expected "${expectedMimeType}", got "${mimeType}"`);
       }
-      const bytes = decodeBase64Bytes(item.data);
+      let bytes;
+      try {
+        bytes = decodeBase64Bytes(item.data);
+      } catch (err) {
+        throw fail(err.message);
+      }
       images.push({ index: images.length, mimeType, bytes });
     } else if (item.type === 'text' && typeof item.text === 'string' && item.text.trim()) {
       textNotes.push(item.text.trim());
@@ -519,15 +548,18 @@ export function parseInteractionResponse(doc, { mode = 'generate', expectedMimeT
   }
 
   if (images.length === 0) {
-    throw new Error('Interaction response contained zero image outputs');
+    throw fail('Interaction response contained zero image outputs');
   }
   if (mode === 'layers') {
     if (images.length < 2) {
-      throw new Error(`layers mode requires at least 2 returned PNGs, got ${images.length}`);
+      throw fail(`layers mode requires at least 2 returned PNGs, got ${images.length}`);
     }
     if (images.length < 3 || images.length > 6) {
       warnings.push(`layers mode returned ${images.length} images (documented typical range is 3..6)`);
     }
+  }
+  if (expectedImageCount !== undefined && images.length !== expectedImageCount) {
+    throw fail(`${mode} mode expected ${expectedImageCount} image output(s), got ${images.length}`);
   }
 
   return {

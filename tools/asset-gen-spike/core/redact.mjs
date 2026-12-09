@@ -58,15 +58,21 @@ export function redactLiteralSecret(text, secret) {
 
 export function redactSecrets(text, { literalSecrets = [] } = {}) {
   if (typeof text !== 'string') return text;
-  let out = text.replace(URL_QUERY_RE, '$1?<query-stripped>');
+  let out = text;
+  if (Array.isArray(literalSecrets) && literalSecrets.length > 0) {
+    const sorted = [...literalSecrets]
+      .filter(s => typeof s === 'string' && s.length > 0)
+      .sort((a, b) => b.length - a.length);
+    for (const secret of sorted) {
+      out = redactLiteralSecret(out, secret);
+    }
+  }
+  out = out.replace(URL_QUERY_RE, '$1?<query-stripped>');
   out = out.replace(AUTH_RE, '$1***');
   out = out.replace(BEARER_RE, 'Bearer ***');
   out = out.replace(JWT_RE, '***');
   out = out.replace(GEMINI_KEY_RE, '***');
   out = out.replace(SECRET_KV_RE, '$1$2***');
-  for (const secret of literalSecrets) {
-    out = redactLiteralSecret(out, secret);
-  }
   return out;
 }
 
@@ -92,12 +98,13 @@ export function scrubObj(obj, options = {}) {
   return obj;
 }
 
-export function stripInlineData(value, { sha256Fn = null } = {}) {
+export function stripInlineData(value, { sha256Fn = null, forceImage = false } = {}) {
   if (Array.isArray(value)) {
     return value.map(item => stripInlineData(item, { sha256Fn }));
   }
   if (value && typeof value === 'object') {
     const looksLikeImage =
+      forceImage ||
       value.type === 'image' ||
       (typeof value.mime_type === 'string' && value.mime_type.startsWith('image/')) ||
       (typeof value.mimeType === 'string' && value.mimeType.startsWith('image/'));
@@ -113,7 +120,7 @@ export function stripInlineData(value, { sha256Fn = null } = {}) {
         }
         out[k] = stub;
       } else {
-        out[k] = stripInlineData(v, { sha256Fn });
+        out[k] = stripInlineData(v, { sha256Fn, forceImage: k === 'output_image' });
       }
     }
     return out;

@@ -37,15 +37,46 @@ export function tokensToMicroUsd(tokens, microUsdPerMillion) {
   return Math.ceil((tokens * microUsdPerMillion) / 1_000_000);
 }
 
-export function usdToMicroUsd(usd) {
+export function usdToMicroUsd(usd, { rounding = 'floor' } = {}) {
   if (typeof usd === 'boolean' || usd === null || usd === undefined || usd === '') {
     throw new RangeError(`Invalid USD amount: ${usd}`);
   }
-  const num = typeof usd === 'string' ? Number(usd.trim()) : Number(usd);
+  const rawStr = typeof usd === 'string' ? usd.trim() : String(usd);
+  const num = Number(rawStr);
   if (!Number.isFinite(num) || num <= 0) {
     throw new RangeError(`USD amount must be a finite positive number, got ${usd}`);
   }
-  const micro = Math.round(num * MICRO_USD_PER_USD);
+  const m = /^\+?(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(rawStr);
+  if (!m) {
+    throw new RangeError(`Invalid USD decimal format: ${usd}`);
+  }
+  const intPart = m[1] || '0';
+  const fracPart = m[2] ?? m[3] ?? '';
+  const exp = m[4] ? Number.parseInt(m[4], 10) : 0;
+  const shift = 6 + exp;
+  const digits = (intPart + fracPart).replace(/^0+/, '') || '0';
+  const decIndex = intPart.length - ((intPart + fracPart).length - digits.length) + shift;
+
+  let wholeStr;
+  let remStr;
+  if (decIndex <= 0) {
+    wholeStr = '0';
+    remStr = '0'.repeat(-decIndex) + digits;
+  } else if (decIndex >= digits.length) {
+    wholeStr = digits + '0'.repeat(decIndex - digits.length);
+    remStr = '';
+  } else {
+    wholeStr = digits.slice(0, decIndex);
+    remStr = digits.slice(decIndex);
+  }
+
+  const hasNonZeroRem = /[1-9]/.test(remStr);
+  let micro = Number(wholeStr);
+  if (rounding === 'ceil' && hasNonZeroRem) {
+    micro += 1;
+  } else if (rounding !== 'floor' && rounding !== 'ceil') {
+    throw new RangeError(`Unsupported rounding mode: ${rounding}`);
+  }
   if (!Number.isSafeInteger(micro) || micro <= 0) {
     throw new RangeError(`USD amount ${usd} is out of safe micro-USD range`);
   }
@@ -95,7 +126,7 @@ export function estimateJobMicroUsd(job) {
     expectedImages = maxLayers;
     thinkingTokens = THINKING_ESTIMATE_TOKENS.high;
   } else if (mode === 'mask_edit') {
-    inputImageCount = 2 + (Array.isArray(job.references) ? job.references.length : 0);
+    inputImageCount = 2;
     expectedImages = 1;
     const level = job.thinking_level || 'medium';
     thinkingTokens = THINKING_ESTIMATE_TOKENS[level];
@@ -156,20 +187,45 @@ export function actualUsageMicroUsd(
     tokensToMicroUsd(Math.max(1, imageCount) * perImageTokens, IMAGE_OUT_MICRO_USD_PER_M);
 
   if (usage && typeof usage === 'object' && !Array.isArray(usage)) {
+    let modalityImageTok;
+    let modalityNonImageTok;
+    if (Array.isArray(usage.output_tokens_by_modality) && usage.output_tokens_by_modality.length > 0) {
+      let imgSum = 0;
+      let nonImgSum = 0;
+      let validModality = true;
+      for (const entry of usage.output_tokens_by_modality) {
+        if (!entry || typeof entry !== 'object' || typeof entry.modality !== 'string' || !nonNegInt(entry.tokens)) {
+          validModality = false;
+          break;
+        }
+        if (entry.modality.toLowerCase() === 'image') {
+          imgSum += entry.tokens;
+        } else {
+          nonImgSum += entry.tokens;
+        }
+      }
+      if (validModality) {
+        modalityImageTok = imgSum;
+        modalityNonImageTok = nonImgSum;
+      }
+    }
+
     const inputTok = usage.total_input_tokens ?? usage.input_tokens ?? usage.prompt_token_count;
-    const imageOutTok = usage.output_image_tokens ?? usage.image_output_tokens;
+    const imageOutTok = usage.output_image_tokens ?? usage.image_output_tokens ?? modalityImageTok;
     const totalOutTok = usage.total_output_tokens ?? usage.output_tokens ?? usage.candidates_token_count;
-    const explicitTextTok = usage.output_text_tokens ?? usage.text_output_tokens;
+    const explicitTextTok = usage.output_text_tokens ?? usage.text_output_tokens ?? modalityNonImageTok;
     const explicitThoughtTok = usage.total_thought_tokens ?? usage.thought_tokens ?? usage.thinking_tokens;
 
     if (nonNegInt(inputTok) && nonNegInt(imageOutTok)) {
       let otherTextTok = null;
       if (nonNegInt(totalOutTok) && totalOutTok >= imageOutTok) {
-        const fromTotal = totalOutTok - imageOutTok;
-        const explicitCombined =
-          (nonNegInt(explicitTextTok) ? explicitTextTok : 0) +
-          (nonNegInt(explicitThoughtTok) ? explicitThoughtTok : 0);
-        otherTextTok = Math.max(fromTotal, explicitCombined);
+        // Interactions API reports total_thought_tokens separately from total_output_tokens.
+        const nonImageOutTok = Math.max(
+          totalOutTok - imageOutTok,
+          nonNegInt(explicitTextTok) ? explicitTextTok : 0
+        );
+        const thoughtTok = nonNegInt(explicitThoughtTok) ? explicitThoughtTok : 0;
+        otherTextTok = nonImageOutTok + thoughtTok;
       } else if (nonNegInt(explicitTextTok) && nonNegInt(explicitThoughtTok)) {
         otherTextTok = explicitTextTok + explicitThoughtTok;
       }

@@ -44,6 +44,7 @@ import {
 import { sha256Sync } from '../core/json.mjs';
 import { acquireLock } from './lock.mjs';
 import { ingestPngBytes, atomicWriteBytes } from './png-ingest.mjs';
+import { readBounded } from '../../request.mjs';
 
 const MAX_INPUT_IMAGE_BYTES = 64 * 1024 * 1024;
 const CLEAN_PREBILLING_HTTP = new Set([400, 401, 403, 404]);
@@ -194,18 +195,8 @@ function appendLedgerRow(ledgerPath, row, literalSecrets = []) {
   return safeRow;
 }
 
-function detectImageMimeAndDims(filePath) {
-  const st = fs.lstatSync(filePath);
-  if (st.isSymbolicLink()) {
-    throw new Error(`Refusing symlink input image: ${filePath}`);
-  }
-  if (!st.isFile()) {
-    throw new Error(`Input image is not a regular file: ${filePath}`);
-  }
-  if (st.size > MAX_INPUT_IMAGE_BYTES) {
-    throw new Error(`Input image ${filePath} exceeds ${MAX_INPUT_IMAGE_BYTES} byte limit`);
-  }
-  const bytes = fs.readFileSync(filePath);
+async function detectImageMimeAndDims(filePath) {
+  const bytes = await readBounded(filePath, MAX_INPUT_IMAGE_BYTES, 'inputImage');
   if (bytes.length >= 8 && PNG_SIG.every((b, idx) => bytes[idx] === b)) {
     const hdr = inspectPngHeader(bytes);
     return { mimeType: 'image/png', width: hdr.width, height: hdr.height, bytes };
@@ -245,7 +236,7 @@ async function loadJobInputs(job, baseDir) {
   if (mode === 'generate' || mode === 'layers') {
     if (Array.isArray(job.references)) {
       for (const refPath of job.references) {
-        const info = detectImageMimeAndDims(resolveAsset(refPath));
+        const info = await detectImageMimeAndDims(resolveAsset(refPath));
         encodedInputs.push({
           role: 'reference',
           mimeType: info.mimeType,
@@ -254,13 +245,9 @@ async function loadJobInputs(job, baseDir) {
       }
     }
   } else if (mode === 'mask_edit') {
-    const baseInfo = detectImageMimeAndDims(resolveAsset(job.base_image));
+    const baseInfo = await detectImageMimeAndDims(resolveAsset(job.base_image));
     const maskPath = resolveAsset(job.mask_image);
-    const maskSt = fs.lstatSync(maskPath);
-    if (maskSt.isSymbolicLink() || !maskSt.isFile()) {
-      throw new Error(`Refusing non-regular or symlink mask_image: ${maskPath}`);
-    }
-    const maskBytes = fs.readFileSync(maskPath);
+    const maskBytes = await readBounded(maskPath, MAX_INPUT_IMAGE_BYTES, 'mask_image');
     const maskDecoded = await decodeMaskPng(maskBytes);
     inputMeta = {
       base: { width: baseInfo.width, height: baseInfo.height },
@@ -273,7 +260,7 @@ async function loadJobInputs(job, baseDir) {
   } else if (mode === 'upscale') {
     const metas = [];
     for (const imgPath of job.images || []) {
-      const info = detectImageMimeAndDims(resolveAsset(imgPath));
+      const info = await detectImageMimeAndDims(resolveAsset(imgPath));
       metas.push({ width: info.width, height: info.height });
       encodedInputs.push({
         role: 'upscale_input',
@@ -287,18 +274,61 @@ async function loadJobInputs(job, baseDir) {
   return { inputMeta, encodedInputs };
 }
 
+function assertNoBatchOutputCollisions(validJobs) {
+  const seenIds = new Set();
+  const multiPrefixes = [];
+  const singleJobs = [];
+
+  for (const job of validJobs) {
+    if (seenIds.has(job.id)) {
+      throw new Error(`Duplicate job id "${job.id}" in batch would overwrite outputs and provenance`);
+    }
+    seenIds.add(job.id);
+    const isMulti = job.mode === 'layers' || (job.mode === 'upscale' && job.images.length > 1);
+    if (isMulti) {
+      multiPrefixes.push(job);
+    } else {
+      singleJobs.push(job);
+    }
+  }
+
+  for (const single of singleJobs) {
+    for (const multi of multiPrefixes) {
+      const prefix = `${multi.id}-layer-`;
+      if (single.id.startsWith(prefix) && /^\d+$/.test(single.id.slice(prefix.length))) {
+        throw new Error(
+          `Output filename collision in batch: single-output job "${single.id}" overlaps multi-output job "${multi.id}" (${multi.id}-layer-*)`
+        );
+      }
+    }
+  }
+}
+
+function safeWriteReceipt(receiptPath, bytes) {
+  try {
+    atomicWriteBytes(receiptPath, bytes);
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: err };
+  }
+}
+
 export async function planJobs(jobs, { baseDir = process.cwd() } = {}) {
   if (!Array.isArray(jobs) || jobs.length === 0) {
     throw new Error('jobs must be a non-empty array');
   }
   const planned = [];
+  const validJobs = [];
   let totalReserveMicroUsd = 0;
+  const planEnvKey = process.env.GEMINI_API_KEY || '';
+  const planSecrets = planEnvKey ? [planEnvKey] : [];
 
   for (const rawJob of jobs) {
-    const { inputMeta, encodedInputs } = await loadJobInputs(rawJob, baseDir);
-    const valid = validateJob(rawJob, { inputMeta });
-    const planEnvKey = process.env.GEMINI_API_KEY || '';
-    assertSafeJobId(valid.id, planEnvKey ? [planEnvKey] : []);
+    const preValid = validateJob(rawJob);
+    assertSafeJobId(preValid.id, planSecrets);
+    const { inputMeta, encodedInputs } = await loadJobInputs(preValid, baseDir);
+    const valid = validateJob(preValid, { inputMeta });
+    validJobs.push(valid);
     const req = buildInteractionRequest(valid, { encodedInputs });
     const estimate = estimateJobMicroUsd(valid);
     totalReserveMicroUsd += estimate.reserveMicroUsd;
@@ -314,6 +344,7 @@ export async function planJobs(jobs, { baseDir = process.cwd() } = {}) {
       }
     });
   }
+  assertNoBatchOutputCollisions(validJobs);
 
   const envKey = process.env.GEMINI_API_KEY || '';
   return scrubProjection({
@@ -356,15 +387,24 @@ export async function runJobs({
     throw new Error('jobs must be a non-empty array');
   }
 
-  // Validate ALL jobs and local inputs before taking lock or spending anything.
+  // Validate ALL jobs structurally before reading inputs, taking lock, or spending anything.
   const prepared = [];
   for (const rawJob of jobs) {
-    const { inputMeta, encodedInputs } = await loadJobInputs(rawJob, baseDir);
-    const valid = validateJob(rawJob, { inputMeta });
-    assertSafeJobId(valid.id, [apiKey]);
+    const preValid = validateJob(rawJob);
+    assertSafeJobId(preValid.id, [apiKey]);
+    const { inputMeta, encodedInputs } = await loadJobInputs(preValid, baseDir);
+    const valid = validateJob(preValid, { inputMeta });
     const req = buildInteractionRequest(valid, { encodedInputs });
     const estimate = estimateJobMicroUsd(valid);
     prepared.push({ valid, req, estimate, encodedInputs });
+  }
+  assertNoBatchOutputCollisions(prepared.map(p => p.valid));
+
+  // Pre-validate output and receipts directories BEFORE locking or dispatching any paid call.
+  const receiptsDir = path.join(outDir, 'receipts');
+  fs.mkdirSync(receiptsDir, { recursive: true });
+  if (!fs.statSync(outDir).isDirectory() || !fs.statSync(receiptsDir).isDirectory()) {
+    throw new Error(`outDir and receipts path must be directories: ${outDir}`);
   }
 
   const { canonicalLedger, lockPath } = resolveCanonicalLedgerPath(ledgerPath);
@@ -425,13 +465,11 @@ export async function runJobs({
       }
 
       const rawText = await response.text();
-      const receiptsDir = path.join(outDir, 'receipts');
-      fs.mkdirSync(receiptsDir, { recursive: true });
       const receiptPath = path.join(receiptsDir, `${attemptId}.json`);
 
       if (!response.ok) {
         const errSummary = summarizeHttpErrorBody(rawText, literalSecrets);
-        atomicWriteBytes(
+        safeWriteReceipt(
           receiptPath,
           new TextEncoder().encode(JSON.stringify(scrubProjection({
             attempt_id: attemptId,
@@ -467,7 +505,7 @@ export async function runJobs({
       } catch (err) {
         // Unparseable 200 OK is ambiguous — leave reserve unresolved and withhold raw body.
         const safeHash = sha256Sync(new TextEncoder().encode(rawText));
-        atomicWriteBytes(
+        safeWriteReceipt(
           receiptPath,
           new TextEncoder().encode(JSON.stringify({
             attempt_id: attemptId,
@@ -484,7 +522,7 @@ export async function runJobs({
         stripInlineData(parsedDoc, { sha256Fn: sha256Sync }),
         { literalSecrets }
       );
-      atomicWriteBytes(
+      const receiptWrite = safeWriteReceipt(
         receiptPath,
         new TextEncoder().encode(JSON.stringify(scrubProjection({
           attempt_id: attemptId,
@@ -499,13 +537,15 @@ export async function runJobs({
       try {
         parsed = parseInteractionResponse(parsedDoc, {
           mode: valid.mode,
-          expectedMimeType: valid.mime_type
+          expectedMimeType: valid.mime_type,
+          expectedImageCount: valid.mode === 'upscale' ? valid.images.length : undefined
         });
       } catch (err) {
-        usageCalc = actualUsageMicroUsd(parsedDoc.usage, {
+        const safeDoc = parsedDoc && typeof parsedDoc === 'object' && !Array.isArray(parsedDoc) ? parsedDoc : null;
+        usageCalc = actualUsageMicroUsd(safeDoc?.usage, {
           reserveMicroUsd: estimate.reserveMicroUsd,
           fallbackImageSize: valid.image_size,
-          imageCount: 1,
+          imageCount: Math.max(1, Number.isInteger(err?.validImageCount) ? err.validImageCount : 0),
           inputImageCount: encodedInputs.length,
           promptChars: valid.prompt ? valid.prompt.length : 0
         });
@@ -513,7 +553,7 @@ export async function runJobs({
           event: 'result',
           attempt_id: attemptId,
           job_id: valid.id,
-          interaction_id: typeof parsedDoc.id === 'string' ? parsedDoc.id : null,
+          interaction_id: typeof safeDoc?.id === 'string' ? safeDoc.id : null,
           status: 'parse_error',
           actual_micro_usd: usageCalc.actualMicroUsd,
           estimated: usageCalc.estimated,
@@ -530,11 +570,13 @@ export async function runJobs({
         promptChars: valid.prompt ? valid.prompt.length : 0
       });
 
+      const stagedOutputs = [];
       const savedOutputs = [];
       let postProcessError = null;
       let expectedLayerDims = null;
 
       try {
+        // Stage and validate EVERY image in memory before publishing any file to outDir.
         for (let i = 0; i < parsed.images.length; i++) {
           const img = parsed.images[i];
           const ext = img.mimeType === 'image/png' ? 'png' : 'jpg';
@@ -561,31 +603,44 @@ export async function runJobs({
                 );
               }
             }
-            atomicWriteBytes(outPath, ingested.bytes);
-            savedOutputs.push({
-              file: outName,
-              mimeType: img.mimeType,
-              width: ingested.width,
-              height: ingested.height,
-              byteLength: ingested.byteLength,
-              strippedChunks: ingested.strippedChunks,
-              rawSha256: ingested.rawSha256,
-              normalizedSha256: ingested.normalizedSha256,
-              rendererCompatible: ingested.rendererCompatible,
-              rendererIncompatibilityReason: ingested.rendererIncompatibilityReason,
-              alphaStats: ingested.alphaStats
+            stagedOutputs.push({
+              outPath,
+              bytes: ingested.bytes,
+              meta: {
+                file: outName,
+                mimeType: img.mimeType,
+                width: ingested.width,
+                height: ingested.height,
+                byteLength: ingested.byteLength,
+                strippedChunks: ingested.strippedChunks,
+                rawSha256: ingested.rawSha256,
+                normalizedSha256: ingested.normalizedSha256,
+                rendererCompatible: ingested.rendererCompatible,
+                rendererIncompatibilityReason: ingested.rendererIncompatibilityReason,
+                alphaStats: ingested.alphaStats
+              }
             });
           } else {
-            atomicWriteBytes(outPath, img.bytes);
-            savedOutputs.push({
-              file: outName,
-              mimeType: img.mimeType,
-              byteLength: img.bytes.byteLength,
-              rawSha256: sha256Sync(img.bytes),
-              rendererCompatible: false,
-              rendererIncompatibilityReason: 'jpeg_not_supported_by_strict_png_renderer'
+            stagedOutputs.push({
+              outPath,
+              bytes: img.bytes,
+              meta: {
+                file: outName,
+                mimeType: img.mimeType,
+                byteLength: img.bytes.byteLength,
+                rawSha256: sha256Sync(img.bytes),
+                rendererCompatible: false,
+                rendererIncompatibilityReason: 'jpeg_not_supported_by_strict_png_renderer'
+              }
             });
           }
+        }
+        if (!receiptWrite.ok) {
+          throw new Error(`Receipt write failed after response: ${receiptWrite.error?.message || receiptWrite.error}`);
+        }
+        for (const item of stagedOutputs) {
+          atomicWriteBytes(item.outPath, item.bytes);
+          savedOutputs.push(item.meta);
         }
       } catch (err) {
         postProcessError = err;
@@ -671,10 +726,13 @@ export function reconcileAttempt({
     let actualMicroUsd;
     if (actualUsd === undefined) {
       actualMicroUsd = reserveRow.reserve_micro_usd;
-    } else if (String(actualUsd).trim() === '0' || actualUsd === 0) {
+    } else if (
+      actualUsd === 0 ||
+      (typeof actualUsd === 'string' && actualUsd.trim() !== '' && Number(actualUsd.trim()) === 0 && !Object.is(Number(actualUsd.trim()), -0))
+    ) {
       actualMicroUsd = 0;
     } else {
-      actualMicroUsd = usdToMicroUsd(actualUsd);
+      actualMicroUsd = usdToMicroUsd(actualUsd, { rounding: 'ceil' });
     }
 
     const row = {
@@ -1308,7 +1366,174 @@ export async function runSelftest() {
       }),
       /layers dimension mismatch/
     );
+    // P5b: staged publication leaves zero orphaned layer-0 files on dimension mismatch
+    assert.equal(fs.existsSync(path.join(outLayers, 'botanical-bad-layer-0.png')), false, 'P5b: failed layers attempt must not publish orphaned layer-0.png');
     passedControls.push('C11:layers-extraction-and-dimension-registration');
+
+    // 10b. Remediation controls (P1, P2a/b, P3, P5a, P6a/b, P7, P8, P9b/c, batch collisions, USD floor)
+    // P1: stripInlineData redacts output_image.data even without type/mime_type
+    const strippedOutImg = stripInlineData({ output_image: { data: 'QUJDRA==' } }, { sha256Fn: sha256Sync });
+    assert.equal(strippedOutImg.output_image.data.redacted, 'inline_image_base64');
+    assert.equal(strippedOutImg.output_image.data.base64Length, 8);
+
+    // P2a: output_tokens_by_modality + additive total_thought_tokens
+    const p2a = actualUsageMicroUsd(
+      {
+        total_input_tokens: 100,
+        total_output_tokens: 1143,
+        output_tokens_by_modality: [
+          { modality: 'image', tokens: 1120 },
+          { modality: 'text', tokens: 23 }
+        ],
+        total_thought_tokens: 10000
+      },
+      { reserveMicroUsd: 50000 }
+    );
+    assert.equal(p2a.estimated, false);
+    assert.equal(p2a.actualMicroUsd, 108923);
+
+    // P2b: additive total_thought_tokens alongside total_output_tokens
+    const p2b = actualUsageMicroUsd(
+      { total_input_tokens: 100, output_image_tokens: 1120, total_output_tokens: 1220, total_thought_tokens: 50 },
+      { reserveMicroUsd: 50000 }
+    );
+    assert.equal(p2b.estimated, false);
+    assert.equal(p2b.actualMicroUsd, 34875);
+
+    // USD cap floor without IEEE-754 drift
+    assert.equal(usdToMicroUsd('0.29'), 290000);
+    assert.equal(usdToMicroUsd(0.29), 290000);
+    assert.equal(usdToMicroUsd('1.0000009'), 1000000);
+    assert.throws(() => usdToMicroUsd('0.0000009'), /out of safe micro-USD range/);
+
+    // P3: require_renderer_compatible preserved & validated
+    assert.equal(validateJob({ id: 'rc-ok', mode: 'generate', prompt: 'x', require_renderer_compatible: true }).require_renderer_compatible, true);
+    assert.throws(() => validateJob({ id: 'rc-bad', mode: 'generate', prompt: 'x', require_renderer_compatible: 'yes' }), /must be a boolean/);
+    assert.throws(() => validateJob({ id: 'mode-false', mode: false, prompt: 'x' }), /Unsupported mode/);
+    assert.throws(() => validateJob({ id: 'me-refs', mode: 'mask_edit', prompt: 'x', base_image: 'a.png', mask_image: 'b.png', references: ['c.png'] }), /does not support references/);
+
+    // P5a: layers Layer 0 opaque RGB (colorType 2) + Layer 1 RGBA (colorType 6) succeeds
+    const rgbLayer0Pixels = new Uint8Array(8 * 8 * 3).fill(180);
+    const rgbLayer0B64 = encodeTestPng({ width: 8, height: 8, colorType: 2, pixels: rgbLayer0Pixels }).toString('base64');
+    const outRgbLayers = path.join(tmpDir, 'out-rgb-layers');
+    const ledgerRgbLayers = path.join(tmpDir, 'ledger-rgb-layers.jsonl');
+    const rgbLayersRes = await runJobs({
+      jobs: [{ id: 'rgb-scene', mode: 'layers', prompt: 'split', max_layers: 2, image_size: '1K', require_renderer_compatible: true }],
+      outDir: outRgbLayers,
+      ledgerPath: ledgerRgbLayers,
+      capUsd: 1.0,
+      live: true,
+      apiKey: fakeKey,
+      fetchFn: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          id: 'inter-rgb-layers',
+          usage: {
+            total_input_tokens: 100,
+            total_output_tokens: 2240,
+            output_tokens_by_modality: [{ modality: 'image', tokens: 2240 }],
+            total_thought_tokens: 200
+          },
+          steps: [{
+            type: 'model_output',
+            content: [
+              { type: 'image', mime_type: 'image/png', data: rgbLayer0B64 },
+              { type: 'image', mime_type: 'image/png', data: layerPngA }
+            ]
+          }]
+        })
+      })
+    });
+    assert.equal(rgbLayersRes[0].outputs.length, 2);
+    assert.equal(rgbLayersRes[0].outputs[0].rendererCompatible, true);
+
+    // P6a: JSON null 200 settles cleanly via parse_error without TypeError leaving unresolved reserve
+    const ledgerNull = path.join(tmpDir, 'ledger-null.jsonl');
+    await assert.rejects(
+      () => runJobs({
+        jobs: [{ id: 'null-200', mode: 'generate', prompt: 'x', image_size: '1K' }],
+        outDir: path.join(tmpDir, 'out-null'),
+        ledgerPath: ledgerNull,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => ({ ok: true, status: 200, text: async () => 'null' })
+      }),
+      /must be a JSON object/
+    );
+    const nullRows = readLedgerRows(ledgerNull);
+    assert.equal(nullRows.some(r => r.event === 'result' && r.status === 'parse_error'), true, 'P6a: JSON null 200 must settle parse_error');
+
+    // P6b: outDir pointing to existing regular file refused BEFORE fetch or ledger write
+    const badOutFile = path.join(tmpDir, 'not-a-dir');
+    fs.writeFileSync(badOutFile, 'blocker');
+    const ledgerBadOut = path.join(tmpDir, 'ledger-bad-out.jsonl');
+    let badOutFetches = 0;
+    await assert.rejects(
+      () => runJobs({
+        jobs: [{ id: 'bad-out', mode: 'generate', prompt: 'x', image_size: '1K' }],
+        outDir: badOutFile,
+        ledgerPath: ledgerBadOut,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => { badOutFetches++; return { ok: true, status: 200, text: async () => '{}' }; }
+      })
+    );
+    assert.equal(badOutFetches, 0, 'P6b: invalid outDir must fail before fetch');
+    assert.equal(fs.existsSync(ledgerBadOut), false, 'P6b: invalid outDir must fail before reserving ledger');
+
+    // P7: multi-image upscale count mismatch rejected
+    const upInput1 = path.join(tmpDir, 'up1.png');
+    const upInput2 = path.join(tmpDir, 'up2.png');
+    fs.writeFileSync(upInput1, makeTransparentSubjectPng(32, 32));
+    fs.writeFileSync(upInput2, makeTransparentSubjectPng(32, 32));
+    const ledgerUpCount = path.join(tmpDir, 'ledger-up-count.jsonl');
+    await assert.rejects(
+      () => runJobs({
+        jobs: [{ id: 'up-2', mode: 'upscale', images: [upInput1, upInput2], image_size: '2K' }],
+        outDir: path.join(tmpDir, 'out-up-count'),
+        ledgerPath: ledgerUpCount,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => ({
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            id: 'inter-up-short',
+            steps: [{ type: 'model_output', content: [{ type: 'image', mime_type: 'image/png', data: layerPngA }] }]
+          })
+        })
+      }),
+      /expected 2 image output/
+    );
+
+    // P8: literal secret scrubbed BEFORE heuristic GEMINI_KEY_RE (no leaked suffix)
+    const compoundKey = 'AIza' + 'B'.repeat(35) + '.extraSecretSuffix999';
+    const scrubbedCompound = redactSecrets(`failed with ${compoundKey}`, { literalSecrets: [compoundKey] });
+    assert(!scrubbedCompound.includes('extraSecretSuffix999'), 'P8: compound key suffix leaked');
+    assert.equal(scrubbedCompound, 'failed with ***');
+
+    // P9b: secret job id rejected BEFORE touching nonexistent input file
+    await assert.rejects(
+      () => planJobs([{ id: 'AIza' + 'Z'.repeat(35), mode: 'upscale', images: ['/nonexistent/p9b.png'], image_size: '2K' }]),
+      /Refusing job id containing a secret-like token/
+    );
+
+    // P9c: missing flag value throws in parseArgs
+    assert.throws(() => parseArgs(['reconcile', '--ledger', 'x.jsonl', '--attempt', 'a1', '--note', 'ok', '--actual-usd']), /Missing value for --actual-usd/);
+
+    // Batch stem collision rejected before lock/fetch
+    await assert.rejects(
+      () => planJobs([
+        { id: 'leaf', mode: 'layers', prompt: 'split', max_layers: 2 },
+        { id: 'leaf-layer-0', mode: 'generate', prompt: 'single' }
+      ]),
+      /Output filename collision/
+    );
+    passedControls.push('C12:remediation-probes-p1-p9-and-batch-collisions');
 
     // 11. Three real source-mutation sensitivity checks against temp copies of core modules
     //     (mutate real source -> import mutated copy -> observe real control failure -> verify real module passes)
@@ -1414,20 +1639,34 @@ export async function runSelftest() {
   }
 }
 
+function takeArgValue(argv, i, flag) {
+  if (i + 1 >= argv.length) {
+    throw new Error(`Missing value for ${flag}`);
+  }
+  return argv[i + 1];
+}
+
 function parseArgs(argv) {
   const cmd = argv[0];
   const opts = { live: false, emptyBelow: 16 };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--jobs') opts.jobsPath = argv[++i];
-    else if (a === '--out-dir') opts.outDir = argv[++i];
-    else if (a === '--ledger') opts.ledgerPath = argv[++i];
-    else if (a === '--cap-usd') opts.capUsd = argv[++i];
+    if (a === '--jobs') { opts.jobsPath = takeArgValue(argv, i, a); i++; }
+    else if (a === '--out-dir') { opts.outDir = takeArgValue(argv, i, a); i++; }
+    else if (a === '--ledger') { opts.ledgerPath = takeArgValue(argv, i, a); i++; }
+    else if (a === '--cap-usd') { opts.capUsd = takeArgValue(argv, i, a); i++; }
     else if (a === '--live') opts.live = true;
-    else if (a === '--attempt') opts.attemptId = argv[++i];
-    else if (a === '--note') opts.note = argv[++i];
-    else if (a === '--actual-usd') opts.actualUsd = argv[++i];
-    else if (a === '--empty-below') opts.emptyBelow = Number(argv[++i]);
+    else if (a === '--attempt') { opts.attemptId = takeArgValue(argv, i, a); i++; }
+    else if (a === '--note') { opts.note = takeArgValue(argv, i, a); i++; }
+    else if (a === '--actual-usd') { opts.actualUsd = takeArgValue(argv, i, a); i++; }
+    else if (a === '--empty-below') {
+      const v = Number(takeArgValue(argv, i, a));
+      i++;
+      if (!Number.isInteger(v) || v < 1 || v > 255) {
+        throw new Error(`Invalid --empty-below value: ${v} (expected integer 1..255)`);
+      }
+      opts.emptyBelow = v;
+    }
     else if (a === '-h' || a === '--help') opts.help = true;
     else throw new Error(`Unknown option: ${a}`);
   }

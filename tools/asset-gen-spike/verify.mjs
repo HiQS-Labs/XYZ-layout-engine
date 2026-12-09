@@ -263,10 +263,33 @@ assert.throws(() => pngUtils.readPngChunks(badCrc), /CRC mismatch/);
 const rgbTrns = encodeFilteredPng({ width: 2, height: 2, colorType: 2, rawScanlines: Buffer.alloc(2 * (2 * 3 + 1)), extraChunks: [['tRNS', Buffer.from([0, 0, 0, 0, 0, 0])]] });
 assert.equal(pngUtils.inspectPngHeader(rgbTrns).hasTrns, true);
 
-// Decompression bomb control: inflated size exceeds cap before materialization
+// Non-consecutive IDAT chunk control (PNG spec §5.6) & inspectPngHeader CRC/dim checks
+const splitNonConsecIdat = Buffer.concat([
+  Buffer.from(pngUtils.PNG_SIG),
+  (() => {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(2, 0); ihdr.writeUInt32BE(2, 4); ihdr[8] = 8; ihdr[9] = 6;
+    return mkChunk('IHDR', ihdr);
+  })(),
+  mkChunk('IDAT', zlib.deflateSync(Buffer.alloc(2 * (1 + 2 * 4))).subarray(0, 6)),
+  mkChunk('tEXt', Buffer.from('k\0v', 'ascii')),
+  mkChunk('IDAT', zlib.deflateSync(Buffer.alloc(2 * (1 + 2 * 4))).subarray(6)),
+  mkChunk('IEND', Buffer.alloc(0))
+]);
+assert.throws(() => pngUtils.readPngChunks(splitNonConsecIdat), /Non-consecutive IDAT/);
+const badIhdrCrc = Buffer.from(normalized.bytes);
+badIhdrCrc[29] ^= 0xff;
+assert.throws(() => pngUtils.inspectPngHeader(badIhdrCrc), /IHDR CRC mismatch/);
+assert.throws(() => pngUtils.inspectPngHeader(normalized.bytes.subarray(0, 29)), /truncated header/);
+
+// Decompression bomb control: MUST fail via streaming byte cap (not post-materialization length mismatch)
 const bombRaw = Buffer.alloc(1024 * 1024); // 1 MiB of zeros compresses tiny
 const bombPng = encodeFilteredPng({ width: 2, height: 2, rawScanlines: bombRaw });
-await assert.rejects(() => pngUtils.decodeRgba8(bombPng), /inflated size exceeds cap|length mismatch/);
+await assert.rejects(() => pngUtils.decodeRgba8(bombPng), /inflated size exceeds cap/);
+// Separate short-IDAT control for final inflated length check
+const shortRaw = Buffer.alloc(4); // 2x2 RGBA needs 2*(1+8)=18 bytes
+const shortPng = encodeFilteredPng({ width: 2, height: 2, rawScanlines: shortRaw });
+await assert.rejects(() => pngUtils.decodeRgba8(shortPng), /inflated length mismatch/);
 
 // alphaBBox with emptyBelow=16 (trace alpha 4 excluded from bbox, partial 128 + opaque 255 included)
 const bb = pngUtils.alphaBBox({ width: W, height: H, data: new Uint8ClampedArray(expectedRgba) }, { emptyBelow: 16 });
@@ -312,6 +335,30 @@ assert.match(ingest8k.rendererIncompatibilityReason, /pixel_count_exceeds_render
 await assert.rejects(
   () => pngIngest.ingestPngBytes(png8k, { requireRendererCompatible: true }),
   /not renderer-compatible/
+);
+
+// Panoramic 8196x1024 control: pixelCount <= 16M & bytes < 5 MiB, but width > 8192 -> rendererCompatible=false (no inspectPng crash)
+const pngPano = await makeZeroRgbaPng(8196, 1024);
+const ingestPano = await pngIngest.ingestPngBytes(pngPano, { requireAlpha: true, requireRendererCompatible: false });
+assert.equal(ingestPano.width, 8196);
+assert.equal(ingestPano.height, 1024);
+assert.equal(ingestPano.rendererCompatible, false);
+assert.match(ingestPano.rendererIncompatibilityReason, /side_exceeds_renderer_limit/);
+await assert.rejects(
+  () => pngIngest.ingestPngBytes(pngPano, { requireAlpha: true, requireRendererCompatible: true }),
+  /side_exceeds_renderer_limit/
+);
+
+// Opaque 8-bit RGB (colorType 2, e.g. Gemini layers Layer 0) promoted cleanly to renderer-compatible RGBA when !requireAlpha
+const rgbLayer0 = encodeFilteredPng({ width: 4, height: 4, colorType: 2, rawScanlines: Buffer.alloc(4 * (1 + 4 * 3)) });
+const ingestRgbLayer0 = await pngIngest.ingestPngBytes(rgbLayer0, { requireAlpha: false, requireRendererCompatible: true });
+assert.equal(ingestRgbLayer0.width, 4);
+assert.equal(ingestRgbLayer0.height, 4);
+assert.equal(ingestRgbLayer0.rendererCompatible, true);
+assert.equal(ingestRgbLayer0.alphaStats.realAlpha, false);
+await assert.rejects(
+  () => pngIngest.ingestPngBytes(rgbLayer0, { requireAlpha: true }),
+  /colorType 6/
 );
 
 console.log('✓ Pure-ESM PNG parser, normalizer, 5-filter decoder, bomb guard, 4K/8K ingest boundary, alphaBBox, and redaction verified.');
