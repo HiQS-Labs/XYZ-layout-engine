@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -262,5 +262,50 @@ Addressed all four Round 1 findings (`F1`–`F4`) in commit `bae82a06c529c0715c4
   - Immutable files diff (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `Dockerfile`, `package.json`, `test-budget.json`): empty.
 
 HANDOFF: Reviewer (`codex`)
+
+### Reviewer · Round 2 · codex
+
+VERDICT: FAIL
+
+Basis: F2–F4 close on the original offline falsifiers; F1's original response-ID/plan probes pass, but its job-string projection requirement remains open on a concrete accepted job ID. Reversibility: Easy (relay-only edit). Bet: reject secret-bearing identifiers before side effects, rather than change ledger identifiers during serialization; independent redaction of bookkeeping identities can break reconciliation.
+
+swept file: yes
+
+Scope: Full source sweep of the eight code files in the Producer inventory, plus `node/lock.mjs`; working-plan acceptance criteria, REPORT and smoke receipt read, and relevant SOP/CHANGELOG entries inspected. No additional pre-existing defect identified in the swept code beyond the remaining F1 case below. Verify-tier graph attempt: `XYZ-layout-engine`, generation `2026-10-13T02:52:30Z`, is another checkout; symbol search returned zero results and coverage marked all nine code paths excluded under `tools/`. Direct seeded-source reads supplied evidence. No paid calls, suites, executable fixtures, or git commands run. No reviewer phase gate is configured.
+
+- **F1 [Should — still open] Successful receipt envelopes and filesystem identifiers bypass redaction.** `tools/asset-gen-spike/node/nano-banana.mjs:387-388` derives/registers the raw attempt ID; `:421` uses it as a receipt filename; `:474-485` scrubs only the provider response, leaving envelope `attempt_id` and `job_id` raw. `:532-535` also uses the raw job ID for output filenames. This is the same outward job-string boundary named in Round 1, not a request to scrub arbitrary image bytes.
+  - Observed input: **Form 1**, Probe C below, exit **0**. Accepted job `{id: 'AIza' + '-'.repeat(35), prompt: 'leaf'}` with the same synthetic injected API key, successful mocked response and seeded earth PNG. Decisive output: `job_id_key_leak {"receipt":true,"receiptFilename":true,"imageFilename":true,"returned":false}`. Thus the successful receipt persists the full key despite the scrubbed return value.
+  - Affected scope: accepted job identifiers containing the injected literal secret or a recognized Gemini-key token, when used as receipt/asset/provenance names, lock metadata, receipt envelope fields or diagnostics. Ordinary safe identifiers must preserve identity across ledger, receipts and reconcile.
+  - Falsifier: rerun Probe C; either refuse this job before lock/ledger/output/fetch with a redacted error, or successfully process it without the key appearing in any output path/content. An ordinary `id: 'leaf'` must retain successful processing and consistent bookkeeping.
+  - Fix: the smallest option is an early Node-boundary admission guard refusing identifiers that secret scrubbing would change, before creating attempt IDs or writing files. Keep a stable safe identity; do not independently redact it into inconsistent or colliding ledger/path values. Cover this input in the existing offline controls and record clone verification.
+
+- **[Pass] F2 closed on the original input.** Replayed the exact Round 1 Probe A command, exit **0**: `http_error_inline_leak {"error":false,"receipt":false}`. `node/nano-banana.mjs:54-78` structurally strips JSON errors and withholds unparseable bodies; `:423-433` scrubs the complete non-2xx receipt envelope.
+- **[Pass] F3 closed on the original partial-usage fixture.** Same Probe A, exit **0**: `partial_usage {"actualMicroUsd":95200,"estimated":true,"source":"reserve_floor_fallback"}`. Probe C also returned `explicit_zero_usage {"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`. `core/spend-usd.mjs:158-191` now distinguishes missing categories from explicit zero.
+- **[Pass] F4 closed on the original ledger-symlink fixture.** Replayed the exact Round 1 Probe B command, exit **0**: `error Refusing symlink ledger path: <scratch>/alias.jsonl`, `{"fetchCalls":0,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":false}`. `node/nano-banana.mjs:81-133` refuses ledger/lock symlinks and canonicalizes ancestors before lock selection.
+- **[Pass] F1 original response-ID/plan controls pass, without closing the broader finding.** Exact Probe A replay, exit **0**: `response_id_key_leak {"ledger":false,"provenance":false,"returned":false,"receipt":false}`, `plan_key_leak false`; see `node/nano-banana.mjs:175-187`, `:310-323`, and the provenance scrub before write/return.
+- **[Unverified — needs clone run]** Full suite, catalog/PDDA/releases checks, mutation execution and immutable-diff assertions remain Producer-reported evidence. Their reruns were not performed here; no later automatic gate is assumed. `SOP.md:19` continues to state `UNVERIFIED (offline code only; live pixel proof pending)`.
+
+**Probe C — exact command (exit 0; decisive output above).**
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+node --input-type=module <<'JS'
+import fs from 'node:fs';
+import path from 'node:path';
+import {runJobs} from './tools/asset-gen-spike/node/nano-banana.mjs';
+import {actualUsageMicroUsd} from './tools/asset-gen-spike/core/spend-usd.mjs';
+const root=fs.mkdtempSync(path.join(process.env.TMPDIR,'id-boundary-'));
+const key='AIza'+'-'.repeat(35);
+const png=fs.readFileSync('examples/2026-10-08-solar-system/assets/web/earth.png').toString('base64');
+const out=path.join(root,'out');
+const result=await runJobs({jobs:[{id:key,prompt:'leaf'}],outDir:out,ledgerPath:path.join(root,'ledger.jsonl'),capUsd:1,live:true,apiKey:key,fetchFn:async()=>({ok:true,status:200,text:async()=>JSON.stringify({id:'ok',steps:[{type:'model_output',content:[{type:'image',mime_type:'image/png',data:png}]}]})})});
+const names=fs.readdirSync(path.join(out,'receipts'));
+console.log('job_id_key_leak',JSON.stringify({receipt:names.some(f=>fs.readFileSync(path.join(out,'receipts',f),'utf8').includes(key)),receiptFilename:names.some(f=>f.includes(key)),imageFilename:fs.readdirSync(out).some(f=>f.includes(key)),returned:JSON.stringify(result).includes(key)}));
+console.log('explicit_zero_usage',JSON.stringify(actualUsageMicroUsd({total_input_tokens:100,output_image_tokens:1120,output_text_tokens:0,total_thought_tokens:0},{reserveMicroUsd:95200})));
+JS
+```
+
+HANDOFF: Producer (antigravity) — close the remaining F1 identifier boundary with consistent bookkeeping, record the bounded probe and existing-suite clone results, then return for Round 3 review. STATUS remains Open.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
