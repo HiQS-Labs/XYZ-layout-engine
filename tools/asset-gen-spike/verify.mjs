@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import child_process from 'node:child_process';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,9 @@ import * as redactUtils from './core/redact.mjs';
 import * as pngUtils from './core/png.mjs';
 import * as jobsModule from './core/jobs.mjs';
 import * as higgsfieldRunner from './node/higgsfield-cli.mjs';
+import * as pngIngest from './node/png-ingest.mjs';
+import * as nanoBananaRunner from './node/nano-banana.mjs';
+import { inspectPng } from '../spike/assets.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,7 +125,196 @@ assert.equal(alphaRes.transparentPixelRatio, 0.5);
 assert.equal(redactUtils.containsEmail('hello world'), false);
 assert.equal(redactUtils.containsEmail('test1@example.com'), true);
 assert.equal(redactUtils.containsEmail('test2@example.com'), true);
-console.log('✓ Pure-ESM PNG parser, alpha evaluator, and stateless email redaction verified.');
+
+// Gemini key lookaround & literal redaction controls (F4)
+const hyphenKey = 'AIza' + '-'.repeat(35);
+const alnumKey = 'AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz012345';
+assert.equal(redactUtils.redactSecrets(hyphenKey), '***');
+assert.equal(redactUtils.redactSecrets(`bare ${hyphenKey} end`), 'bare *** end');
+assert.equal(redactUtils.redactSecrets(`bare ${alnumKey} end`), 'bare *** end');
+assert.equal(redactUtils.redactSecrets('ordinary nonsecret text'), 'ordinary nonsecret text');
+assert.equal(redactUtils.redactSecrets('err custom_secret_token_99', { literalSecrets: ['custom_secret_token_99'] }), 'err ***');
+const stripped = redactUtils.stripInlineData({
+  steps: [{ type: 'model_output', content: [{ type: 'image', mime_type: 'image/png', data: 'A'.repeat(120) }] }]
+}, { sha256Fn: jsonUtils.sha256Sync });
+assert.equal(stripped.steps[0].content[0].data.redacted, 'inline_image_base64');
+assert.equal(stripped.steps[0].content[0].data.base64Length, 120);
+
+// Pure-ESM PNG R1-R16 controls (normalizer, multi-IDAT, all 5 filters w/ nonzero neighbors, bomb, 4096^2 vs 8192^2)
+const mkChunk = (type, data) => {
+  const b = Buffer.alloc(12 + data.length);
+  b.writeUInt32BE(data.length, 0);
+  b.write(type, 4, 4, 'ascii');
+  data.copy(b, 8);
+  b.writeUInt32BE(pngUtils.crc32(b.subarray(4, 8 + data.length)), 8 + data.length);
+  return b;
+};
+const encodeFilteredPng = ({ width, height, colorType = 6, interlace = 0, rawScanlines, extraChunks = [], splitIdat = false }) => {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; ihdr[9] = colorType; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = interlace;
+  const z = zlib.deflateSync(rawScanlines);
+  const idats = splitIdat && z.length > 4
+    ? [mkChunk('IDAT', z.subarray(0, Math.floor(z.length / 2))), mkChunk('IDAT', z.subarray(Math.floor(z.length / 2)))]
+    : [mkChunk('IDAT', z)];
+  return Buffer.concat([
+    Buffer.from(pngUtils.PNG_SIG),
+    mkChunk('IHDR', ihdr),
+    ...extraChunks.map(([t, d]) => mkChunk(t, d)),
+    ...idats,
+    mkChunk('IEND', Buffer.alloc(0))
+  ]);
+};
+
+// Build a 4x4 RGBA test matrix with non-zero left/up/upper-left neighbors and encode with all 5 filters
+const W = 4, H = 4;
+const expectedRgba = new Uint8Array(W * H * 4);
+for (let y = 0; y < H; y++) {
+  for (let x = 0; x < W; x++) {
+    const o = (y * W + x) * 4;
+    expectedRgba[o] = (x * 53 + y * 29 + 17) & 0xff;
+    expectedRgba[o + 1] = (x * 37 + y * 71 + 41) & 0xff;
+    expectedRgba[o + 2] = (x * 89 + y * 13 + 97) & 0xff;
+    expectedRgba[o + 3] = (y === 0 && x === 0) ? 0 : ((y === 0 && x === 1) ? 4 : ((y === 1 && x === 1) ? 128 : 255));
+  }
+}
+const paeth = (a, b, c) => {
+  const p = a + b - c;
+  const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+  return (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+};
+for (let filterType = 0; filterType <= 4; filterType++) {
+  const stride = W * 4;
+  const raw = Buffer.alloc(H * (stride + 1));
+  for (let y = 0; y < H; y++) {
+    raw[y * (stride + 1)] = filterType;
+    for (let x = 0; x < stride; x++) {
+      const cur = expectedRgba[y * stride + x];
+      const a = x >= 4 ? expectedRgba[y * stride + x - 4] : 0;
+      const b = y > 0 ? expectedRgba[(y - 1) * stride + x] : 0;
+      const c = (x >= 4 && y > 0) ? expectedRgba[(y - 1) * stride + x - 4] : 0;
+      let pred = 0;
+      if (filterType === 1) pred = a;
+      else if (filterType === 2) pred = b;
+      else if (filterType === 3) pred = (a + b) >>> 1;
+      else if (filterType === 4) pred = paeth(a, b, c);
+      raw[y * (stride + 1) + 1 + x] = (cur - pred) & 0xff;
+    }
+  }
+  const pngBytes = encodeFilteredPng({ width: W, height: H, rawScanlines: raw, splitIdat: filterType === 4 });
+  const dec = await pngUtils.decodeRgba8(pngBytes);
+  assert.equal(dec.width, W);
+  assert.equal(dec.height, H);
+  assert.deepEqual(Array.from(dec.data), Array.from(expectedRgba), `PNG filter ${filterType} decode mismatch`);
+  if (filterType === 4) {
+    // Multi-IDAT split normalizes cleanly and passes unchanged inspectPng
+    const normSplit = pngUtils.normalizeCriticalChunks(pngBytes);
+    assert.equal(inspectPng(Buffer.from(normSplit.bytes)).width, W);
+  }
+}
+
+// Ancillary sRGB/pHYs/tEXt/caBX fails raw inspectPng, succeeds after normalizeCriticalChunks, then passes unchanged inspectPng
+const raw0 = Buffer.alloc(H * (W * 4 + 1));
+for (let y = 0; y < H; y++) {
+  raw0[y * (W * 4 + 1)] = 0;
+  Buffer.from(expectedRgba.subarray(y * W * 4, (y + 1) * W * 4)).copy(raw0, y * (W * 4 + 1) + 1);
+}
+const ancillaryPng = encodeFilteredPng({
+  width: W, height: H, rawScanlines: raw0,
+  extraChunks: [
+    ['sRGB', Buffer.from([0])],
+    ['pHYs', Buffer.from([0, 0, 0x0b, 0x13, 0, 0, 0x0b, 0x13, 1])],
+    ['tEXt', Buffer.from('Software NanoBanana3')],
+    ['caBX', Buffer.from('c2pa-stub')]
+  ]
+});
+assert.throws(() => inspectPng(ancillaryPng), /Unsupported PNG chunk/);
+const normalized = pngUtils.normalizeCriticalChunks(ancillaryPng);
+assert.deepEqual(normalized.strippedChunks, ['sRGB', 'pHYs', 'tEXt', 'caBX']);
+assert.equal(inspectPng(Buffer.from(normalized.bytes)).width, W);
+
+// Refusal controls: iCCP, tRNS on colorType 6, corrupt CRC, interlaced, non-RGBA, unknown critical chunk
+assert.throws(
+  () => pngUtils.normalizeCriticalChunks(encodeFilteredPng({ width: W, height: H, rawScanlines: raw0, extraChunks: [['iCCP', Buffer.from('icc  x    ')]] })),
+  /iCCP/
+);
+assert.throws(
+  () => pngUtils.normalizeCriticalChunks(encodeFilteredPng({ width: W, height: H, rawScanlines: raw0, extraChunks: [['tRNS', Buffer.from([0, 0])]] })),
+  /Invalid tRNS/
+);
+assert.throws(
+  () => pngUtils.normalizeCriticalChunks(encodeFilteredPng({ width: W, height: H, rawScanlines: raw0, interlace: 1 })),
+  /Unsupported PNG encoding/
+);
+assert.throws(
+  () => pngUtils.normalizeCriticalChunks(encodeFilteredPng({ width: W, height: H, colorType: 2, rawScanlines: Buffer.alloc(H * (W * 3 + 1)) })),
+  /colorType 6/
+);
+assert.throws(
+  () => pngUtils.normalizeCriticalChunks(encodeFilteredPng({ width: W, height: H, rawScanlines: raw0, extraChunks: [['AbCD', Buffer.from([1])]] })),
+  /Unsupported critical PNG chunk/
+);
+const badCrc = Buffer.from(normalized.bytes);
+badCrc[badCrc.length - 1] ^= 1;
+assert.throws(() => pngUtils.readPngChunks(badCrc), /CRC mismatch/);
+
+// inspectPngHeader detects tRNS on colorType 2
+const rgbTrns = encodeFilteredPng({ width: 2, height: 2, colorType: 2, rawScanlines: Buffer.alloc(2 * (2 * 3 + 1)), extraChunks: [['tRNS', Buffer.from([0, 0, 0, 0, 0, 0])]] });
+assert.equal(pngUtils.inspectPngHeader(rgbTrns).hasTrns, true);
+
+// Decompression bomb control: inflated size exceeds cap before materialization
+const bombRaw = Buffer.alloc(1024 * 1024); // 1 MiB of zeros compresses tiny
+const bombPng = encodeFilteredPng({ width: 2, height: 2, rawScanlines: bombRaw });
+await assert.rejects(() => pngUtils.decodeRgba8(bombPng), /inflated size exceeds cap|length mismatch/);
+
+// alphaBBox with emptyBelow=16 (trace alpha 4 excluded from bbox, partial 128 + opaque 255 included)
+const bb = pngUtils.alphaBBox({ width: W, height: H, data: new Uint8ClampedArray(expectedRgba) }, { emptyBelow: 16 });
+assert.equal(bb.emptyCount, 2); // (0,0) alpha=0 and (1,0) alpha=4
+assert.equal(bb.traceCount, 1); // (1,0) alpha=4
+assert.equal(bb.partialCount, 1); // (1,1) alpha=128
+assert.equal(bb.opaqueCount, 13);
+assert.equal(bb.realAlpha, true);
+assert.deepEqual(bb.bbox, { x: 0, y: 0, width: 4, height: 4 });
+const opaqueBb = pngUtils.alphaBBox({ width: 2, height: 2, data: new Uint8ClampedArray(16).fill(255) }, { emptyBelow: 16 });
+assert.equal(opaqueBb.realAlpha, false);
+
+// Renderer compatibility boundary control: 4096x4096 compatible vs 8192x8192 raw-valid & rendererCompatible=false (no silent downsampling)
+const makeZeroRgbaPng = (w, h) => {
+  const row = Buffer.alloc(1 + w * 4);
+  row[4] = 255; row[5] = 255; row[6] = 255; row[7] = 255; // single opaque pixel at x=0, rest transparent
+  const def = zlib.createDeflate({ level: 1 });
+  const chunks = [];
+  def.on('data', c => chunks.push(c));
+  const done = new Promise((res, rej) => { def.on('end', res); def.on('error', rej); });
+  for (let y = 0; y < h; y++) def.write(row);
+  def.end();
+  return done.then(() => {
+    const z = Buffer.concat(chunks);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
+    ihdr[8] = 8; ihdr[9] = 6;
+    return Buffer.concat([Buffer.from(pngUtils.PNG_SIG), mkChunk('IHDR', ihdr), mkChunk('IDAT', z), mkChunk('IEND', Buffer.alloc(0))]);
+  });
+};
+const png4k = await makeZeroRgbaPng(4096, 4096);
+const ingest4k = await pngIngest.ingestPngBytes(png4k, { requireAlpha: true, requireRendererCompatible: true });
+assert.equal(ingest4k.width, 4096);
+assert.equal(ingest4k.height, 4096);
+assert.equal(ingest4k.rendererCompatible, true);
+
+const png8k = await makeZeroRgbaPng(8192, 8192);
+const ingest8k = await pngIngest.ingestPngBytes(png8k, { requireAlpha: true, requireRendererCompatible: false });
+assert.equal(ingest8k.width, 8192, 'must not silently downsample 8K output');
+assert.equal(ingest8k.height, 8192, 'must not silently downsample 8K output');
+assert.equal(ingest8k.rendererCompatible, false);
+assert.match(ingest8k.rendererIncompatibilityReason, /pixel_count_exceeds_renderer_limit/);
+await assert.rejects(
+  () => pngIngest.ingestPngBytes(png8k, { requireRendererCompatible: true }),
+  /not renderer-compatible/
+);
+
+console.log('✓ Pure-ESM PNG parser, normalizer, 5-filter decoder, bomb guard, 4K/8K ingest boundary, alphaBBox, and redaction verified.');
 
 console.log('=== Step 3: Higgsfield CLI 12/12 Offline Controls ===');
 const hfExit = await higgsfieldRunner.selftest();
@@ -386,4 +579,13 @@ try {
 }
 
 console.log('✓ Generator recovery, numeric bounds, and deterministic race controls verified.');
+console.log('=== Step 5: Gemini Nano Banana 3 Offline Controls & Guard Mutations ===');
+const nbRes = await nanoBananaRunner.runSelftest();
+assert.equal(nbRes.ok, true);
+assert(nbRes.passedControls.length >= 11, `Expected >=11 Nano Banana controls, got ${nbRes.passedControls.length}`);
+assert.equal(nbRes.mutationReceipts.length, 3, 'Expected 3 explicit guard mutation receipts');
+for (const m of nbRes.mutationReceipts) {
+  assert.equal(m.restoredPass, true, `Mutation ${m.id} did not restore clean pass`);
+}
+console.log(`✓ Gemini Nano Banana 3 ${nbRes.passedControls.length} control groups + ${nbRes.mutationReceipts.length} guard mutations verified offline.`);
 console.log('\n=== ALL SPIKE VERIFICATION SUITES PASSED (EXIT 0) ===');

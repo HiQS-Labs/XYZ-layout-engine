@@ -82,3 +82,18 @@ When porting this functionality to a Lovable Vite + TanStack web application, th
 | **Subprocess Execution (`node/`)** | ❌ No | ✅ Yes | Browser cannot spawn CLI binaries. Host CLI runners in Supabase Edge Functions or backend API endpoints. |
 | **SQLite Catalog (`tools/catalog.mjs`)** | ❌ No | ✅ Yes | Browser uses TanStack Query caching and Supabase Postgres / REST API instead of local SQLite. |
 | **Visual Regression (`playwright`)** | ❌ No | ✅ Yes | CI/Node test runner only; not part of production web runtime. |
+
+
+---
+
+## GH-126 Extension: Gemini Nano Banana 3 (`gemini-nano-banana-3`) & Strict PNG Pre-Ingest
+
+Added pure Web-Standard ESM modules and Node 22 adapters for Google's Gemini Nano Banana 3 Interactions API (`v1beta`, `Api-Revision: 2026-05-20`) while keeping catalog-pinned `tools/spike/assets.mjs`, `tools/request.mjs`, `Dockerfile`, `package.json`, and `test-budget.json` untouched:
+
+- `core/png.mjs`: Extended with `readPngChunks`, `normalizeCriticalChunks` (strips safe ancillary chunks like `sRGB`/`pHYs`/`tEXt`/`caBX`, refuses `iCCP` and `tRNS` on colorType 6 and unknown critical chunks), streaming byte-capped `decodeRgba8` via Web-Standard `DecompressionStream('deflate')` + all 5 PNG scanline filters, opaque-grayscale `decodeMaskPng` (rejects `tRNS`, non-opaque, and colored mask pixels), and `alphaBBox` (`emptyBelow = 16` surfacing Nano Banana 3's documented `1..5` trace alpha).
+- `core/redact.mjs`: Added alphabet-lookaround `GEMINI_KEY_RE`, literal secret scrubbing (`redactLiteralSecret`), and `stripInlineData` for base64 image payloads.
+- `core/spend-usd.mjs`: Integer micro-USD (`µUSD`) planning-reserve estimator and JSONL ledger gate (`reserve` / `result` / `manual_reconcile`, fail-closed on unresolved reserves, conservative reserve floor on missing `usage`). Explicitly documents that `--cap-usd` is a local planning & post-call reconciliation budget (not a provider-enforced billing cap).
+- `core/nano-banana.mjs`: Pure job admission (`generate`, `layers`, `mask_edit`, `upscale`), forbidden-key rejection (`max_output_tokens`, `temperature`, `top_p`), `generation_config.thinking_level` placement, and strict `steps[]` response parsing.
+- `node/png-ingest.mjs`: Pre-ingest derivative pipeline normalizing ancillary chunks and proving renderer compatibility against unchanged `tools/spike/assets.mjs` `inspectPng` (`<= 4096x4096` and `<= 5 MiB`), while preserving larger authoring outputs (e.g. `8192x8192`) with `rendererCompatible: false` and zero silent downsampling.
+- `node/nano-banana.mjs`: Fail-closed CLI (`plan`, `run`, `reconcile`, `selftest`) using Node 22 native `fetch`, `AbortSignal.timeout`, and shared `O_EXCL` lock (`node/lock.mjs`) with zero in-CLI lock breaking (quiescent manual lock recovery on hard crash).
+- **Status:** Offline-verified via `node tools/asset-gen-spike/verify.mjs` (0 live paid Gemini calls made; live pixel proof remains pending per `SOP.md`).

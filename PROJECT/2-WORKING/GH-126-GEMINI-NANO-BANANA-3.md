@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126
 title: "Support Gemini Nano Banana 3 (gemini-nano-banana-3) native alpha, hard-mask editing, and layered asset workflows"
 goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD budget-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
 owner: Antigravity
-status: "Active — integration plan revised for Codex 6.1 Plan QA Round 3"
+status: "Active — Phase 0/1 implemented and verified offline; entering Codex 6.1 Final QA"
 updated: 2026-12-08
 created: 2026-12-08
 doc_type: feature
