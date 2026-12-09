@@ -157,22 +157,30 @@ export function actualUsageMicroUsd(
 
   if (usage && typeof usage === 'object' && !Array.isArray(usage)) {
     const inputTok = usage.total_input_tokens ?? usage.input_tokens ?? usage.prompt_token_count;
-    const textOutTok = usage.output_text_tokens ?? usage.thought_tokens ?? usage.thinking_tokens;
     const imageOutTok = usage.output_image_tokens ?? usage.image_output_tokens;
     const totalOutTok = usage.total_output_tokens ?? usage.output_tokens ?? usage.candidates_token_count;
+    const explicitTextTok = usage.output_text_tokens ?? usage.text_output_tokens;
+    const explicitThoughtTok = usage.total_thought_tokens ?? usage.thought_tokens ?? usage.thinking_tokens;
 
     if (nonNegInt(inputTok) && nonNegInt(imageOutTok)) {
-      const thoughtTok = nonNegInt(usage.total_thought_tokens)
-        ? usage.total_thought_tokens
-        : (nonNegInt(textOutTok) ? textOutTok : 0);
-      const otherTextTok = nonNegInt(totalOutTok)
-        ? Math.max(0, totalOutTok - imageOutTok)
-        : thoughtTok;
-      const computed =
-        tokensToMicroUsd(inputTok, INPUT_MICRO_USD_PER_M) +
-        tokensToMicroUsd(otherTextTok, TEXT_OUT_MICRO_USD_PER_M) +
-        tokensToMicroUsd(imageOutTok, IMAGE_OUT_MICRO_USD_PER_M);
-      return { actualMicroUsd: computed, estimated: false, source: 'usage_tokens' };
+      let otherTextTok = null;
+      if (nonNegInt(totalOutTok) && totalOutTok >= imageOutTok) {
+        const fromTotal = totalOutTok - imageOutTok;
+        const explicitCombined =
+          (nonNegInt(explicitTextTok) ? explicitTextTok : 0) +
+          (nonNegInt(explicitThoughtTok) ? explicitThoughtTok : 0);
+        otherTextTok = Math.max(fromTotal, explicitCombined);
+      } else if (nonNegInt(explicitTextTok) && nonNegInt(explicitThoughtTok)) {
+        otherTextTok = explicitTextTok + explicitThoughtTok;
+      }
+
+      if (otherTextTok !== null) {
+        const computed =
+          tokensToMicroUsd(inputTok, INPUT_MICRO_USD_PER_M) +
+          tokensToMicroUsd(otherTextTok, TEXT_OUT_MICRO_USD_PER_M) +
+          tokensToMicroUsd(imageOutTok, IMAGE_OUT_MICRO_USD_PER_M);
+        return { actualMicroUsd: computed, estimated: false, source: 'usage_tokens' };
+      }
     }
   }
 

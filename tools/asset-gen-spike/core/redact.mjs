@@ -103,7 +103,7 @@ export function stripInlineData(value, { sha256Fn = null } = {}) {
       (typeof value.mimeType === 'string' && value.mimeType.startsWith('image/'));
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (looksLikeImage && k === 'data' && typeof v === 'string' && v.length > 64) {
+      if (looksLikeImage && k === 'data' && typeof v === 'string' && v.length > 0) {
         const stub = {
           redacted: 'inline_image_base64',
           base64Length: v.length

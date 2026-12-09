@@ -48,8 +48,93 @@ import { ingestPngBytes, atomicWriteBytes } from './png-ingest.mjs';
 const MAX_INPUT_IMAGE_BYTES = 64 * 1024 * 1024;
 const CLEAN_PREBILLING_HTTP = new Set([400, 401, 403, 404]);
 
+function scrubProjection(value, literalSecrets = []) {
+  return scrubObj(stripInlineData(value, { sha256Fn: sha256Sync }), { literalSecrets });
+}
+
+function summarizeHttpErrorBody(rawText, literalSecrets = []) {
+  const rawBytes = new TextEncoder().encode(rawText);
+  try {
+    const parsed = JSON.parse(rawText);
+    if (parsed && typeof parsed === 'object') {
+      const scrubbed = scrubProjection(parsed, literalSecrets);
+      const serialized = JSON.stringify(scrubbed);
+      const diagnostic = serialized.length > 1000 ? `${serialized.slice(0, 1000)}…` : serialized;
+      return { parsed: true, body: scrubbed, diagnostic };
+    }
+  } catch {
+    // Non-JSON non-2xx body: withhold raw text to avoid persisting credentials or inline payloads.
+  }
+  const withheld = {
+    withheld: true,
+    reason: 'unparseable_non_2xx_body',
+    byteLength: rawBytes.length,
+    sha256: sha256Sync(rawBytes)
+  };
+  return {
+    parsed: false,
+    body: withheld,
+    diagnostic: `withheld unparseable body (bytes=${withheld.byteLength}, sha256=${withheld.sha256})`
+  };
+}
+
+function resolveCanonicalLedgerPath(ledgerPath) {
+  if (typeof ledgerPath !== 'string' || ledgerPath.trim().length === 0) {
+    throw new Error('ledgerPath must be a non-empty path');
+  }
+  const abs = path.resolve(ledgerPath);
+  let st = null;
+  try {
+    st = fs.lstatSync(abs);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  if (st) {
+    if (st.isSymbolicLink()) {
+      throw new Error(`Refusing symlink ledger path: ${ledgerPath}`);
+    }
+    if (!st.isFile()) {
+      throw new Error(`Ledger path is not a regular file: ${ledgerPath}`);
+    }
+  }
+
+  let cursor = path.dirname(abs);
+  const missingParts = [];
+  let canonicalParent = cursor;
+  while (true) {
+    try {
+      const realCursor = fs.realpathSync(cursor);
+      canonicalParent = missingParts.length > 0
+        ? path.join(realCursor, ...missingParts.reverse())
+        : realCursor;
+      break;
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+      const next = path.dirname(cursor);
+      if (next === cursor) {
+        canonicalParent = path.dirname(abs);
+        break;
+      }
+      missingParts.push(path.basename(cursor));
+      cursor = next;
+    }
+  }
+
+  const canonicalLedger = path.join(canonicalParent, path.basename(abs));
+  const lockPath = `${canonicalLedger}.lock`;
+  try {
+    const lockSt = fs.lstatSync(lockPath);
+    if (lockSt.isSymbolicLink()) {
+      throw new Error(`Refusing symlink ledger lock path: ${lockPath}`);
+    }
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  return { canonicalLedger, lockPath };
+}
+
 function ledgerLockPath(ledgerPath) {
-  return `${path.resolve(ledgerPath)}.lock`;
+  return resolveCanonicalLedgerPath(ledgerPath).lockPath;
 }
 
 function describeExistingLock(lockPath) {
@@ -72,8 +157,9 @@ function lockRefusalMessage(lockPath, op) {
 }
 
 function readLedgerRows(ledgerPath) {
-  if (!fs.existsSync(ledgerPath)) return [];
-  const raw = fs.readFileSync(ledgerPath, 'utf8');
+  const { canonicalLedger } = resolveCanonicalLedgerPath(ledgerPath);
+  if (!fs.existsSync(canonicalLedger)) return [];
+  const raw = fs.readFileSync(canonicalLedger, 'utf8');
   const rows = [];
   const lines = raw.split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -88,15 +174,18 @@ function readLedgerRows(ledgerPath) {
   return rows;
 }
 
-function appendLedgerRow(ledgerPath, row) {
-  fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true });
-  const fd = fs.openSync(ledgerPath, 'a', 0o600);
+function appendLedgerRow(ledgerPath, row, literalSecrets = []) {
+  const { canonicalLedger } = resolveCanonicalLedgerPath(ledgerPath);
+  fs.mkdirSync(path.dirname(canonicalLedger), { recursive: true });
+  const safeRow = scrubProjection(row, literalSecrets);
+  const fd = fs.openSync(canonicalLedger, 'a', 0o600);
   try {
-    fs.writeSync(fd, `${JSON.stringify(row)}\n`);
+    fs.writeSync(fd, `${JSON.stringify(safeRow)}\n`);
     fs.fsyncSync(fd);
   } finally {
     fs.closeSync(fd);
   }
+  return safeRow;
 }
 
 function detectImageMimeAndDims(filePath) {
@@ -218,7 +307,8 @@ export async function planJobs(jobs, { baseDir = process.cwd() } = {}) {
     });
   }
 
-  return {
+  const envKey = process.env.GEMINI_API_KEY || '';
+  return scrubProjection({
     model: NANO_BANANA_MODEL,
     apiRevision: API_REVISION,
     totalReserveMicroUsd,
@@ -226,7 +316,7 @@ export async function planJobs(jobs, { baseDir = process.cwd() } = {}) {
     isHardProviderCap: false,
     budgetNote: 'Local planning estimate only; Interactions API does not support max_output_tokens.',
     jobs: planned
-  };
+  }, envKey ? [envKey] : []);
 }
 
 export async function runJobs({
@@ -268,7 +358,7 @@ export async function runJobs({
     prepared.push({ valid, req, estimate, encodedInputs });
   }
 
-  const lockPath = ledgerLockPath(ledgerPath);
+  const { canonicalLedger, lockPath } = resolveCanonicalLedgerPath(ledgerPath);
   fs.mkdirSync(path.dirname(lockPath), { recursive: true });
   const lock = acquireLock(lockPath);
   if (!lock) {
@@ -281,7 +371,7 @@ export async function runJobs({
   try {
     for (const item of prepared) {
       const { valid, req, estimate, encodedInputs } = item;
-      const rows = readLedgerRows(ledgerPath);
+      const rows = readLedgerRows(canonicalLedger);
       const gate = evaluateUsdLedger(rows, capMicroUsd, estimate.reserveMicroUsd);
       if (!gate.allowed) {
         if (gate.reason === 'unresolved_reserve') {
@@ -296,7 +386,7 @@ export async function runJobs({
 
       const attemptId = `${valid.id}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
       lock.registerAttempt(attemptId);
-      appendLedgerRow(ledgerPath, {
+      appendLedgerRow(canonicalLedger, {
         event: 'reserve',
         attempt_id: attemptId,
         job_id: valid.id,
@@ -306,7 +396,7 @@ export async function runJobs({
         reserve_micro_usd: estimate.reserveMicroUsd,
         is_hard_provider_cap: false,
         at: new Date().toISOString()
-      });
+      }, literalSecrets);
 
       let response;
       try {
@@ -331,18 +421,19 @@ export async function runJobs({
       const receiptPath = path.join(receiptsDir, `${attemptId}.json`);
 
       if (!response.ok) {
-        const scrubbedErr = redactSecrets(rawText.slice(0, 2000), { literalSecrets });
+        const errSummary = summarizeHttpErrorBody(rawText, literalSecrets);
         atomicWriteBytes(
           receiptPath,
-          new TextEncoder().encode(JSON.stringify({
+          new TextEncoder().encode(JSON.stringify(scrubProjection({
             attempt_id: attemptId,
             job_id: valid.id,
             status: response.status,
-            error_excerpt: scrubbedErr
-          }, null, 2))
+            error_body: errSummary.body,
+            error_diagnostic: errSummary.diagnostic
+          }, literalSecrets), null, 2))
         );
         if (CLEAN_PREBILLING_HTTP.has(response.status)) {
-          appendLedgerRow(ledgerPath, {
+          appendLedgerRow(canonicalLedger, {
             event: 'result',
             attempt_id: attemptId,
             job_id: valid.id,
@@ -350,14 +441,15 @@ export async function runJobs({
             actual_micro_usd: 0,
             estimated: false,
             at: new Date().toISOString()
-          });
-          throw new Error(`Gemini API rejected "${valid.id}" with HTTP ${response.status}: ${scrubbedErr}`);
+          }, literalSecrets);
+          throw new Error(redactSecrets(`Gemini API rejected "${valid.id}" with HTTP ${response.status}: ${errSummary.diagnostic}`, { literalSecrets }));
         }
         // 5xx / 429 or other ambiguous HTTP failure: leave reserve unresolved fail-closed.
-        throw new Error(
-          `Ambiguous HTTP ${response.status} for attempt ${attemptId}: ${scrubbedErr}. ` +
-          `Reserve remains unresolved in ${ledgerPath}; run 'reconcile' after verifying status.`
-        );
+        throw new Error(redactSecrets(
+          `Ambiguous HTTP ${response.status} for attempt ${attemptId}: ${errSummary.diagnostic}. ` +
+          `Reserve remains unresolved in ${canonicalLedger}; run 'reconcile' after verifying status.`,
+          { literalSecrets }
+        ));
       }
 
       let parsedDoc;
@@ -408,7 +500,7 @@ export async function runJobs({
           inputImageCount: encodedInputs.length,
           promptChars: valid.prompt ? valid.prompt.length : 0
         });
-        appendLedgerRow(ledgerPath, {
+        appendLedgerRow(canonicalLedger, {
           event: 'result',
           attempt_id: attemptId,
           job_id: valid.id,
@@ -417,8 +509,8 @@ export async function runJobs({
           actual_micro_usd: usageCalc.actualMicroUsd,
           estimated: usageCalc.estimated,
           at: new Date().toISOString()
-        });
-        throw err;
+        }, literalSecrets);
+        throw new Error(redactSecrets(String(err?.message || err), { literalSecrets }));
       }
 
       usageCalc = actualUsageMicroUsd(parsed.usage, {
@@ -491,7 +583,7 @@ export async function runJobs({
       }
 
       // Always settle actual spend once HTTP 200 response was received.
-      appendLedgerRow(ledgerPath, {
+      appendLedgerRow(canonicalLedger, {
         event: 'result',
         attempt_id: attemptId,
         job_id: valid.id,
@@ -502,13 +594,13 @@ export async function runJobs({
         estimated: usageCalc.estimated,
         usage_source: usageCalc.source,
         at: new Date().toISOString()
-      });
+      }, literalSecrets);
 
       if (postProcessError) {
-        throw postProcessError;
+        throw new Error(redactSecrets(String(postProcessError?.message || postProcessError), { literalSecrets }));
       }
 
-      const provenance = {
+      const provenance = scrubProjection({
         provider: 'google-gemini-interactions',
         model: NANO_BANANA_MODEL,
         apiRevision: API_REVISION,
@@ -522,7 +614,7 @@ export async function runJobs({
         usageEstimated: usageCalc.estimated,
         receipt: path.relative(outDir, receiptPath),
         recordedAt: new Date().toISOString()
-      };
+      }, literalSecrets);
       atomicWriteBytes(
         path.join(outDir, `${valid.id}.provenance.json`),
         new TextEncoder().encode(JSON.stringify(provenance, null, 2))
@@ -548,23 +640,23 @@ export function reconcileAttempt({
     throw new Error('reconcile requires non-empty --note "<reason>"');
   }
 
-  const lockPath = ledgerLockPath(ledgerPath);
+  const { canonicalLedger, lockPath } = resolveCanonicalLedgerPath(ledgerPath);
   const lock = acquireLock(lockPath);
   if (!lock) {
     throw new Error(lockRefusalMessage(lockPath, 'reconcile'));
   }
 
   try {
-    const rows = readLedgerRows(ledgerPath);
+    const rows = readLedgerRows(canonicalLedger);
     const reserveRow = rows.find(r => r.event === 'reserve' && r.attempt_id === attemptId);
     if (!reserveRow) {
-      throw new Error(`No reserve row found in ${ledgerPath} for attempt_id "${attemptId}"`);
+      throw new Error(`No reserve row found in ${canonicalLedger} for attempt_id "${attemptId}"`);
     }
     const alreadySettled = rows.some(
       r => (r.event === 'result' || r.event === 'manual_reconcile') && r.attempt_id === attemptId
     );
     if (alreadySettled) {
-      throw new Error(`Attempt "${attemptId}" is already settled in ${ledgerPath}`);
+      throw new Error(`Attempt "${attemptId}" is already settled in ${canonicalLedger}`);
     }
 
     let actualMicroUsd;
@@ -584,8 +676,8 @@ export function reconcileAttempt({
       note: note.trim(),
       at: new Date().toISOString()
     };
-    appendLedgerRow(ledgerPath, row);
-    return row;
+    const envKey = process.env.GEMINI_API_KEY || '';
+    return appendLedgerRow(canonicalLedger, row, envKey ? [envKey] : []);
   } finally {
     lock.release();
   }
@@ -867,6 +959,116 @@ export async function runSelftest() {
     assert(!receiptText.includes(altKey), 'alphanumeric Gemini key leaked in receipt');
     assert(!receiptText.includes(rawRespB64), 'inline base64 leaked in receipt');
     assert(!ledgerText.includes(fakeKey), 'Gemini key leaked in ledger');
+
+    // F1: echoed key in response id + plan prompt must be scrubbed in ledger, provenance, return, receipt, and planJobs
+    const ledgerIdLeak = path.join(tmpDir, 'ledger-id-leak.jsonl');
+    const outIdLeak = path.join(tmpDir, 'out-id-leak');
+    const idLeakRes = await runJobs({
+      jobs: [simpleJob],
+      outDir: outIdLeak,
+      ledgerPath: ledgerIdLeak,
+      capUsd: 1.0,
+      live: true,
+      apiKey: fakeKey,
+      fetchFn: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          id: fakeKey,
+          steps: [{ type: 'model_output', content: [{ type: 'image', mime_type: 'image/png', data: rawRespB64 }] }]
+        })
+      })
+    });
+    assert(!fs.readFileSync(ledgerIdLeak, 'utf8').includes(fakeKey), 'F1: response id key leaked to ledger');
+    assert(!fs.readFileSync(path.join(outIdLeak, 'leaf.provenance.json'), 'utf8').includes(fakeKey), 'F1: response id key leaked to provenance');
+    assert(!JSON.stringify(idLeakRes).includes(fakeKey), 'F1: response id key leaked to returned results');
+    assert(!fs.readFileSync(path.join(outIdLeak, idLeakRes[0].receipt), 'utf8').includes(fakeKey), 'F1: response id key leaked to receipt');
+    const planWithKey = await planJobs([{ id: 'plan-key', prompt: `draw ${fakeKey}` }]);
+    assert(!JSON.stringify(planWithKey).includes(fakeKey), 'F1: Gemini key leaked in planJobs projection');
+
+    // F2: HTTP 400 echoing inline image JSON and unparseable non-2xx body must withhold raw payloads
+    const outHttp400 = path.join(tmpDir, 'out-http400');
+    const ledgerHttp400 = path.join(tmpDir, 'ledger-http400.jsonl');
+    const inlinePayload = 'A'.repeat(120);
+    await assert.rejects(
+      () => runJobs({
+        jobs: [simpleJob],
+        outDir: outHttp400,
+        ledgerPath: ledgerHttp400,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => ({
+          ok: false,
+          status: 400,
+          text: async () => JSON.stringify({ type: 'image', mime_type: 'image/png', data: inlinePayload })
+        })
+      }),
+      err => {
+        assert.match(err.message, /HTTP 400/);
+        assert(!err.message.includes(inlinePayload), 'F2: inline payload leaked in HTTP 400 error');
+        return true;
+      }
+    );
+    const http400Receipts = fs.readdirSync(path.join(outHttp400, 'receipts'));
+    assert.equal(http400Receipts.length, 1);
+    const http400ReceiptText = fs.readFileSync(path.join(outHttp400, 'receipts', http400Receipts[0]), 'utf8');
+    assert(!http400ReceiptText.includes(inlinePayload), 'F2: inline payload leaked in HTTP 400 receipt');
+    assert(http400ReceiptText.includes('inline_image_base64'), 'F2: structured redaction marker missing in HTTP 400 receipt');
+
+    const outHttp500Raw = path.join(tmpDir, 'out-http500-raw');
+    const ledgerHttp500Raw = path.join(tmpDir, 'ledger-http500-raw.jsonl');
+    const rawSecretBody = `<html>raw unparseable ${inlinePayload} ${fakeKey}</html>`;
+    await assert.rejects(
+      () => runJobs({
+        jobs: [simpleJob],
+        outDir: outHttp500Raw,
+        ledgerPath: ledgerHttp500Raw,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => ({ ok: false, status: 502, text: async () => rawSecretBody })
+      }),
+      err => {
+        assert.match(err.message, /withheld unparseable body/);
+        assert(!err.message.includes(inlinePayload), 'F2: raw unparseable payload leaked in error');
+        assert(!err.message.includes(fakeKey), 'F2: key leaked in unparseable error');
+        return true;
+      }
+    );
+    const http500ReceiptText = fs.readFileSync(
+      path.join(outHttp500Raw, 'receipts', fs.readdirSync(path.join(outHttp500Raw, 'receipts'))[0]),
+      'utf8'
+    );
+    assert(!http500ReceiptText.includes(inlinePayload), 'F2: raw unparseable payload leaked in receipt');
+    assert(http500ReceiptText.includes('unparseable_non_2xx_body'), 'F2: withheld marker missing in unparseable receipt');
+
+    // F3: partial usage without text/thinking accounting falls back to reserve floor; explicit zeros allow exact lower cost
+    const partialUsage = actualUsageMicroUsd(
+      { total_input_tokens: 100, output_image_tokens: 1120 },
+      { reserveMicroUsd: 95200 }
+    );
+    assert.equal(partialUsage.estimated, true, 'F3: partial usage without text/thinking must be estimated');
+    assert(partialUsage.actualMicroUsd >= 95200, 'F3: partial usage must preserve reserve floor');
+    const partialTextOnly = actualUsageMicroUsd(
+      { total_input_tokens: 100, output_image_tokens: 1120, output_text_tokens: 0 },
+      { reserveMicroUsd: 95200 }
+    );
+    assert.equal(partialTextOnly.estimated, true, 'F3: text without thought count must remain estimated');
+    assert(partialTextOnly.actualMicroUsd >= 95200, 'F3: text-only partial usage must preserve reserve floor');
+    const explicitZeroUsage = actualUsageMicroUsd(
+      { total_input_tokens: 100, output_image_tokens: 1120, output_text_tokens: 0, total_thought_tokens: 0 },
+      { reserveMicroUsd: 95200 }
+    );
+    assert.equal(explicitZeroUsage.estimated, false, 'F3: explicit zero text+thought usage must allow exact accounting');
+    assert.equal(explicitZeroUsage.actualMicroUsd, 33750);
+    const totalOutUsage = actualUsageMicroUsd(
+      { total_input_tokens: 100, output_image_tokens: 1120, total_output_tokens: 1120 },
+      { reserveMicroUsd: 95200 }
+    );
+    assert.equal(totalOutUsage.estimated, false, 'F3: total_output_tokens === image tokens must allow exact accounting');
+    assert.equal(totalOutUsage.actualMicroUsd, 33750);
+
     passedControls.push('C7:generate-normalize-alpha-usage-floor-redaction');
 
     // 7. Opaque PNG returned when background="transparent" -> fails transparently & settles actual spend
@@ -979,6 +1181,37 @@ export async function runSelftest() {
       note: 'quiescent manual recovery after confirmed SIGKILL'
     });
     assert.equal(settledAfterManual.actual_micro_usd, 50000, 'default reconcile keeps conservative reserve');
+    // F4: symlink ledger alias must be refused before lock/read/write/fetch in both runJobs and reconcileAttempt
+    const canonicalLedger = path.join(tmpDir, 'canonical-ledger.jsonl');
+    const aliasLedger = path.join(tmpDir, 'alias-ledger.jsonl');
+    fs.writeFileSync(canonicalLedger, '');
+    fs.symlinkSync(canonicalLedger, aliasLedger);
+    const heldCanonicalLock = acquireLock(`${canonicalLedger}.lock`);
+    assert(heldCanonicalLock, 'expected to acquire canonical ledger lock');
+    let aliasFetchCalls = 0;
+    try {
+      await assert.rejects(
+        () => runJobs({
+          jobs: [simpleJob],
+          outDir: path.join(tmpDir, 'out-alias'),
+          ledgerPath: aliasLedger,
+          capUsd: 1.0,
+          live: true,
+          apiKey: fakeKey,
+          fetchFn: async () => { aliasFetchCalls++; throw new Error('must not dispatch via symlink alias'); }
+        }),
+        /Refusing symlink ledger path/
+      );
+      assert.equal(aliasFetchCalls, 0, 'F4: symlink ledger alias must not dispatch fetch');
+      assert.equal(fs.readFileSync(canonicalLedger, 'utf8'), '', 'F4: symlink alias must not write canonical ledger');
+      assert.equal(fs.existsSync(`${canonicalLedger}.lock`), true, 'F4: canonical lock must remain held');
+      assert.throws(
+        () => reconcileAttempt({ ledgerPath: aliasLedger, attemptId: 'x', note: 'via symlink' }),
+        /Refusing symlink ledger path/
+      );
+    } finally {
+      heldCanonicalLock.release();
+    }
     passedControls.push('C10:stale-lock-blocks-run-and-reconcile-until-quiescent-removal');
 
     // 10. Layers response verification: 3 registered layers pass; mismatched layer dimensions rejected
@@ -1231,7 +1464,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   main().then(
     code => process.exit(code),
     err => {
-      console.error(`nano-banana error: ${err.message}`);
+      const envKey = process.env.GEMINI_API_KEY || '';
+      const safe = redactSecrets(String(err?.message || err), { literalSecrets: envKey ? [envKey] : [] });
+      console.error(`nano-banana error: ${safe}`);
       process.exit(4);
     }
   );

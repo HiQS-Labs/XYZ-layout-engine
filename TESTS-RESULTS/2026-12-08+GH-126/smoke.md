@@ -58,3 +58,23 @@ Command: `node tools/asset-gen-spike/node/nano-banana.mjs plan --jobs <tmp>/jobs
 | Immutable files diff | `git diff --stat -- tools/spike/assets.mjs tools/request.mjs tools/catalog.sql Dockerfile package.json test-budget.json` | PASS (empty diff) |
 | Repo-local PDDA | `./utils/pdda/pdda.sh run` | PASS (`0` errors; `0` new warnings) |
 | Releases ledger check | `releases_app.py check` | PASS (`clean: 0 failures, 0 warnings`) |
+
+## 5. Final QA Round 1 Remediation (F1–F4) Verification
+
+Re-verified after addressing Codex 6.1 (`gpt-6.1-sol`) Round 1 findings (`F1`–`F4`) in `tools/asset-gen-spike/core/redact.mjs`, `tools/asset-gen-spike/core/spend-usd.mjs`, and `tools/asset-gen-spike/node/nano-banana.mjs`:
+
+- **Probe A (F1–F3 falsifiers):**
+  - `response_id_key_leak`: `{"ledger":false,"provenance":false,"returned":false,"receipt":false}`
+  - `http_error_inline_leak`: `{"error":false,"receipt":false}`
+  - `partial_usage`: `{"actualMicroUsd":95200,"estimated":true,"source":"reserve_floor_fallback"}`
+  - `explicit_zero_usage`: `{"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`
+  - `plan_key_leak`: `false`
+- **Probe B (F4 symlink ledger alias falsifier):**
+  - `error`: `Refusing symlink ledger path: <tmp>/alias.jsonl`
+  - `{"fetchCalls":0,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":false}`
+- **Full Post-Fix Verification:**
+  - `node tools/asset-gen-spike/verify.mjs`: PASS (exit `0`, including expanded `C7` & `C10` offline assertions + `M1`–`M3` real source-file mutations)
+  - `pnpm test`: PASS — 4 canaries in 43.6s (budget 120s; `1/1 files, 4/4 tests, 1/1 workflows`)
+  - `node tools/catalog.mjs verify`: PASS (`{"valid": true, "errors": []}`)
+  - `./utils/pdda/pdda.sh run`: PASS (`0` errors)
+  - `releases_app.py check`: PASS (`clean: 0 failures, 0 warnings`)
