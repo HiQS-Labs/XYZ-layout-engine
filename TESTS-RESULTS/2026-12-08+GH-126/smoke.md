@@ -78,3 +78,17 @@ Re-verified after addressing Codex 6.1 (`gpt-6.1-sol`) Round 1 findings (`F1`–
   - `node tools/catalog.mjs verify`: PASS (`{"valid": true, "errors": []}`)
   - `./utils/pdda/pdda.sh run`: PASS (`0` errors)
   - `releases_app.py check`: PASS (`clean: 0 failures, 0 warnings`)
+
+## 6. Final QA Round 2 Remediation (Remaining F1 Identifier Boundary)
+
+Added early `assertSafeJobId(id, literalSecrets)` admission guard in `tools/asset-gen-spike/node/nano-banana.mjs` (both `planJobs` and `runJobs`, prior to lock/ledger/output/fetch) plus defense-in-depth `scrubProjection` on the success receipt envelope, and extended `C7` in `selftest`:
+
+- **Probe C (F1 identifier boundary falsifier):**
+  - `secret_job_id_refused`: `{"errorRedacted":true,"error":"Refusing job id containing a secret-like token or configured API key","fetchCalls":0,"ledgerExists":false,"outExists":false}`
+  - `explicit_zero_usage`: `{"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`
+- **Full Post-Fix Verification:**
+  - `node tools/asset-gen-spike/verify.mjs`: PASS (exit `0`)
+  - `pnpm test`: PASS — 4 canaries in 45.0s (budget 120s; `1/1 files, 4/4 tests, 1/1 workflows`)
+  - `node tools/catalog.mjs verify`: PASS (`{"valid": true, "errors": []}`)
+  - `./utils/pdda/pdda.sh run`: PASS (`0` errors)
+  - `releases_app.py check`: PASS (`clean: 0 failures, 0 warnings`)

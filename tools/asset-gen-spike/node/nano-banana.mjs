@@ -52,6 +52,12 @@ function scrubProjection(value, literalSecrets = []) {
   return scrubObj(stripInlineData(value, { sha256Fn: sha256Sync }), { literalSecrets });
 }
 
+function assertSafeJobId(id, literalSecrets = []) {
+  if (redactSecrets(id, { literalSecrets }) !== id) {
+    throw new Error('Refusing job id containing a secret-like token or configured API key');
+  }
+}
+
 function summarizeHttpErrorBody(rawText, literalSecrets = []) {
   const rawBytes = new TextEncoder().encode(rawText);
   try {
@@ -291,6 +297,8 @@ export async function planJobs(jobs, { baseDir = process.cwd() } = {}) {
   for (const rawJob of jobs) {
     const { inputMeta, encodedInputs } = await loadJobInputs(rawJob, baseDir);
     const valid = validateJob(rawJob, { inputMeta });
+    const planEnvKey = process.env.GEMINI_API_KEY || '';
+    assertSafeJobId(valid.id, planEnvKey ? [planEnvKey] : []);
     const req = buildInteractionRequest(valid, { encodedInputs });
     const estimate = estimateJobMicroUsd(valid);
     totalReserveMicroUsd += estimate.reserveMicroUsd;
@@ -353,6 +361,7 @@ export async function runJobs({
   for (const rawJob of jobs) {
     const { inputMeta, encodedInputs } = await loadJobInputs(rawJob, baseDir);
     const valid = validateJob(rawJob, { inputMeta });
+    assertSafeJobId(valid.id, [apiKey]);
     const req = buildInteractionRequest(valid, { encodedInputs });
     const estimate = estimateJobMicroUsd(valid);
     prepared.push({ valid, req, estimate, encodedInputs });
@@ -477,12 +486,12 @@ export async function runJobs({
       );
       atomicWriteBytes(
         receiptPath,
-        new TextEncoder().encode(JSON.stringify({
+        new TextEncoder().encode(JSON.stringify(scrubProjection({
           attempt_id: attemptId,
           job_id: valid.id,
           http_status: response.status,
           response: redactedReceipt
-        }, null, 2))
+        }, literalSecrets), null, 2))
       );
 
       let parsed;
@@ -985,6 +994,33 @@ export async function runSelftest() {
     assert(!fs.readFileSync(path.join(outIdLeak, idLeakRes[0].receipt), 'utf8').includes(fakeKey), 'F1: response id key leaked to receipt');
     const planWithKey = await planJobs([{ id: 'plan-key', prompt: `draw ${fakeKey}` }]);
     assert(!JSON.stringify(planWithKey).includes(fakeKey), 'F1: Gemini key leaked in planJobs projection');
+    // F1 identifier admission guard: refuse secret-bearing job.id before lock, ledger, output files, or fetch
+    const outSecretId = path.join(tmpDir, 'out-secret-id');
+    const ledgerSecretId = path.join(tmpDir, 'ledger-secret-id.jsonl');
+    let secretIdFetchCalls = 0;
+    await assert.rejects(
+      () => runJobs({
+        jobs: [{ id: fakeKey, prompt: 'leaf' }],
+        outDir: outSecretId,
+        ledgerPath: ledgerSecretId,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => { secretIdFetchCalls++; throw new Error('must not dispatch for secret-bearing job id'); }
+      }),
+      err => {
+        assert.match(err.message, /Refusing job id containing/);
+        assert(!err.message.includes(fakeKey), 'F1: secret-bearing job id leaked in refusal error');
+        return true;
+      }
+    );
+    assert.equal(secretIdFetchCalls, 0, 'F1: secret-bearing job id must not dispatch fetch');
+    assert.equal(fs.existsSync(ledgerSecretId), false, 'F1: secret-bearing job id must not create ledger');
+    assert.equal(fs.existsSync(outSecretId), false, 'F1: secret-bearing job id must not create output files');
+    await assert.rejects(
+      () => planJobs([{ id: fakeKey, prompt: 'leaf' }]),
+      /Refusing job id containing/
+    );
 
     // F2: HTTP 400 echoing inline image JSON and unparseable non-2xx body must withhold raw payloads
     const outHttp400 = path.join(tmpDir, 'out-http400');
