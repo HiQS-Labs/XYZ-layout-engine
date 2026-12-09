@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08 — Gemini Nano Banana 3 offline provider foundation & PNG ingest pipeline (#126)
+
+Added an offline-verified, runtime-agnostic Gemini Nano Banana 3 (`gemini-nano-banana-3`) asset provider core and pre-ingest PNG normalization pipeline under `tools/asset-gen-spike/` without modifying catalog-pinned renderer files (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`), `Dockerfile`, `package.json`, or `test-budget.json`:
+- Extended `tools/asset-gen-spike/core/png.mjs` (zero `node:*`) with `readPngChunks`, `normalizeCriticalChunks` (strips safe ancillary chunks, refuses `iCCP`/invalid `tRNS`), bounded `DecompressionStream('deflate')` `decodeRgba8` (all 5 PNG filters), opaque-grayscale `decodeMaskPng`, and `alphaBBox` (`emptyBelow=16` trace-alpha measurement).
+- Extended `tools/asset-gen-spike/core/redact.mjs` with alphabet-lookaround `GEMINI_KEY_RE`, `redactLiteralSecret`, and `stripInlineData`.
+- Added `tools/asset-gen-spike/core/spend-usd.mjs`, `core/nano-banana.mjs`, `node/png-ingest.mjs` (raw vs renderer-compatible `4096²`/`5 MiB` split without silent downsampling), and `node/nano-banana.mjs` (`plan`, `run`, `reconcile`, `selftest`; strict fail-closed lock and local planning/reconciliation USD ledger).
+- Extended `tools/asset-gen-spike/verify.mjs` with PNG/normalizer/5-filter/bomb/4K-vs-8K/redaction controls and Nano Banana `selftest` (11 control groups + 3 explicit guard mutations), and added one ancillary-chunk guard assertion inside the existing PNG check in `tools/spike/test/canaries.test.mjs` (0 new `test()` calls).
+- Recorded `gemini-nano-banana-3` as `UNVERIFIED (offline code only; live pixel proof pending)` in `SOP.md` and deferred `skills/gemini-image/SKILL.md` until an operator-authorized live pixel spike passes. Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS, including 12 offline control groups and 3 guard mutations), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check` (receipts in `TESTS-RESULTS/2026-12-08+GH-126/smoke.md`). Easy reversal: revert the feature branch.
+
 ## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
 
 Measured the unchanged 4-canary suite on GitHub-hosted `macos-15` (`darwin/arm64/24.6.0`, run `47896330145`): all 4 canaries passed in `83.4s` (C1 `76.6s`, C2 `0.11s` with `12/12` byte-identical digests and 216 boxes within `0.5px`, C3 `0.28s`, C4 `6.02s`). Raised `test-budget.json` `maxSeconds` `60 -> 120` (~44% hosted headroom, no CI-only override) after run `47888515023` timed out at `60s`, pinned `.github/workflows/post-merge-canaries.yml` from `macos-latest` (`macos-26-arm64`, which hit 15m runner acquisition timeouts on runs `47888953969` and `47893803382`) to `macos-15`, and updated `README.md` to match. Easy reversal: revert the single commit.
