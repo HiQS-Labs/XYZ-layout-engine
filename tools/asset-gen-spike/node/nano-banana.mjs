@@ -47,7 +47,7 @@ import { ingestPngBytes, atomicWriteBytes } from './png-ingest.mjs';
 import { readBounded } from '../../request.mjs';
 
 const MAX_INPUT_IMAGE_BYTES = 64 * 1024 * 1024;
-const CLEAN_PREBILLING_HTTP = new Set([400, 401, 403, 404]);
+const CLEAN_PREBILLING_HTTP = new Set([400, 401, 402, 403, 404]);
 
 function scrubProjection(value, literalSecrets = []) {
   return scrubObj(stripInlineData(value, { sha256Fn: sha256Sync }), { literalSecrets });
@@ -1533,6 +1533,26 @@ export async function runSelftest() {
       ]),
       /Output filename collision/
     );
+    // HTTP 402 payment_required (observed live on depleted prepayment credits) settles cleanly at 0 micro-USD
+    const ledger402 = path.join(tmpDir, 'ledger-402.jsonl');
+    await assert.rejects(
+      () => runJobs({
+        jobs: [{ id: 'prepay-402', mode: 'generate', prompt: 'x', image_size: '1K' }],
+        outDir: path.join(tmpDir, 'out-402'),
+        ledgerPath: ledger402,
+        capUsd: 1.0,
+        live: true,
+        apiKey: fakeKey,
+        fetchFn: async () => ({
+          ok: false,
+          status: 402,
+          text: async () => JSON.stringify({ error: { code: 'payment_required', message: 'Your prepayment credits are depleted.' } })
+        })
+      }),
+      /HTTP 402/
+    );
+    const rows402 = readLedgerRows(ledger402);
+    assert.equal(rows402.some(r => r.event === 'result' && r.status === 'http_402' && r.actual_micro_usd === 0), true, 'HTTP 402 must settle cleanly at 0 micro-USD');
     passedControls.push('C12:remediation-probes-p1-p9-and-batch-collisions');
 
     // 11. Three real source-mutation sensitivity checks against temp copies of core modules
