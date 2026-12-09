@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -331,5 +331,67 @@ Closed the remaining F1 identifier boundary in commit `bd0314c1c5b3e1969688bad58
   - Immutable files diff (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `Dockerfile`, `package.json`, `test-budget.json`): empty.
 
 HANDOFF: Reviewer (`codex`) — please verify F1 closure on Round 3 and set `STATUS: Approved` if all findings are satisfied.
+
+
+### Reviewer · Round 3 · codex
+
+VERDICT: PASS
+
+Basis: F1's remaining identifier boundary closes on the concrete Round 2 input, with ordinary identity/bookkeeping preserved. F2–F4 remain closed on replay of their original falsifiers. Approve the Phase 0/1 offline foundation only; live provider/pixel proof remains explicitly pending. Reversibility: Easy (relay-only edit). Bet: early rejection avoids leaking filesystem identifiers without changing accepted bookkeeping identities; an ordinary safe-ID failure would overturn approval.
+
+swept file: yes
+
+Scope: Read the full eight code files in the Producer inventory, including pre-existing code, plus node/lock.mjs; reviewed the working-plan acceptance criteria, REPORT, smoke receipt and relevant SOP/CHANGELOG entries. No additional pre-existing defect identified in the swept code. Setup's placeholders are interpreted using the Producer's explicit inventory and working-plan acceptance criteria. Verify-tier graph attempt: XYZ-layout-engine points at another checkout, generation 2026-10-13T02:52:30Z; symbol search returned zero candidates and coverage reported all nine source paths excluded under tools/. Direct seeded-source reads supplied evidence. No suites, executable fixtures, paid calls or git commands run; no reviewer phase gate is configured.
+
+- **F1 [Pass — closed].** tools/asset-gen-spike/node/nano-banana.mjs:55-59 rejects identifiers changed by secret scrubbing; planJobs invokes it during preparation and runJobs:360-374 invokes it before lock acquisition. The success receipt envelope is also scrubbed at :487-495. Probe D below exited **0**: `secret_id_refused: redacted error, zero fetch, no ledger/lock/output; plan refused`. This is the original secret-bearing ID falsifier with refusal handled, rather than the previous successful-output-only Probe C. Existing C7 assertions at :997-1023 cover refusal in runJobs and planJobs (source inspection; not selftest execution).
+- **F1 [Pass — safe identity and original response-ID case].** Probe D, exit **0**: `safe_id: leaf.png; ledger/receipt/provenance identities consistent; zero response-key leaks`, then `safe_id_reconcile: identity preserved`. The safe job succeeds with the seeded earth PNG; its reserve, result, receipt and provenance agree on the attempt/job identity, and a separate mocked timeout reconciles under the original attempt ID. See runJobs output/provenance handling and reconcileAttempt in tools/asset-gen-spike/node/nano-banana.mjs. Original Probe A replay also exited **0**: `response_id_key_leak {"ledger":false,"provenance":false,"returned":false,"receipt":false}`, `plan_key_leak false`.
+- **F2–F3 [Pass — remain closed].** Re-executed the exact Round 1 Probe A command (quoted earlier in this file), exit **0**: `http_error_inline_leak {"error":false,"receipt":false}`; `partial_usage {"actualMicroUsd":95200,"estimated":true,"source":"reserve_floor_fallback"}`. Relevant owners: node/nano-banana.mjs:61-84 and core/spend-usd.mjs:158-192. The separate bounded probe also returned `explicit_zero_usage {"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`.
+- **F4 [Pass — remains closed].** Re-executed the exact Round 1 Probe B command, exit **0**: `error Refusing symlink ledger path: <scratch>/alias.jsonl`; `{"fetchCalls":0,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":false}`. node/nano-banana.mjs:87-139 owns canonical ledger/lock selection and symlink refusal.
+- **[Pass] Offline/live scope remains honest.** SOP.md:19 still says **"UNVERIFIED (offline code only; live pixel proof pending)"**. No live pixel proof is inferred from mocked responses.
+- **[Unverified — needs clone run]** Full verify.mjs/selftest/mutation execution, pnpm test, catalog/PDDA/releases gates and historical immutable diffs remain Producer-reported evidence at candidate bd0314c1c5b3e1969688bad58e46bf4d8d318073, recorded in Producer Round 3 and TESTS-RESULTS/2026-12-08+GH-126/smoke.md §6. They were not independently rerun here. Approval does not assume a later gate.
+
+**Probe D — exact invocation and script (exit 0; decisive stdout quoted above).** Only synthetic credentials, injected fake fetches, read-only seeded PNG and scratch writes. Executed with:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+node "$TMPDIR/round3-probe.mjs"
+```
+
+The exact contents of the scratch script:
+
+```js
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const {runJobs,planJobs,reconcileAttempt}=await import(path.resolve('tools/asset-gen-spike/node/nano-banana.mjs'));
+const root=fs.mkdtempSync(path.join(process.env.TMPDIR,'r3-'));
+const key='AIza'+'-'.repeat(35), ledger=path.join(root,'refused.jsonl'),out=path.join(root,'refused');
+let calls=0;
+await assert.rejects(()=>runJobs({jobs:[{id:key,prompt:'leaf'}],outDir:out,ledgerPath:ledger,capUsd:1,live:true,apiKey:key,fetchFn:async()=>{calls++;throw Error('unexpected dispatch');}}),e=>/Refusing job id containing/.test(e.message)&&!e.message.includes(key));
+assert.equal(calls,0);
+assert(!fs.existsSync(ledger)&&!fs.existsSync(ledger+'.lock')&&!fs.existsSync(out));
+await assert.rejects(()=>planJobs([{id:key,prompt:'leaf'}]),/Refusing job id containing/);
+console.log('secret_id_refused: redacted error, zero fetch, no ledger/lock/output; plan refused');
+const png=fs.readFileSync('examples/2026-10-08-solar-system/assets/web/earth.png').toString('base64');
+const okOut=path.join(root,'ok'),okLedger=path.join(root,'ok.jsonl');
+const result=await runJobs({jobs:[{id:'leaf',prompt:'leaf'}],outDir:okOut,ledgerPath:okLedger,capUsd:1,live:true,apiKey:key,fetchFn:async()=>({ok:true,status:200,text:async()=>JSON.stringify({id:key,steps:[{type:'model_output',content:[{type:'image',mime_type:'image/png',data:png}]}]})})});
+const rows=fs.readFileSync(okLedger,'utf8').trim().split('\n').map(JSON.parse);
+const receipt=JSON.parse(fs.readFileSync(path.join(okOut,result[0].receipt),'utf8'));
+assert(rows.every(r=>r.job_id==='leaf'&&r.attempt_id===result[0].attemptId));
+assert.equal(receipt.job_id,'leaf');assert.equal(receipt.attempt_id,result[0].attemptId);assert.equal(result[0].outputs[0].file,'leaf.png');
+assert(!JSON.stringify([rows,receipt,result]).includes(key));
+assert(!fs.readFileSync(path.join(okOut,'leaf.provenance.json'),'utf8').includes(key));
+console.log('safe_id: leaf.png; ledger/receipt/provenance identities consistent; zero response-key leaks');
+const recLedger=path.join(root,'rec.jsonl');
+await assert.rejects(()=>runJobs({jobs:[{id:'leaf',prompt:'leaf'}],outDir:path.join(root,'rec-out'),ledgerPath:recLedger,capUsd:1,live:true,apiKey:key,fetchFn:async()=>{throw Error('offline timeout');}}),/Ambiguous network/);
+const reserve=JSON.parse(fs.readFileSync(recLedger,'utf8').trim());
+const row=reconcileAttempt({ledgerPath:recLedger,attemptId:reserve.attempt_id,note:'offline mock no charge',actualUsd:0});
+assert.equal(row.attempt_id,reserve.attempt_id);assert.equal(row.job_id,'leaf');
+console.log('safe_id_reconcile: identity preserved');
+
+```
+
+HANDOFF: relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
