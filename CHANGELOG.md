@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-08 — Gemini Nano Banana 3 live pixel spike, SOP graduation & gemini-image skill (#126)
+
+Ran an operator-authorized 4-call live pixel spike ($0.231847 total under a $0.50 cap; 6 PNGs) on `gemini-nano-banana-3` (`Api-Revision: 2026-05-20`):
+- Verified real RGBA transparency on `1:1` (`1024x1024`) and panoramic `4:1` (`2048x512`) `generate` shots (`inspect-alpha.mjs` `real_alpha: true`, `minAlpha: 0`, `cornerAlpha: [0,0,0,0]`, trace alpha `1260–2015` px, zero halo on dark/light inspection), opaque negative control (`real_alpha: false`), and 3-layer registered `layers` decomposition (opaque layer 0 + transparent layers 1 & 2). All 6 live outputs carried C2PA `caBX` chunks that `png-ingest.mjs` stripped cleanly into `inspectPng`-compatible PNGs.
+- Graduated Gemini Nano Banana 3 to **GO** in `SOP.md`, added `skills/gemini-image/SKILL.md`, listed it in `README.md`, updated `tools/asset-gen-spike/REPORT.md`, recorded full live receipts in `TESTS-RESULTS/2026-12-08+GH-126/live-spike.md`, and added HTTP `402` (`payment_required`) to `CLEAN_PREBILLING_HTTP` in `tools/asset-gen-spike/node/nano-banana.mjs` (observed live on a depleted prepaid key) with a selftest control.
+- Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check`; catalog-pinned renderer files, `Dockerfile`, `package.json`, and `test-budget.json` untouched. Easy reversal: revert this commit.
+
 ## 2026-12-08 — Gemini Nano Banana 3 offline provider foundation & PNG ingest pipeline (#126)
 
 Added an offline-verified, runtime-agnostic Gemini Nano Banana 3 (`gemini-nano-banana-3`) asset provider core and pre-ingest PNG normalization pipeline under `tools/asset-gen-spike/` without modifying catalog-pinned renderer files (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`), `Dockerfile`, `package.json`, or `test-budget.json`:

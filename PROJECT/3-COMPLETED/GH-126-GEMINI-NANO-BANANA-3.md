@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126
 title: "Support Gemini Nano Banana 3 (gemini-nano-banana-3) native alpha, hard-mask editing, and layered asset workflows"
 goal: "Add an offline-verified, runtime-agnostic Gemini Nano Banana 3 provider core, USD budget-gated Node CLI adapter, and strict PNG critical-chunk normalizer/alpha-bbox pipeline under tools/asset-gen-spike/ without mutating catalog-pinned renderer files or raising test-budget.json."
 owner: Antigravity
-status: "Active — Phase 0/1 offline foundation verified & PR #127 remediated; live pixel proof & SKILL.md pending"
+status: "Completed — Phase 0/1 merged (PR #127) and live pixel spike passed; SOP.md graduated to GO & skills/gemini-image/SKILL.md shipped"
 updated: 2026-12-08
 created: 2026-12-08
 doc_type: feature
@@ -19,7 +19,7 @@ Capture of [#126](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/126) (do
 
 | What was just completed | What's next |
 |---|---|
-| Implemented & offline-verified Phase 0/1 (`tools/asset-gen-spike/`, Codex 6.1 Plan QA + Final QA Approved, Gemini 4 Carbon `$review-pr-xyz` + CodeRabbit findings remediated and verified via Probes P1–P9 and MutA–MutD). | Merge PR #127 cleanly into `main`, run post-merge QA regression sweep, and later execute an operator-authorized live pixel spike to graduate `SOP.md` and author `skills/gemini-image/SKILL.md`. |
+| PR #127 merged into `main` (`2b152fa`); 4-call live pixel spike passed ($0.231847 / $0.50 cap; 6/6 `caBX`-normalized PNGs passed `inspectPng`, `inspect-alpha.mjs`, and dark/light visual halo review); graduated `SOP.md` to **GO**, authored `skills/gemini-image/SKILL.md`, and recorded receipts in `TESTS-RESULTS/2026-12-08+GH-126/live-spike.md`. | Close #126 on PR merge and execute downstream vendored sync in `BinoidCBD/LTVera-Pandas#1511`. |
 
 ## Asks
 

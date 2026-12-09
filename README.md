@@ -313,6 +313,7 @@ and inspect the actual renders. Passing lint is not an accessibility check or Go
 | [`skills/hallmark`](skills/hallmark/SKILL.md) | Reads Hallmark layouts and themes from an external clone, adapts them into a `design-intake` fixture, runs the craft linter and renders both backends. |
 | [`skills/impeccable`](skills/impeccable/SKILL.md) | Chains craft linting, the headless HTML audit, steering verbs and editorial asset export. |
 | [`skills/higgsfield-cli`](skills/higgsfield-cli/SKILL.md) | Generates a transparent PNG with the Higgsfield CLI under a credit cap and checks its alpha. `SOP.md` wins if they disagree. |
+| [`skills/gemini-image`](skills/gemini-image/SKILL.md) | Generates transparent PNGs, registered layer stacks, hard-mask edits, or upscales with Gemini Nano Banana 3 under a USD cap, strips `caBX` chunks, and verifies alpha. `SOP.md` wins if they disagree. |
 
 The skills live in `skills/` and are not installed automatically. Point your agent at the `SKILL.md`,
 or copy the folder into your agent's skills directory.
@@ -534,7 +535,7 @@ tools/
   fonts/                     vendored fonts (Barlow Condensed, Alegreya)
   spike/                     GH-1 backend comparison, Inter font, and the test suite (spike/test/)
 examples/                    dated example bundles: fixtures, renders, provenance
-skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli)
+skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli, gemini-image)
 REVIEW/                      finished output for human review (contents gitignored)
 docs/                        DESIGN.md sample and review, catalog and PDF references
 PROJECT/                     planning documents (inbox, working, completed)
