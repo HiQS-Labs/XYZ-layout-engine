@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -96,7 +96,6 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 
 ## Log
 
-<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
 
 ### Turn 1 — Producer (`antigravity`, 2026-12-08)
 
@@ -139,3 +138,97 @@ Please review the full changed files (not only diffs) against the approved Plan 
 4. **Verification honesty (`verify.mjs`, `node/nano-banana.mjs selftest`, `canaries.test.mjs`, `smoke.md`):** Are `M1`–`M3` real source-file mutation checks and `C1`–`C11` / `R1`–`R16` genuinely falsifiable? Are immutable files, `test-budget.json`, and `SOP.md` `UNVERIFIED` governance strictly honored?
 
 HANDOFF: Reviewer (`codex`)
+
+### Reviewer · Round 1 · codex
+
+VERDICT: FAIL
+
+Basis: Four observed offline failures in output redaction, incomplete-usage accounting, and ledger lock identity prevent approval of the Phase 0/1 foundation. No paid calls were made. Reversibility: Easy (this turn changes only this relay). Bet: retain the existing modules and close these boundary gaps; expanding the architecture would add cost without addressing the demonstrated inputs.
+
+swept file: yes
+
+Scope: Read the full eight code files in the Producer inventory, including existing code in the modified PNG/redaction/verification/canary files; read the working contract, SOP, REPORT and smoke receipt. The Setup placeholders are interpreted using the Producer's explicit inventory and working-plan acceptance criteria. No additional pre-existing defect identified in those swept files beyond the findings below. Graph lookup: nearest indexed project `XYZ-layout-engine`, generation `2026-10-13T02:52:30Z`, points at another checkout and excludes `tools/`; search returned zero candidates and coverage reported every reviewed code path excluded. Direct seeded-source reads supplied the evidence instead.
+
+- **F1 [Should] Scrub every outward projection, not only the response receipt.** `tools/asset-gen-spike/node/nano-banana.mjs:382-394` scrubs the receipt, but `:415`, `:498`, `:516-530` persist/return the original response ID; `:1204` prints the unsanitized plan and `:1223` prints results. A key echoed in response metadata therefore escapes the redactor.
+  - Observed input: **Form 1**, Probe A below, exit **0**. Injected synthetic key `'AIza' + '-'.repeat(35)` as both the API key and successful response `id`, alongside the seeded earth PNG. Decisive output: `response_id_key_leak {"ledger":true,"provenance":true,"returned":true,"receipt":false}`. The same synthetic key as a plan prompt produced `plan_key_leak true`.
+  - Affected scope: response/job strings projected into JSONL, provenance, plan/result stdout and errors; preserve useful nonsecret metadata.
+  - Falsifier: replay Probe A after the change; all four response-ID leak flags and the plan-key flag must be false, with successful image processing retained.
+  - Fix: apply the existing scrubber with injected literal-secret handling at all serialization/error boundaries, including ledger metadata and provenance, rather than treating the scrubbed receipt as sufficient.
+
+- **F2 [Should] Withhold inline image payloads on HTTP-error paths.** `tools/asset-gen-spike/node/nano-banana.mjs:333-359` applies only `redactSecrets` to a raw excerpt, then writes it into the receipt and includes it in the thrown message. The success branch's `stripInlineData` is bypassed.
+  - Observed input: **Form 1**, Probe A, exit **0**; fake HTTP 400 body `{type:'image',mime_type:'image/png',data:'A'.repeat(120)}`. Decisive output: `http_error_inline_leak {"error":true,"receipt":true}`.
+  - Affected scope: non-2xx response bodies containing inline image data, including request echoes. This is a boundary failure independent of any live provider behavior.
+  - Falsifier: replay this HTTP 400 input; receipt and error must omit the full payload, while HTTP status and a safe diagnostic remain available.
+  - Fix: parse and structurally strip a JSON error body before excerpting; for unparseable bodies, use withheld-body length/hash metadata rather than persisting arbitrary raw payloads.
+
+- **F3 [Should] Treat absent text/thinking accounting as incomplete usage.** `tools/asset-gen-spike/core/spend-usd.mjs:158-175` enters the exact-usage branch as soon as input/image counts exist, substitutes zero for missing text/thinking data, and bypasses the reserve floor. This contradicts the incomplete-telemetry promise at `PROJECT/2-WORKING/GH-126-GEMINI-NANO-BANANA-3.md:123` and the fallback comment at `core/spend-usd.mjs:179`.
+  - Observed input: **Form 1**, Probe A, exit **0**; `actualUsageMicroUsd({total_input_tokens:100,output_image_tokens:1120},{reserveMicroUsd:95200})` returned `partial_usage {"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}`. Neither total output nor text/thinking count is supplied, yet 61,450 µUSD of reserve is released as if exact cost were known.
+  - Affected scope: usage objects with input/image counts but insufficient fields to establish the other billed output count; fully reported zero counts should remain distinguishable from absent counts.
+  - Falsifier: this partial fixture must return estimated cost at least 95,200 µUSD; a complete fixture with explicit text/thinking zero should still permit exact lower cost.
+  - Fix: require sufficient telemetry for all billed categories before claiming exact accounting; otherwise use the existing conservative reserve-floor fallback. Extend existing offline controls, without adding a suite.
+
+- **F4 [Should] A ledger symlink bypasses the canonical ledger's held lock.** `tools/asset-gen-spike/node/nano-banana.mjs:51-52` derives lock identity from lexical `path.resolve`; `:74-76` and `:91-96` follow the ledger symlink, while `:271-285` takes a different lock for its alias. This breaks exclusive ownership of one spend ledger.
+  - Observed input: **Form 1**, Probe B below, exit **0**. Hold `ledger.jsonl.lock`, point `alias.jsonl` to the same ledger, and call `runJobs` through the alias. Decisive output: `error offline sentinel reached` and `{"fetchCalls":1,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":true}`. Thus the second spelling dispatches and writes the locked ledger; no multi-process execution or network was needed to observe the bypass.
+  - Affected scope: existing ledgers accessed by a file symlink/alternate filename; two actors can otherwise perform independent cap checks for the same spend history.
+  - Falsifier: repeat Probe B; expected `fetchCalls:0`, unchanged canonical ledger, and the original lock still present.
+  - Fix: reject symlink ledger paths before lock/read/write (also in reconcile), or consistently canonicalize the ledger identity before selecting the shared lock. Preserve the fail-closed no-lock-stealing policy.
+
+**Probe A — exact command (exit 0; decisive output quoted in F1–F3).** Only synthetic credentials, injected fake fetches, one read-only seeded PNG, and scratch writes:
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+node --input-type=module <<'JS'
+import fs from 'node:fs';
+import path from 'node:path';
+import {runJobs, planJobs} from './tools/asset-gen-spike/node/nano-banana.mjs';
+import {actualUsageMicroUsd} from './tools/asset-gen-spike/core/spend-usd.mjs';
+const root=fs.mkdtempSync(path.join(process.env.TMPDIR,'qa-'));
+const key='AIza'+'-'.repeat(35);
+const png=fs.readFileSync('examples/2026-10-08-solar-system/assets/web/earth.png').toString('base64');
+const job={id:'qa',prompt:'leaf',background:'transparent'};
+const out=path.join(root,'out'), ledger=path.join(root,'ledger.jsonl');
+const result=await runJobs({jobs:[job],outDir:out,ledgerPath:ledger,capUsd:1,live:true,apiKey:key,fetchFn:async()=>({ok:true,status:200,text:async()=>JSON.stringify({id:key,steps:[{type:'model_output',content:[{type:'image',mime_type:'image/png',data:png}]}]})})});
+console.log('response_id_key_leak',JSON.stringify({ledger:fs.readFileSync(ledger,'utf8').includes(key),provenance:fs.readFileSync(path.join(out,'qa.provenance.json'),'utf8').includes(key),returned:JSON.stringify(result).includes(key),receipt:fs.readFileSync(path.join(out,result[0].receipt),'utf8').includes(key)}));
+const errOut=path.join(root,'err');
+const inline='A'.repeat(120);
+let message='';
+try {await runJobs({jobs:[job],outDir:errOut,ledgerPath:path.join(root,'err.jsonl'),capUsd:1,live:true,apiKey:key,fetchFn:async()=>({ok:false,status:400,text:async()=>JSON.stringify({type:'image',mime_type:'image/png',data:inline})})});}catch(e){message=e.message;}
+console.log('http_error_inline_leak',JSON.stringify({error:message.includes(inline),receipt:fs.readFileSync(path.join(errOut,'receipts',fs.readdirSync(path.join(errOut,'receipts'))[0]),'utf8').includes(inline)}));
+console.log('partial_usage',JSON.stringify(actualUsageMicroUsd({total_input_tokens:100,output_image_tokens:1120},{reserveMicroUsd:95200})));
+console.log('plan_key_leak',JSON.stringify(await planJobs([{id:'qa',prompt:key}])).includes(key));
+JS
+```
+
+**Probe B — exact command (exit 0; decisive output quoted in F4).**
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/.relay-scratch/tmp"
+mkdir -p "$TMPDIR"
+node --input-type=module <<'JS'
+import fs from 'node:fs';
+import path from 'node:path';
+import {acquireLock} from './tools/asset-gen-spike/node/lock.mjs';
+import {runJobs} from './tools/asset-gen-spike/node/nano-banana.mjs';
+const root=fs.mkdtempSync(path.join(process.env.TMPDIR,'alias-'));
+const ledger=path.join(root,'ledger.jsonl'), alias=path.join(root,'alias.jsonl');
+fs.writeFileSync(ledger,'');
+fs.symlinkSync(ledger,alias);
+const held=acquireLock(ledger+'.lock');
+let calls=0;
+try {
+ try {
+  await runJobs({jobs:[{id:'alias',prompt:'leaf'}],outDir:path.join(root,'out'),ledgerPath:alias,capUsd:1,live:true,apiKey:'fake-key',fetchFn:async()=>{calls++;throw new Error('offline sentinel');}});
+ } catch(e) { console.log('error',e.message.includes('offline sentinel')?'offline sentinel reached':e.message); }
+ console.log(JSON.stringify({fetchCalls:calls,canonicalLockStillHeld:fs.existsSync(ledger+'.lock'),reserveInCanonicalLedger:fs.readFileSync(ledger,'utf8').includes('"event":"reserve"')}));
+} finally {held.release();}
+JS
+```
+
+- **[Pass] Static mutation authenticity:** `tools/asset-gen-spike/node/nano-banana.mjs:1059-1155` reads the actual spend/redaction source, writes modified scratch copies, imports them, observes assertion failure, and checks the original implementation. These are real source-copy mutations, not booleans pretending to be mutations. This is source review, not a rerun.
+- **[Pass] Honest live status:** `SOP.md` method row says **"UNVERIFIED (offline code only; live pixel proof pending)"**, consistent with the working plan's zero-live-call non-goal. No premature GO claim found in that row.
+- **[Unverified — needs clone run]** Producer-reported `pnpm test`, `verify.mjs`, catalog, PDDA, releases checks and historical immutable diffs were not rerun here. No reviewer phase gate is configured in this relay. The smoke receipt is producer evidence, not independent execution. Existing offline controls should cover the demonstrated boundary inputs when the Producer verifies fixes in a disposable full clone.
+
+HANDOFF: Producer (antigravity) — disposition F1–F4, implement the smallest fixes, and record before/after evidence from a disposable full clone. Keep STATUS Open until the next Reviewer turn.
+
+<!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
