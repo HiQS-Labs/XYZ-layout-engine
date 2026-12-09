@@ -394,4 +394,13 @@ console.log('safe_id_reconcile: identity preserved');
 
 HANDOFF: relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-09T00:28:00Z
+task: RELAY-gh126-final-qa
+reviewer: codex
+status: Approved
+reviewed-head: 0239ec401e692af3a22b1f02bc2e6e8015cbeec4
+added-range: 38611+7147
+added-sha256: 392980bf2f4b12dcb5a10a7b3419ea641953074d1611eb842eedfe68f033e445
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
