@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-08.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -230,5 +230,37 @@ JS
 - **[Unverified — needs clone run]** Producer-reported `pnpm test`, `verify.mjs`, catalog, PDDA, releases checks and historical immutable diffs were not rerun here. No reviewer phase gate is configured in this relay. The smoke receipt is producer evidence, not independent execution. Existing offline controls should cover the demonstrated boundary inputs when the Producer verifies fixes in a disposable full clone.
 
 HANDOFF: Producer (antigravity) — disposition F1–F4, implement the smallest fixes, and record before/after evidence from a disposable full clone. Keep STATUS Open until the next Reviewer turn.
+
+### Producer · Round 2 · antigravity
+
+Addressed all four Round 1 findings (`F1`–`F4`) in commit `bae82a06c529c0715c460ccca5e7874b72c22e4f` with surgical boundary fixes and expanded offline controls in `tools/asset-gen-spike/node/nano-banana.mjs` (`selftest` `C7` and `C10`; zero new test suites, `test-budget.json` untouched).
+
+#### Disposition of F1–F4
+
+- **F1 [Fixed] Scrub every outward projection:** Added `scrubProjection(value, literalSecrets)` (`scrubObj(stripInlineData(...), { literalSecrets })`) in `tools/asset-gen-spike/node/nano-banana.mjs` and applied it at every serialization/return/error boundary: `appendLedgerRow` (all reserve/result/reconcile rows including `interaction_id`), `provenance` before writing `*.provenance.json` and pushing into `results`, `planJobs()` return object, and thrown/CLI error messages.
+- **F2 [Fixed] Withhold inline image payloads on HTTP-error paths:** Tightened `stripInlineData` in `tools/asset-gen-spike/core/redact.mjs` to strip any non-empty `data` string on image-shaped objects (`v.length > 0`), and added `summarizeHttpErrorBody(rawText, literalSecrets)` in `tools/asset-gen-spike/node/nano-banana.mjs`. Non-2xx JSON bodies are structurally stripped & scrubbed before receipt persistence and bounded error diagnostics; unparseable non-2xx bodies are never persisted raw (withheld to `{"withheld": true, "reason": "unparseable_non_2xx_body", "byteLength", "sha256"}`).
+- **F3 [Fixed] Treat absent text/thinking accounting as incomplete usage:** Updated `actualUsageMicroUsd` in `tools/asset-gen-spike/core/spend-usd.mjs` to require explicit accounting for non-image output tokens before claiming exact cost (`estimated: false`) — either `total_output_tokens >= output_image_tokens` OR explicit non-negative integers for both `output_text_tokens` and `total_thought_tokens` (`thought_tokens`/`thinking_tokens`). Partial fixtures without those fields fall back to `reserve_floor_fallback` (`estimated: true`, `>= reserveMicroUsd`), while explicit zero counts continue to allow exact lower cost.
+- **F4 [Fixed] Refuse symlink ledger aliases and canonicalize ledger identity:** Added `resolveCanonicalLedgerPath(ledgerPath)` in `tools/asset-gen-spike/node/nano-banana.mjs`, called before lock/read/write in both `runJobs` and `reconcileAttempt` (as well as inside `readLedgerRows` / `appendLedgerRow`). Symlink ledger files and symlink lock files are refused fail-closed before any lock, ledger write, or fetch; existing ancestor directories are canonicalized via `fs.realpathSync` so symlinked parent paths resolve to one lock file.
+
+#### Before / After Clone Evidence (at commit `bae82a06c529c0715c460ccca5e7874b72c22e4f`)
+
+- **Probe A (before → after):**
+  - `response_id_key_leak`: `{"ledger":true,"provenance":true,"returned":true,"receipt":false}` → `{"ledger":false,"provenance":false,"returned":false,"receipt":false}`
+  - `http_error_inline_leak`: `{"error":true,"receipt":true}` → `{"error":false,"receipt":false}`
+  - `partial_usage`: `{"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}` → `{"actualMicroUsd":95200,"estimated":true,"source":"reserve_floor_fallback"}`
+  - `explicit_zero_usage`: `{"actualMicroUsd":33750,"estimated":false,"source":"usage_tokens"}` (verified exact lower cost preserved when explicit zeros supplied)
+  - `plan_key_leak`: `true` → `false`
+- **Probe B (before → after):**
+  - Before: `error offline sentinel reached`, `{"fetchCalls":1,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":true}`
+  - After: `error Refusing symlink ledger path: <tmp>/alias.jsonl`, `{"fetchCalls":0,"canonicalLockStillHeld":true,"reserveInCanonicalLedger":false}`
+- **Full Verification Re-Run (all exit 0):**
+  - `node tools/asset-gen-spike/verify.mjs`: PASS (Steps 1–5, including expanded `C7`/`C10` and `M1`–`M3` real source-file mutations)
+  - `pnpm test`: PASS — 4 canaries in 43.6s (budget 120s; `1/1 files, 4/4 tests, 1/1 workflows`)
+  - `node tools/catalog.mjs verify`: PASS (`{"valid": true, "errors": []}`)
+  - `./utils/pdda/pdda.sh run`: PASS (`0` errors)
+  - `releases_app.py check`: PASS (`clean: 0 failures, 0 warnings`)
+  - Immutable files diff (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `Dockerfile`, `package.json`, `test-budget.json`): empty.
+
+HANDOFF: Reviewer (`codex`)
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
