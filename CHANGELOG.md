@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 — Document Gemini Nano Banana 3 support in README (#126)
+
+Expanded `README.md` with dedicated documentation for Gemini Nano Banana 3 (`gemini-nano-banana-3`):
+- Added `tools/asset-gen-spike/node/nano-banana.mjs` alongside HiQS and Higgsfield CLI under `Authoring with an AI agent`, added a `Gemini Nano Banana 3` subsection under `Optional: paid image generation` (modes, Interactions API `v1beta` / `Api-Revision: 2026-05-20`, live vs. offline verification status, `png-ingest.mjs` `caBX` stripping & renderer compatibility bounds, local `--cap-usd` ledger/reconcile rules, and zero-spend `selftest`/`plan` commands), and listed `tools/asset-gen-spike/` in the repository layout tree.
+- Easy reversal: Markdown-only change; revert this commit.
+
 ## 2026-12-08 — Gemini Nano Banana 3 live pixel spike, SOP graduation & gemini-image skill (#126)
 
 Ran an operator-authorized 4-call live pixel spike ($0.231847 total under a $0.50 cap; 6 PNGs) on `gemini-nano-banana-3` (`Api-Revision: 2026-05-20`):
