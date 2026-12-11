@@ -1,0 +1,83 @@
+# GH-132 — Three.js 3D Camera & Focal-Length Sketch Foundation: Verification & Smoke Receipt
+
+Branch: `feat/XYZ-layout-engine-gh132-three-sketch-2026-12-10`
+Scope: Phase 1 offline-verified foundation under `tools/three-sketch/` (zero live paid Gemini/Higgsfield API calls; Phases 2 and 3 remain deferred behind explicit exit gates in `PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`).
+
+## 1. Offline Lockfile & Local `pnpm test` (`darwin-arm64`)
+
+Commands:
+- `pnpm install --offline --frozen-lockfile --ignore-scripts` (exit `0` in `24ms`; `pnpm-lock.yaml` retains `lockfileVersion: '9.0'` with exact-pinned `"three": "0.187.0"` in `devDependencies`)
+- `pnpm test` (exit `0`)
+
+```text
+test-budget: ok — 1/1 files, 4/4 tests, 1/1 workflows, deadline 120s
+# C2 geometry: 216 boxes compared within 0.5 px
+# C2 digests: 12/12 artifacts byte-identical (darwin/arm64/24.6.0/156.0.8078.4 vs darwin/arm64/24.6.0/156.0.8078.4)
+# tests 4
+# pass 4
+# fail 0
+test-budget: PASS — 4 canaries in 42.7s (budget 120s)
+```
+
+`test-budget.json` (`1` test file, `4` tests, `1` CI workflow, `120s` deadline) and all catalog-pinned files remain untouched.
+
+## 2. Standalone Three-Sketch Offline Verification Suite (`tools/three-sketch/verify.mjs`)
+
+Command: `node tools/three-sketch/verify.mjs` (exit `0`)
+
+```text
+=== V1: Pure-ESM Core Scan & In-Browser Offline Aspect/Dimension Admission ===
+✓ V1 passed: pure-ESM core & in-browser offline aspect/dimension admission verified.
+=== V2: Inscribed 36x24mm Sensor Gate, Pole Continuity & Analytic Point Projection ===
+✓ V2 passed: sensor gate, pole continuity, point projection, and prompt rules verified.
+=== V3: Two-Shot 24mm vs 85mm Optical Proof & Closed-Form frameFill Controls ===
+✓ V3 passed: fixed-position invariance, dolly-zoom compression, 1e7 stability, shortSide, and dual-root slab verified.
+=== V4: Frustum-AABB Volume Intersection, Low-ID Readback, Orientation & Binary Mask ===
+✓ V4 passed: frustum-AABB volume union, low-ID survival, row unflipping, and pure-binary mask verified.
+=== V5: Fail-Closed Security, REVIEW/<project>/ Overlap Guard & .invalid Abort Red Control ===
+✓ V5 passed: schema rejections, REVIEW overlap sentinel guard, and .invalid abort red control verified.
+
+ALL V1–V5 THREE-SKETCH VERIFICATION CHECKS PASSED.
+```
+
+Key verified invariants:
+- **V1:** `tools/three-sketch/core/camera-sketch.mjs` contains zero `node:*`, `Buffer`, `process.`, or `require(` tokens and executes directly inside headless Chromium over the offline synthetic origin (`"4:5"` + `long_side: 1000` -> `800x1000`, `"1:8"` + `long_side: 128` rejected for `16 < 64` per-side floor, odd `long_side: 1001` rejected, unsupported aspect aliases rejected).
+- **V2:** Inscribed `36 x 24 mm` gate across all 14 canonical `ASPECT_RATIOS` (`diagonal <= 43.27 mm`), pole continuity at `elevationDeg = ±90°` (`cameraUp = [-sin(az), 0, -cos(az)]` at `+90°` and `[sin(az), 0, cos(az)]` at `-90°`), `projectWorldPoint([1, 0.5, -4]) -> { x: 768, y: 384 }` and `[0, 0, -11] -> null`, and `AS-9`/`AS-15` positive camera/lens prompt clause hygiene.
+- **V3:** Fixed-distance `24mm` vs `85mm` proportional magnification with invariant rear-to-front width ratio (`<= 1.5%`); dolly-zoom `frameFill: 0.52` matching `532.48 px` analytically (`< 0.01 px` cross-lens delta) and `<= 3 px` raster foreground match with `> 1.8x` rear-to-front ratio shift (both synthetic unoccluded scene and committed `tabletop-24mm-dolly.json` / `tabletop-85mm-dolly.json` fixtures); shifted-variable `h = d - z_max` numerical stability at `[0, 0, 1e7]` (`d = 10000004.846153846`, residual `<= 1e-5 px`); non-square `1200x800` `shortSide` (`416 px`); off-axis slab outer-root selection (`d = 13.827379799466284`, `102.4 px` unclipped span); fail-closed infeasible `[near, far]` rejection.
+- **V4:** Frustum-AABB 3D volume-intersection `projectWorldAABB` (`null` beyond `far`, clipped near-straddling box, full-canvas `{ x: 0, y: 0, width: 512, height: 512, clipped: true }` when frustum lies strictly inside a `[6, 6, -6], r = 10` sphere at `200mm`); WebGL2 `NoColorSpace` linear-RGB flat-ID survival for low node IDs `1`, `2`, and higher node IDs without sRGB gamma zeroing or aliasing; unflipped top-left `(0, 0)` row orientation; pure-binary `{0, 255}` opaque mask passing `decodeMaskPng` + `inspectPng`.
+- **V5:** Schema rejections (path traversal IDs, `> 4_194_304` pixels, group depth `> 4`, coincident `position == target`, `near >= far`), pre-write `--out-dir` vs `REVIEW/<project>/` overlap guard preserving a pre-existing sentinel file inside `REVIEW/<project>/`, and reserved `https://probe.invalid/blocked.js` network-abort red control recorded in `blockedRequests`.
+
+## 3. CLI Smoke Checks & Visual Inspection (`SYSTEM-INSTRUCTIONS.md:88-104`)
+
+### 3a. Main Path — Committed `24mm` vs `85mm` Dolly-Zoom Fixtures + Multi-Image `REVIEW/` Publication
+
+Commands:
+1. `node tools/three-sketch/node/render-sketch.mjs tools/three-sketch/fixtures/tabletop-24mm-dolly.json --out-dir <tmp>/smoke-main` (exit `0`)
+2. `node tools/three-sketch/node/render-sketch.mjs tools/three-sketch/fixtures/tabletop-85mm-dolly.json --out-dir <tmp>/smoke-main` (exit `0`)
+3. `node tools/review.mjs three-sketch-foundation <tmp>/smoke-main/tabletop-24mm-dolly.clay.png <tmp>/smoke-main/tabletop-85mm-dolly.clay.png` (exit `0`)
+
+Measured outputs:
+- **`tabletop-24mm-dolly.clay.png`:** `1024x1024`, `24425` bytes, `sha256: 2df119b2cbf89ec6266b4feaf756276d8ad5488eaeeea155596359d4ff9240e4`, `rendererCompatible: true`, solved `distance: 4.0757`, `horizonCenterPct: 26.91%`.
+  - Raster bounds: `hero-box` `{ x: 212, y: 343, width: 532, height: 469 }`, `mid-sphere` `{ x: 193, y: 490, width: 34, height: 114 }`, `rear-monolith` `{ x: 598, y: 269, width: 102, height: 81 }`.
+- **`tabletop-85mm-dolly.clay.png`:** `1024x1024`, `34104` bytes, `sha256: 72c68c4b5dc50d9d36a2049e74a8b179be251c55e579d629630f58377cf82d5e`, `rendererCompatible: true`, solved `distance: 13.8848`, `horizonCenterPct: null` (telephoto compression pushes horizon off top of frame).
+  - Raster bounds: `hero-box` `{ x: 236, y: 312, width: 533, height: 466 }`, `mid-sphere` `{ x: 85, y: 459, width: 155, height: 192 }`, `rear-monolith` `{ x: 685, y: 11, width: 211, height: 344 }`.
+- **Optical & Gallery proof:** Foreground `hero-box` raster width holds constant (`532 px` vs `533 px`, `1 px` delta) while `rear-monolith / hero-box` width ratio shifts by `2.065x` (`0.1917` -> `0.3959`, exceeding `1.8x`). `REVIEW/three-sketch-foundation/review.json` lists `["tabletop-24mm-dolly.clay.png", "tabletop-85mm-dolly.clay.png"]`, and `git status` remains clean (`REVIEW/` is gitignored).
+- **Visual inspection verdict (`PASS`):** Both full-resolution plates inspected directly. Three-plane directional lighting separates top, front, and right box faces cleanly at thumbnail scale; `24mm` exhibits clear wide-angle edge convergence and deep spatial separation with horizon near the upper third, while `85mm` exhibits compressed near-parallel edges, larger background monolith/sphere proportions, and crisp anti-aliased silhouettes with zero border clipping (`y = 11` top margin).
+
+### 3b. Adjacent Path — `+90°` Polar Top-Down Shot (`--emit-mask` + `--publish-review`) & Fail-Closed CLI Exit
+
+Commands:
+1. `node tools/three-sketch/node/render-sketch.mjs <tmp>/smoke-polar/polar-topdown.json --out-dir <tmp>/smoke-polar/out --emit-mask --publish-review three-sketch-polar-smoke` (exit `0`; `aspect_ratio: "4:5"`, `long_side: 1000`, `focalLengthMm: 35`, `azimuthDeg: 35`, `elevationDeg: 90`, `distance: 6.5`)
+   - `<tmp>/smoke-polar/out/` received `polar-topdown-90deg.clay.png` (`800x1000`, `17543` bytes, `sha256: 73f9f3fab341809dbb6dcd7dc6084c4729d059ee587e02140dd63ca943534f81`), `polar-topdown-90deg.mask.png` (`800x1000`, `8460` bytes, `sha256: 8f364b9ec4f232a2528a54a92c0571916895928948b1f488fab70fad3e6ca0f0`), and `polar-topdown-90deg.sketch-receipt.json` (`cameraUp: [-0.5736, 0, -0.8192]`, finite orthonormal polar basis).
+   - `REVIEW/three-sketch-polar-smoke/` contained only `polar-topdown-90deg.clay.png` and `review.json` (`files: ["polar-topdown-90deg.clay.png"]`), excluding `.mask.png` and `.sketch-receipt.json`. Both clay and pure-binary mask plates passed visual inspection; temporary `REVIEW/three-sketch-polar-smoke/` was then removed and `REVIEW/index.html` refreshed so `REVIEW/` holds `three-sketch-foundation/`.
+2. `node tools/three-sketch/node/render-sketch.mjs <tmp>/smoke-polar/invalid.json --out-dir <tmp>/smoke-polar/invalid-out` (`"id": "../bad-traversal"`)
+   - Exited fail-closed with code `1` (`three-sketch: Validation failed: [{"field":"id","message":"must be a safe identifier..."}]`) and wrote zero files.
+
+## 4. Catalog, Immutability & PDDA Checks
+
+| Check | Command | Result |
+|---|---|---|
+| Offline lockfile policy | `pnpm install --offline --frozen-lockfile --ignore-scripts` | PASS (`lockfileVersion: '9.0'`) |
+| Catalog verifier | `node tools/catalog.mjs verify` | PASS (`{"valid": true, "errors": []}`) |
+| Immutable files diff | `git diff --stat origin/main...HEAD -- tools/render.mjs tools/request.mjs tools/catalog.mjs tools/catalog.sql tools/plugin-api.mjs tools/spike/assets.mjs Dockerfile test-budget.json` | PASS (empty diff) |
+| Repo-local PDDA | `./utils/pdda/pdda.sh run` | PASS (`0` errors, `0` warnings) |

@@ -4,7 +4,7 @@ source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/132
 title: "Three.js 3D camera & focal-length sketch integration for generative AI reference mockups"
 goal: "Deliver the Phase 1 offline Three.js 3D camera-sketch foundation under tools/three-sketch/ (pure-ESM 36x24mm camera & dolly-zoom core, allowlisted headless WebGL2 clay/flat-ID rasterizer, toolchain-tagged receipt, REVIEW/ publication, and standalone verify.mjs) without editing catalog-pinned files or inflating test-budget.json."
 owner: Antigravity
-status: "Active — Phase 1 plan QA dispositioned; implementing Phase 1"
+status: "Active — Phase 1 implemented & verified; Phases 2–3 deferred"
 created: 2026-12-10
 updated: 2026-12-11
 doc_type: feature
@@ -28,7 +28,7 @@ Capture and working plan for [#132](https://github.com/HiQS-Labs/XYZ-layout-engi
 
 | What was just completed | What's next |
 |---|---|
-| Completed 4-round Codex Plan QA (`relay-system/2026-12-10/gh132-plan-qa.md`) and incorporated the operator-authorized 1-clause `--out-dir` vs `REVIEW/<project>/` overlap guard on `--publish-review <project>`. | Implement `three@0.187.0` + `tools/three-sketch/` (`core/`, `node/`, `fixtures/`, `verify.mjs`), run `verify.mjs` + smoke check + `pnpm test` + `pdda.sh`, and run Codex Final QA. |
+| Phase 1 implemented under `tools/three-sketch/` (`camera-sketch.mjs`, `render-sketch.mjs`, `tabletop-{24,85}mm-dolly.json`, `verify.mjs`), smoke receipt recorded in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md`, and all local gates (`verify.mjs`, `pnpm test`, `catalog.mjs verify`, `pdda.sh run`) passing | Complete Step 8 Codex Final QA (`relay-system/2026-12-11/gh132-final-qa.md`) and publish Phase 1 PR (leaving #132 open for Phases 2–3) |
 
 ## Table of contents
 
@@ -177,11 +177,11 @@ Capture and working plan for [#132](https://github.com/HiQS-Labs/XYZ-layout-engi
 
 ### Phase 1 QA Gate
 - [x] Codex Plan QA (`relay-xyz`, `relay-system/2026-12-10/gh132-plan-qa.md`): Rounds 1–4 verified all analytic, WebGL2 linear flat-ID, and offline-closure contracts (`[Pass]`); operator authorized the 1-clause `--out-dir` vs `REVIEW/<project>/` overlap guard on Round 4's single remaining finding (`2026-12-11`) to proceed into Step 7 + Step 8 Codex Final QA.
-- [ ] `pnpm install --offline --frozen-lockfile --ignore-scripts` exits `0` with `lockfileVersion: '9.0'`.
-- [ ] `node tools/three-sketch/verify.mjs` exits `0` (all V1-V5 checks + red controls passing).
-- [ ] Smoke check recorded under `TESTS-RESULTS/2026-12-10+GH-132/smoke.md` and both `24mm` + `85mm` dolly-zoom plates published together to `REVIEW/three-sketch-foundation/` via `node tools/review.mjs`.
-- [ ] `pnpm test` (`4/4` canaries, `1/1` test files) and `utils/pdda/pdda.sh run` exit `0`.
-- [ ] Codex Final QA (`relay-xyz`) `STATUS: Approved`.
+- [x] `pnpm install --offline --frozen-lockfile --ignore-scripts` exits `0` with `lockfileVersion: '9.0'`.
+- [x] `node tools/three-sketch/verify.mjs` exits `0` (all V1-V5 checks + red controls passing).
+- [x] Smoke check recorded under `TESTS-RESULTS/2026-12-10+GH-132/smoke.md` and both `24mm` + `85mm` dolly-zoom plates published together to `REVIEW/three-sketch-foundation/` via `node tools/review.mjs`.
+- [x] `pnpm test` (`4/4` canaries, `1/1` test files) and `utils/pdda/pdda.sh run` exit `0`.
+- [ ] Codex Final QA (`relay-xyz`, `relay-system/2026-12-11/gh132-final-qa.md`) `STATUS: Approved` (verdict recorded in `relay-system/2026-12-11/gh132-final-qa.md` so the Codex approval commit remains the exact unedited PR head).
 
 ## Phase 2 — Capped Live A/B Gate, Provider Helpers & Studio Scrubber (Deferred)
 
