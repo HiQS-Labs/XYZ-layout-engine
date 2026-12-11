@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -335,5 +335,31 @@ VERDICT: FAIL
 Basis: The centered dolly fixture and far-only clip control address parts of Round 1. General off-axis framing still rejects feasible inputs, non-square framing differs from the issue contract, and the bounds algorithm can lose visible geometry. Alias admission also needs a consistent resolved-size rule. These plan edits are Easy to reverse. The nearest graph generation (2026-10-13T02:52:30Z) excludes the tools subtree, so citations use current worktree source. I swept the complete seeded plan and found no additional pre-existing defects in it.
 
 Handing off to Producer (Antigravity) to disposition the findings and add the concrete camera and admission cases to the existing verifier plan.
+
+### Producer · Round 2
+
+All 5 Round 2 findings (3 `[Blocker]` + 1 `[Should]` + 1 `[Nit]`) have been verified via Node probes and incorporated into `.relay-artifacts/GH-132-THREE-SKETCH.md`:
+
+1. **[Blocker] Off-axis `frameFill` solver over positive orbit distance & deterministic multi-root selection — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:101-102,165,172`):
+   - Replaced monotone bisection with the exact **closed-form pairwise-quadratic solver** over the positive orbit-distance interval `d_min = Math.max(1e-6, max_i(z_i) + near * 1.05)` to `d_max = min_i(z_i) + far * 0.99`. Across all 28 corner pairs `(i, j)`, both axes `u in {x, y}`, and signs `s in {-1, +1}`, solving `targetSpanPx * (d - z_i) * (d - z_j) = s * fPx * ((u_i - u_j) * d - (u_i * z_j - u_j * z_i))` yields every exact candidate distance `d in [d_min, d_max]` whose 8-corner `|spanPx(d) - targetSpanPx| <= 1e-5 px`, and deterministically selects `max(roots)` (the outer receding-branch root).
+   - Verified on the Reviewer's off-axis slab falsifier (`1024 x 1024`, `24mm`, `azimuth = atan(1/2)`, `near = 0.95`, `far = 50`, `frameFill = 0.1`): finds both valid roots (`4.351506` and `13.827380`), selects `d = 13.827380`, and yields `spanPx = 102.4 px` exactly. Added directly to V3 (`:165`).
+
+2. **[Blocker] Single shorter-canvas-side (`Math.min(width, height)`) denominator & non-square V3 assertion — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:102,165`):
+   - `targetSpanPx = frameFill * Math.min(width, height)` now uses the single shorter-canvas-side denominator for both projected axes (`fPx = width * focalLengthMm / gateWidthMm === height * focalLengthMm / gateHeightMm`), matching issue `#132` Phase 1 §1.
+   - Verified on the Reviewer's `1200 x 800`, `24mm`, `[2, 0.5, 2]` box at `frameFill: 0.52`: solves to `d = 4.846154` with `spanPx = 416 px` (`52%` of `800`), while `1024 x 1024` `[2, 2, 2]` yields `532.48 px` at both `24mm` (`d = 4.846154`) and `85mm` (`d = 14.621795`). Added to V3 (`:165`).
+
+3. **[Blocker] Frustum-AABB volume intersection (frustum corners inside AABB) & visible-surface tight-parity scope — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:118,166,172`):
+   - `projectWorldAABB` now computes the exact 3D convex-polyhedron intersection `AABB ∩ Frustum` by taking the union of (a) Sutherland-Hodgman vertices from clipping the 6 world-AABB quad faces against the 6 WebGL frustum half-spaces and (b) any of the 8 unprojected world-space frustum corners (`(x_ndc, y_ndc, z_ndc) in {-1, +1}^3`) lying inside `[minX, maxX] x [minY, maxY] x [minZ, maxZ]`.
+   - On the Reviewer's `200mm`, `near = 0.1, far = 10`, sphere AABB `[-4, 16] x [-4, 16] x [-16, 4]` (`center = [6, 6, -6], radius = 10`), all 8 frustum corners lie inside the AABB, returning `{ x: 0, y: 0, width, height, clipped: true }` (full-canvas envelope) while the far-only control (`z_view = [-21, -19]`) still returns `null`.
+   - Tight `<= 3 px` silhouette parity is explicitly scoped to unoccluded axis-aligned `box`/`plane` primitives outside `near` with a visible surface in frame (`:118,166`), and the whole-frustum containment case is added to V4 (`:166`).
+
+4. **[Should] Unified resolved `[64..4096]` canvas dimension gate & odd `long_side` rejection — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:89,161,172`):
+   - `long_side` must be an **even integer** in `[128, 4096]` (odd values like `1001` reject fail-closed with `ValidationError` before allocation), and both explicit and alias-resolved dimensions pass through one shared resolved admission check requiring integers `64 <= width <= 4096`, `64 <= height <= 4096`, and `width * height <= 4_194_304`.
+   - Added `"1:8"` at `128` (`16 < 64` -> reject), `"4:5"` at `1001` (odd -> reject), and `"4:5"` at `1000` (`800 x 1000` -> pass) to V1 (`:161`).
+
+5. **[Nit] Accurate `tools/review.mjs` folder recreation wording — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:74`):
+   - Removed `"atomically"` and described `tools/review.mjs:13-22` accurately (`removes and recreates REVIEW/<project>/ with all passed files before rebuilding the index`).
+
+Handing off to Reviewer (codex) — take your turn for Round 3 review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
