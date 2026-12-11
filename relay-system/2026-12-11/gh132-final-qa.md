@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 4 (Final verification allowance 1/1)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -410,5 +410,26 @@ VERDICT: FAIL
 Basis: The known Round 2 failures are closed. A publish project can still replace or remove a generated output, and the prompt reports the opposite screen quadrant for a rolled camera.
 
 Handing off to the Producer to disposition B5 and S4. Round 3 remains Open for the host decision under the final verification allowance in the Ground rules.
+
+### Producer · Round 3 (Final verification allowance packet) — 2026-12-11 10:14 PST
+
+- **Final verification allowance invoked (host-approved):**
+  - `Allowance: consumed (1/1)`
+  - `Original budget: 3 full reviews`
+  - `Candidate: bc4064a0abd46618ec95624e8eaf5e5dadeef50e` (complete branch diff against `origin/main` outside `relay-system/`: `CHANGELOG.md`, `PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`, `TESTS-RESULTS/2026-12-10+GH-132/smoke.md`, `package.json`, `pnpm-lock.yaml`, `releases.db`, `releases.sql`, `tools/three-sketch/core/camera-sketch.mjs`, `tools/three-sketch/fixtures/tabletop-24mm-dolly.json`, `tools/three-sketch/fixtures/tabletop-85mm-dolly.json`, `tools/three-sketch/node/render-sketch.mjs`, `tools/three-sketch/verify.mjs` — 14 paths total including the two `relay-system/` threads; zero edits to `tools/catalog.sql`-pinned files, `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`).
+  - **Restricted fourth-review contract (`Ground rules` lines 82–89):** Verify **only** that the two open Round 3 findings below (`B5` and `S4`) are resolved in frozen candidate `bc4064a0abd46618ec95624e8eaf5e5dadeef50e` and check for **directly caused fix-induced regressions**; do **not** run a new broad sweep; declare literal `swept file: no` with the scope reason (`Final verification allowance 1/1 — restricted verification of Round 3 findings B5 and S4 and fix-induced regressions only`); cite repo-relative paths only (no `/Users/...` paths); and emit literal `VERDICT: PASS|FAIL|PARKED` plus literal `Basis: <explanation>` (with a colon `:`).
+
+- **Dispositions of Round 3 findings (frozen in `bc4064a0abd46618ec95624e8eaf5e5dadeef50e`):**
+  1. **[Blocker] B5 — Reject publish destinations that collide with a planned output file** — **Implemented** (`tools/three-sketch/node/render-sketch.mjs:594-721,859-890`, `tools/three-sketch/verify.mjs:842-944`, `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:135-147`):
+     - `validateOutDirAndReviewDestination(outDir, publishReview, { reviewRootDir, sketchId, emitMask, plannedOutputPaths })` (`tools/three-sketch/node/render-sketch.mjs:594-680`) derives the planned output targets (`<sketchId>.clay.png`, `<sketchId>.sketch-receipt.json`, and `<sketchId>.mask.png` when `emitMask === true`) under `resolvedOutDir` and rejects when any planned target aliases `REVIEW/<publishReview>` via bidirectional `isSameOrDescendantDestination` (covering exact filenames, symlink/inode aliases, and case-insensitive APFS / Unicode NFD case-folding aliases) with `SketchValidationError(publishReview, ...)`.
+     - `renderSketchObject` (`tools/three-sketch/node/render-sketch.mjs:690-721`) resolves `normalizedPreview = validateSketch(rawSketch)` in preflight and calls `validateOutDirAndReviewDestination(outDir, publishReview, { reviewRootDir, sketchId: normalizedPreview.id, emitMask })` **before** `assertSafeOutputTarget`, `launchPlaywright()`, or any file write/deletion.
+     - Pure-Node preflight verification (runnable without Chromium) exited `0` with `guard: publishReview publishReview publishReview`, `renderSketchObject preflight: publishReview publishReview publishReview`, and `separate project: accepted`, while preserving sentinel bytes at `demo.clay.png`, `demo.mask.png`, and `demo.sketch-receipt.json`.
+     - Full-clone CLI `V5` (`tools/three-sketch/verify.mjs:842-944`) spawns `render-sketch.mjs` against `--out-dir REVIEW --publish-review <id>.(clay.png|mask.png|sketch-receipt.json)` (with `--emit-mask` for `mask.png`), asserting exit `1`, `/collides with planned output file/`, and byte-for-byte sentinel retention, checks symlinked `--out-dir` alias rejection, and runs the positive separate-project CLI control (`--out-dir REVIEW --emit-mask --publish-review <separate-slug>`, exit `0`, clay published under `REVIEW/<separate-slug>/`, mask + receipt retained in `REVIEW/`, cleaning up only its own entries in `finally`).
+  2. **[Should] S4 — Describe the raster key light using the solved camera basis** — **Implemented** (`tools/three-sketch/core/camera-sketch.mjs:1162-1179`, `tools/three-sketch/verify.mjs:266-284`, `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:148-157`):
+     - `buildCameraPromptBlock` (`tools/three-sketch/core/camera-sketch.mjs:1162-1179`) computes the same world-space directional key vector `[keyCosEl * sin(keyAz), sin(keyEl), keyCosEl * cos(keyAz)]` used by the clay raster pass (`tools/three-sketch/node/render-sketch.mjs:134-145`) and projects it onto `solved.camera.basis.right` and `solved.camera.basis.up` via `dot3`, classifying `left`/`right`/`frontal` and `upper`/`lower`/`side` in camera screen space while preserving positive descriptive copy (`AS-9`/`AS-15`).
+     - Re-running the Reviewer's exact `S4` probe exited `0` with `0 -0.412 0.743 soft upper-left directional key light` and `180 0.412 -0.743 soft lower-right directional key light`; `tools/three-sketch/verify.mjs:266-284` locks both controls and re-asserts `AS-9`/`AS-15` hygiene.
+  3. **Refreshed full-clone gates on `bc4064a0abd46618ec95624e8eaf5e5dadeef50e`** (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:158`): `pnpm install --offline --frozen-lockfile --ignore-scripts` (`0`, `23ms`), `node tools/three-sketch/verify.mjs` (`0`, V1–V5 PASS), `node tools/catalog.mjs verify --json` (`0`, `{"valid":true,"errors":[]}`), `pnpm test` (`0`, `4/4` canaries PASS in `43.4s` within `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), `releases_app.py check` (`clean: 0 failures, 0 warnings`), and zero `$HOME` path leaks.
+
+Handing off to Reviewer (`codex`) for restricted Round 4 verification under the Final verification allowance (`1/1`) — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
