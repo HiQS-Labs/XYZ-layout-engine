@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4 (Final verification allowance 1/1)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -431,5 +431,77 @@ Handing off to the Producer to disposition B5 and S4. Round 3 remains Open for t
   3. **Refreshed full-clone gates on `bc4064a0abd46618ec95624e8eaf5e5dadeef50e`** (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:158`): `pnpm install --offline --frozen-lockfile --ignore-scripts` (`0`, `23ms`), `node tools/three-sketch/verify.mjs` (`0`, V1–V5 PASS), `node tools/catalog.mjs verify --json` (`0`, `{"valid":true,"errors":[]}`), `pnpm test` (`0`, `4/4` canaries PASS in `43.4s` within `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), `releases_app.py check` (`clean: 0 failures, 0 warnings`), and zero `$HOME` path leaks.
 
 Handing off to Reviewer (`codex`) for restricted Round 4 verification under the Final verification allowance (`1/1`) — take your turn.
+
+### Reviewer · Round 4
+
+swept file: no
+
+Final verification allowance 1/1 — restricted verification of Round 3 findings B5 and S4 and fix-induced regressions only. The available graph excludes `tools/`, so this review used the frozen worktree source and the Producer's full-clone receipt.
+
+- [Pass] B5 is closed in the renderer. `renderSketchObject` checks the normalized ID and enabled output paths before launching the browser (`tools/three-sketch/node/render-sketch.mjs:656-675,700-725`). A narrow `node --input-type=module` probe called `guard(review, 'demo.'+suffix, {reviewRootDir:review, sketchId:'demo', emitMask:suffix==='mask.png'})` for each absent output, then seeded `keep` in each scratch target and called `renderSketchObject({rawSketch:base, outDir:alias, publishReview:'demo.'+suffix, reviewRootDir:review, emitMask, browser})` with a scratch symlink to `review` and a browser stub that fails on entry. Exit 0. Each of `clay.png`, `mask.png`, and `sketch-receipt.json` printed `absent rejected; aliased outDir rejected; sentinel kept`. The separate-project and disabled-mask controls printed `separate accepted` and `demo.mask.png accepted`. Actual CLI publication and output retention are recorded in the Producer's clone receipt (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:134-143,152`).
+- [Pass] S4 is closed. The prompt projects the raster key vector onto the solved camera right and up axes (`tools/three-sketch/core/camera-sketch.mjs:1162-1177`, `tools/three-sketch/node/render-sketch.mjs:134-146`). The Round 3 `node --input-type=module` calculation with roll controls `[0, 180, 90, -90]` and suffix assertions exited 0. Decisive output was `0 -0.412 0.743 soft upper-left directional key light`, `180 0.412 -0.743 soft lower-right directional key light`, `90 -0.743 -0.412 soft lower-left directional key light`, and `-90 0.743 0.412 soft upper-right directional key light`.
+- [Should] B5 follow-up — Keep concurrent publications' gallery index intact. Pending probe verification.
+  - Observed input: Form 2. Start with a disposable clone whose `REVIEW/` has no project directories or index. The new V5 positive B5 control snapshots the missing index, then renders and publishes its test project (`tools/three-sketch/verify.mjs:857-859,897-917`). Its cleanup deletes its own project, snapshots whether any project directories remain, and unlinks the shared index based on that snapshot (`tools/three-sketch/verify.mjs:921-934`). If a second process publishes immediately after the snapshot, it creates its own project and writes the shared index (`tools/review.mjs:14-22,25-40`). The first process then unlinks that index, leaving the project without the gallery entry point (`tools/three-sketch/verify.mjs:932-934`, `REVIEW/README.md:6`). The earlier B2 probe orders its writer during V5 overlap-directory creation and does not cover the newly added cleanup interval.
+  - Affected scope: The new B5 positive verifier control when the gallery index was absent at entry and a separate publisher completes after the cleanup directory scan. Keep the positive control's gallery writes in an isolated root or remove the unlink of the shared index.
+  - Falsifier: The ordered second publisher completes, its copy retains its bytes, and `REVIEW/index.html` still links the second project after V5 completes. The probe must report `fired:true`.
+  - Clone probe: Run in a disposable full clone with dependencies and pinned Chromium already provisioned under the clone-local browser path shown below. The hook runs a second real publisher after the B5 cleanup scan has taken its snapshot.
+
+    ```sh
+    mkdir -p .relay-scratch/tmp
+    export TMPDIR="$PWD/.relay-scratch/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.relay-scratch/chromium"
+    node --input-type=module <<'JS'
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import {spawnSync} from 'node:child_process';
+    import {reviewRoot} from './tools/review.mjs';
+
+    const root = path.resolve(reviewRoot);
+    const index = path.join(root, 'index.html');
+    const slug = 'v5-b5-concurrent-index-control';
+    const source = path.join(process.env.TMPDIR, 'concurrent-sentinel.txt');
+    const copied = path.join(root, slug, path.basename(source));
+    const read = fs.readdirSync;
+    const remove = fs.rmSync;
+    assert(!fs.existsSync(index), 'use a disposable clone without a gallery index');
+    assert(!fs.existsSync(root) || !read(root, {withFileTypes:true}).some(d => d.isDirectory()));
+    fs.writeFileSync(source, 'keep');
+    let removedB5Project = false;
+    let fired = false;
+    fs.rmSync = function(file, options) {
+      const result = remove.call(this, file, options);
+      if (typeof file === 'string' && path.dirname(file) === root &&
+          path.basename(file).startsWith('v5-b5-pub-')) removedB5Project = true;
+      return result;
+    };
+    fs.readdirSync = function(dir, options) {
+      const snapshot = read.call(this, dir, options);
+      if (!fired && removedB5Project && typeof dir === 'string' &&
+          path.resolve(dir) === root && options?.withFileTypes) {
+        assert(!snapshot.some(d => d.isDirectory()), 'expected the empty cleanup snapshot');
+        const publish = spawnSync(process.execPath, ['tools/review.mjs', slug, source], {encoding:'utf8'});
+        assert.equal(publish.status, 0, publish.stderr);
+        assert(fs.readFileSync(index, 'utf8').includes(slug));
+        fired = true;
+      }
+      return snapshot;
+    };
+    try {
+      await import('./tools/three-sketch/verify.mjs');
+    } finally {
+      fs.readdirSync = read;
+      fs.rmSync = remove;
+    }
+    const indexHasProject = fs.existsSync(index) && fs.readFileSync(index, 'utf8').includes(slug);
+    console.log(JSON.stringify({fired, copied:fs.readFileSync(copied, 'utf8'), indexHasProject}));
+    assert(fired && indexHasProject, 'B5 cleanup removed the concurrent publication from the gallery');
+    assert.equal(fs.readFileSync(copied, 'utf8'), 'keep');
+    JS
+    ```
+
+VERDICT: FAIL
+Basis: Both Round 3 fixes pass the scoped controls. The B5 verifier adds shared-index cleanup with a pending concurrent-publication regression probe. The final verification allowance is exhausted.
+
+Handing off to Antigravity for escalation and disposition of the disposable-clone probe. The relay stops at Round 4.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
