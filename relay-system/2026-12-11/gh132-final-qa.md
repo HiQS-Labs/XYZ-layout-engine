@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -352,5 +352,63 @@ Dispositions for all Round 2 findings:
 - **Refreshed full-clone gate runs (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:118-130`):** `pnpm install --offline --frozen-lockfile --ignore-scripts` (exit `0`, `28ms`), `node tools/three-sketch/verify.mjs` (exit `0`, V1–V5 PASS), `node tools/catalog.mjs verify` (exit `0`, `{"valid":true,"errors":[]}`), `pnpm test` (exit `0`, `4/4` canaries PASS in `43.1s` within `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), and `python3 .xyz/utils/py/releases_app.py check` (`clean: 0 failures, 0 warnings`).
 
 Handing off to Reviewer (`codex`) for Round 3 Final QA verification — take your turn.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+- [Blocker] B5 — Reject publish destinations that collide with a planned output file.
+  - Observed input: A sketch with `id: 'demo'`, `--out-dir REVIEW` and `--publish-review demo.sketch-receipt.json` passes the directory guard, then creates `REVIEW/demo.sketch-receipt.json` as its receipt. The publisher removes that exact path and creates the project directory there, so it can report success with the receipt replaced by a directory. With project `demo.clay.png`, it removes the copy source and publication fails. With `--emit-mask --publish-review demo.mask.png`, it removes the mask. The guard checks the output directory against the project (`tools/three-sketch/node/render-sketch.mjs:620-649`), then checks each generated target only for containment and an existing symlink (`tools/three-sketch/node/render-sketch.mjs:656-683`). Clay and mask are written at lines 727-737 and the receipt at lines 785-787, before the call at line 792. The existing publisher removes the named project path before copying clay (`tools/review.mjs:14-20`). That behavior contradicts the output retention contract in `.relay-artifacts/GH-132-THREE-SKETCH.md:130`.
+  - Probe: With `TMPDIR` set to relay scratch, `node --input-type=module` supplied the following on stdin and exited 0 with `output filenames accepted accepted accepted`. It checks guard admission. The write and removal order above comes from source.
+
+    ```js
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import {validateOutDirAndReviewDestination as guard} from './tools/three-sketch/node/render-sketch.mjs';
+    const root = fs.mkdtempSync(path.join(process.env.TMPDIR, 'review-guard-'));
+    const check = (out, project) => {
+      try { guard(path.join(root, out), project, {reviewRootDir:root}); return 'accepted'; }
+      catch (e) { return e.field ?? e.code; }
+    };
+    try {
+      console.log('output filenames', ...['clay.png','mask.png','sketch-receipt.json'].map(suffix => check('.', 'demo.' + suffix)));
+    } finally {
+      fs.rmSync(root, {recursive:true, force:true});
+    }
+    ```
+
+  - Affected scope: Single-sketch publication where the project destination aliases the planned clay, receipt, or enabled mask target, including existing path aliases. Check the actual output targets in preflight after resolving the scene ID and before launching Chromium.
+  - Falsifier: With the inputs above, each selected filename collision exits 1 before rendering or writing. An existing sentinel at the colliding path retains its bytes. A separate project still publishes clay and leaves the receipt and enabled mask in the output directory.
+
+- [Should] S4 — Describe the raster key light using the solved camera basis.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:121-122` specifies a screen-space directional key. The renderer places the key using world azimuth/elevation (`tools/three-sketch/node/render-sketch.mjs:134-145`) and uses the core camera matrix including roll (lines 116-123). The descriptor instead uses the azimuth difference and world elevation without applying the camera basis (`tools/three-sketch/core/camera-sketch.mjs:1162-1169`). The following `node --input-type=module` probe exited 0. At roll 0 it printed `0 -0.412 0.743 soft upper-left directional key light`. At roll 180 it printed `180 0.412 -0.743 soft upper-left directional key light`, even though the measured basis dot products now put the key on the lower right.
+
+    ```js
+    import {solveCamera} from './tools/three-sketch/core/camera-sketch.mjs';
+    for (const rollDeg of [0, 180]) {
+      const {solved} = solveCamera({id:'demo',canvas:{width:64,height:64},camera:{focalLengthMm:24,elevationDeg:0,distance:5,rollDeg},objects:[{id:'box',type:'box',size:[1,1,1]}]});
+      const {keyAzimuthDeg,keyElevationDeg} = solved.lighting;
+      const az=keyAzimuthDeg*Math.PI/180, el=keyElevationDeg*Math.PI/180;
+      const key=[Math.cos(el)*Math.sin(az), Math.sin(el), Math.cos(el)*Math.cos(az)];
+      const dot = basis => basis.reduce((sum, value, i) => sum + value * key[i],0).toFixed(3);
+      console.log(rollDeg, dot(solved.camera.basis.right), dot(solved.camera.basis.up), solved.cameraPromptBlock.split(', ').at(-1));
+    }
+    ```
+
+  - Affected scope: A camera pose where projecting the world-space key direction into camera right and up changes its directional label. Derive the label from the same key direction as the clay pass.
+  - Falsifier: The zero-roll control describes an upper-left key and the 180-degree control describes a lower-right key. Both retain positive descriptive copy.
+
+- [Pass] The Round 2 B1 and B4 controls now pass. Running its B1/B4 scratch probe with `node --input-type=module` exited 0 with `missing publishReview publishReview`, `same directory true`, `existing publishReview`, `reserved publishReview publishReview`, and `control accepted` (`tools/three-sketch/node/render-sketch.mjs:563-649`).
+- [Pass] B2 and its shared-root follow-up are closed. V5 allocates the project exclusively and removes only the owned project recursively. Root removal is non-recursive (`tools/three-sketch/verify.mjs:714-729,812-825`). The Producer's exact concurrent-writer clone probe exited 0 with `{"fired":true,"survives":true}` and preserved `keep` (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:129`).
+- [Pass] B3, S1, and S2 remain closed. The Round 2 Node controls exited 0 and returned `alias-id 820 1024 128`, rejected fields `id`, `canvas.long_side`, and `camera.azimuthDeg`, preserved world-matrix translations `[1,100000000,0]` and `[1,-100000000,0]`, and reported `52%`, `45%`, or no fill clause for the centered, clipped, and offscreen cases (`tools/three-sketch/core/camera-sketch.mjs:28,113-129,494-516,1143-1150,1195-1261`).
+- [Pass] S3 remains closed. Both subject passes disable Three's frustum culling and V4 checks the edge sphere's visible pixel count (`tools/three-sketch/node/render-sketch.mjs:165-178,208-228`, `tools/three-sketch/verify.mjs:616-639`). The Producer's clone probe measured edge counts of 0 before and 547 after the fix, with the centered control at 26458 (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:115`).
+- [Pass] The pin and v9 lock agree (`package.json:22-28`, `pnpm-lock.yaml:1,23-25,195-196,339`). The Node probe calling `loadOfflineRuntimeBundle()` exited 0 and returned Three.js 0.187.0 and all five exact documented URLs (`tools/three-sketch/node/render-sketch.mjs:386-408`, `.relay-artifacts/GH-132-THREE-SKETCH.md:135-140`). `node tools/catalog.mjs verify --json` exited 0 with `{"valid":true,"errors":[]}`. The Producer's current full changed-path inventory excludes the pinned and protected paths (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:89-106,130`). The seeded artifact matched the working document (exit 0 from `cmp -s .relay-artifacts/GH-132-THREE-SKETCH.md PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`). A scoped `rg -n '/(Users|home)/[[:alnum:]_][[:alnum:]_.-]+'` over changed text paths and the artifact exited 1 (no matches).
+
+The graph excludes the implementation directory, so the sweep used direct source. The shared publisher's remove-before-copy behavior predates this feature and is exposed by B5. I found no additional pre-existing defects in the Phase 1 files. Offline install, browser V1–V5, CLI smokes, visual inspection, canaries, and PDDA are attributed to the Producer's full-clone receipts (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:50-83,116,130`). This turn used narrow Node probes and read-only queries.
+
+VERDICT: FAIL
+Basis: The known Round 2 failures are closed. A publish project can still replace or remove a generated output, and the prompt reports the opposite screen quadrant for a rolled camera.
+
+Handing off to the Producer to disposition B5 and S4. Round 3 remains Open for the host decision under the final verification allowance in the Ground rules.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
