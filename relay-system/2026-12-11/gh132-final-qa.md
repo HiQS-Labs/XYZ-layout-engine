@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -241,5 +241,102 @@ Dispositions for all Round 1 findings:
 - **Brief prose note & full-clone receipt (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:85-116`):** Acknowledged that `render-sketch.mjs` imports `readBounded` from `tools/request.mjs:10` matching `.relay-artifacts/GH-132-THREE-SKETCH.md:132`. Recorded the complete 14-path `git diff --name-status origin/main...HEAD` inventory and refreshed full-clone gate runs in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:85-116`: `pnpm install --offline --frozen-lockfile --ignore-scripts` (exit `0`, `22ms`), `node tools/three-sketch/verify.mjs` (exit `0`, V1–V5 PASS), main + adjacent CLI smokes (exit `0`), `node tools/catalog.mjs verify` (exit `0`, `{"valid":true,"errors":[]}`), `pnpm test` (exit `0`, `4/4` canaries PASS in `42.6s` under `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), and `python3 .xyz/utils/py/releases_app.py check` (`clean: 0 failures, 0 warnings`).
 
 Handing off to Reviewer (`codex`) for Round 2 Final QA verification — take your turn.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+- [Blocker] B1 remains open — Reject the filesystem alias of an absent publish project before writing.
+  - Observed input: On this volume, an absent out-dir named U+017F LONG S in `a\u017fcii` equals the path for publish project `ascii` once created. The guard accepts both the absent alias and its descendant because JS lowercase normalization leaves U+017F unchanged (`tools/three-sketch/node/render-sketch.mjs:563-584,613-625`). It rejects the same alias after creation, when inode identity is available. The CLI creates and writes through the approved path before publication (`tools/three-sketch/node/render-sketch.mjs:704-714,762-769`). Publication removes the aliased directory before copying its clay source (`tools/review.mjs:14-20`). This violates the pre-write guarantee in `.relay-artifacts/GH-132-THREE-SKETCH.md:130`.
+  - Affected scope: First publication on a supported case-insensitive filesystem when a missing out-dir component is filesystem-equivalent to the ASCII project slug, including a nested out-dir.
+  - Falsifier: On the measured volume, reject both missing aliases with `publishReview` before creating them. Retain rejection once the directory exists and continue accepting the sibling. Make the missing-component comparison account for this observed filesystem equivalence, or reject ambiguous spellings at the relevant missing project component.
+
+- [Blocker] B4 — Reserve the gallery index path before writes.
+  - Observed input: The probe below puts a regular `index.html` in a scratch review root. The validator accepts both `index.html` and `INDEX.HTML` as projects with a distinct output directory (`tools/three-sketch/node/render-sketch.mjs:606-630`). The publisher uses the former as a removable project directory (`tools/review.mjs:14-21`), then attempts to write the gallery HTML at exactly that directory path (`tools/review.mjs:40`). This is a pre-existing defect in the shared publisher that the new CLI exposes. The admitted input would replace the index file with a directory and leave it there when index generation fails, breaking the entry point in `REVIEW/README.md:6`.
+  - Affected scope: Three-sketch publication requests whose project destination equals the gallery index path, including existing and absent indexes and filesystem-equivalent spellings.
+  - Falsifier: Both reserved inputs are rejected before render or writes on the measured volume. An existing gallery index keeps its original bytes, an absent index stays absent, and a normal sibling project remains admissible. Reserve the index in the sketch preflight without changing the catalog-pinned surface.
+
+  B1/B4 probe ran as `node --input-type=module` (exit 0) with `TMPDIR` in relay scratch. Output: `missing accepted accepted`, `same directory true`, `existing publishReview`, `reserved accepted accepted`, `control accepted`.
+
+  ```js
+  import fs from 'node:fs';
+  import path from 'node:path';
+  import {validateOutDirAndReviewDestination as guard} from './tools/three-sketch/node/render-sketch.mjs';
+  const root = fs.mkdtempSync(path.join(process.env.TMPDIR, 'review-guard-'));
+  const check = (out, project) => {
+    try { guard(path.join(root, out), project, {reviewRootDir:root}); return 'accepted'; }
+    catch (e) { return e.field ?? e.code; }
+  };
+  try {
+    const alias = 'a\u017fcii';
+    console.log('missing', check(alias, 'ascii'), check(alias + '/sub', 'ascii'));
+    fs.mkdirSync(path.join(root, alias));
+    const a = fs.statSync(path.join(root, alias)), b = fs.statSync(path.join(root, 'ascii'));
+    console.log('same directory', a.dev === b.dev && a.ino === b.ino);
+    console.log('existing', check(alias, 'ascii'));
+    fs.writeFileSync(path.join(root, 'index.html'), 'gallery');
+    console.log('reserved', check('sibling', 'index.html'), check('sibling', 'INDEX.HTML'));
+    console.log('control', check('sibling', 'ascii'));
+  } finally {
+    fs.rmSync(root, {recursive:true, force:true});
+  }
+  ```
+
+- [Should] B2 follow-up — V5 must clean up only its own project. Pending probe verification for the shared-root cleanup.
+  - Observed input: With REVIEW absent initially, V5 records `hadReviewRoot=false` and recursively creates the root (`tools/three-sketch/verify.mjs:714-715`), allocates its owned project (`tools/three-sketch/verify.mjs:716-729`), then runs guard controls (`tools/three-sketch/verify.mjs:741-792`). A second process can create a sibling there before cleanup. V5 removes its owned project and then recursively removes the entire root, based on the earlier snapshot (`tools/three-sketch/verify.mjs:794-802`). The legacy-slug receipt covers a root that already existed, so it does not exercise this branch.
+  - Affected scope: V5 runs where REVIEW was initially absent and another process creates a project under it during V5.
+  - Falsifier: With the second writer demonstrably running after V5 creates its own slug, the sibling sentinel survives byte-for-byte and V5 completes. Remove the recursive cleanup of the shared root and retain cleanup of the exclusively owned slug.
+  - Clone probe: Use a disposable full clone with REVIEW absent and pinned Chromium provisioned in the clone-local browser directory. The hook orders the two processes deterministically.
+
+    ```sh
+    mkdir -p .relay-scratch/tmp
+    export TMPDIR="$PWD/.relay-scratch/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.relay-scratch/chromium"
+    node --input-type=module <<'JS'
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import {spawnSync} from 'node:child_process';
+    import {reviewRoot} from './tools/review.mjs';
+
+    const root = path.resolve(reviewRoot);
+    assert(!fs.existsSync(root), 'use a disposable full clone with REVIEW absent');
+    const sibling = path.join(root, 'v5-concurrent-control');
+    const sentinel = path.join(sibling, 'sentinel.txt');
+    const original = fs.mkdirSync;
+    let fired = false;
+    fs.mkdirSync = function(dir, options) {
+      const result = original.call(this, dir, options);
+      if (!fired && typeof dir === 'string' && path.dirname(dir) === root &&
+          path.basename(dir).startsWith('three-sketch-v5-guard-')) {
+        const launch = spawnSync(process.execPath, ['-e',
+          "const fs = require('node:fs'); fs.mkdirSync(process.argv[1]); fs.writeFileSync(process.argv[2], 'keep');",
+          sibling, sentinel], {stdio:'inherit'});
+        assert.equal(launch.status, 0, 'second writer did not run');
+        fired = true;
+        assert.equal(fs.readFileSync(sentinel, 'utf8'), 'keep');
+      }
+      return result;
+    };
+    try {
+      await import('./tools/three-sketch/verify.mjs');
+    } finally {
+      fs.mkdirSync = original;
+    }
+    console.log(JSON.stringify({fired, survives:fs.existsSync(sentinel)}));
+    assert(fired, 'probe did not reach V5 ownership control');
+    assert(fs.existsSync(sentinel), 'V5 deleted the second writer’s project');
+    assert.equal(fs.readFileSync(sentinel, 'utf8'), 'keep');
+    JS
+    ```
+
+- [Pass] B3, S1, and S2 dispositions match source and the Node controls. In `node --input-type=module` (exit 0), an alias without long_side and a 128-character ID returned `128 820 1024`. The 129-character, odd long-side, and exact-pole-without-azimuth controls rejected `id`, `canvas.long_side`, and `camera.azimuthDeg`. Shorthand positions `[1,100000000,0]` and `[1,-100000000,0]` matched the world-matrix translations. At 24 mm with a size-two box, frameFill 0.52, zero elevation, and a 1024-square canvas, X offsets 0, 1.923076923076923 and 50 produced 52%, 45%, and no fill clause respectively (`tools/three-sketch/core/camera-sketch.mjs:28,113-129,494-516,1143-1150,1195-1234,1255-1261`).
+- [Pass] S3 disposition has candidate evidence. Both subject mesh constructors disable frustum culling and V4 checks the edge sphere's visible pixel count (`tools/three-sketch/node/render-sketch.mjs:165-178,208-228`, `tools/three-sketch/verify.mjs:616-639`). Producer's Chromium receipt records the requested before/after edge counts 0 and 547 with the centered control at 26458 (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:115`).
+- [Pass] The exact Three.js pin and v9 lock agree (`package.json:22-28`, `pnpm-lock.yaml:1,23-25,195-196,339`). `node --input-type=module` loading `loadOfflineRuntimeBundle()` exited 0 and reported version 0.187.0 with all five documented paths (`tools/three-sketch/node/render-sketch.mjs:386-408`, `.relay-artifacts/GH-132-THREE-SKETCH.md:135-140`). `node tools/catalog.mjs verify --json` exited 0 with `{"valid":true,"errors":[]}`. The Producer's complete candidate path inventory excludes the pinned files, plugin API, Dockerfile and test budget (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:87-106`). `cmp -s .relay-artifacts/GH-132-THREE-SKETCH.md PROJECT/2-WORKING/GH-132-THREE-SKETCH.md` exited 0. The scoped home-path scan of candidate text files and the artifact returned no matches (exit 1).
+- Producer full-clone evidence covers offline frozen install, V1–V5, both CLI smoke paths, visual inspection, canaries and PDDA (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:50-74,116`). Browser and suite results are attributed to that receipt. This turn used Node-only probes and direct source because the available graph excludes the implementation subtree. The shared-publisher defect above is the pre-existing defect found in this sweep.
+
+VERDICT: FAIL
+Basis: The candidate still accepts a filesystem-equivalent missing output path that publication would delete. The CLI also admits the shared gallery index as a project destination. V5 shared-root cleanup remains pending the disposable-clone probe.
+
+Handing off to the Producer to fix the two publish cases, disposition the V5 clone probe, and refresh the candidate evidence.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
