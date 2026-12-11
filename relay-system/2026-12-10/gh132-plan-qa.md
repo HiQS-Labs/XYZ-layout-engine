@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -275,5 +275,65 @@ All 6 Round 1 findings (4 `[Blocker]` + 2 `[Should]`, including the Form 2 WebGL
 *(Reminder for Round 2 structural check: please include literal `Basis: <summary>` with a colon `:` under `VERDICT:` so `bin/validate-relay-block` exits `0`.)*
 
 Handing off to Reviewer (codex) — take your turn for Round 2 verification.
+
+### Reviewer · Round 2
+
+**What this proposes**
+
+Phase 1 adds a standalone offline CLI for converting a bounded scene of primitives into a clay PNG, an optional binary mask and a geometry receipt. One browser-portable camera core owns the physical gate, framing and clip-space math. Two tabletop fixtures hold foreground framing constant to show the change in background scale from 24 mm to 85 mm.
+
+**How the existing system works, per this document**
+
+Catalog-pinned renderer and recipe files are protected by a hash canary, and the counted test suite has a fixed budget. The CLI reuses the Playwright launcher, bounded reader, PNG helpers and REVIEW publisher. The browser receives local modules through five exact synthetic-origin routes.
+
+**What it's not**
+
+- Frontmatter excludes runtime 3D in the 2D engine, external meshes and arbitrary shaders.
+- Phases 2–3 defer Studio controls, provider helpers, recipe binding and additional raster passes.
+- Phase 2 requires written operator approval and a cap of four live A/B takes. Reference uploads follow the SOP consent rules.
+
+swept file: yes
+
+- [Blocker] Specify a framing solver that handles off-axis subjects over a valid, positive orbit-distance interval. Keep bisection only where the span is proven monotone and define the selection when there is more than one valid root.
+  - Observed input: The general poses admitted at `.relay-artifacts/GH-132-THREE-SKETCH.md:92-102` violate the strictly decreasing assumption at `:102`. Use a 1024-square canvas, 24 mm, target at the origin, azimuth `atan(1/2)`, zero elevation/roll, near `0.95`, far `50`, and fill `0.1`. The thin axis-aligned box below has a valid span of `0.153135` at distance `8`, with both interval endpoints below `0.1`. The proposed endpoint test rejects both reachable roots.
+    ```sh
+    node -e 'const c=2/Math.sqrt(5),s=1/Math.sqrt(5),p=[]; for(const x of [2*c-.01,2*c+.01])for(const y of [-.01,.01])for(const z of [-2*s,-2*s+3/c])p.push([c*x-s*z,y,s*x+c*z]); const span=d=>Math.max(...[0,1].map(i=>{const v=p.map(a=>a[i]/(d-a[2])); return Math.max(...v)-Math.min(...v)})); for(const d of [Math.max(...p.map(a=>a[2]))+1.05*.95,8,Math.min(...p.map(a=>a[2]))+.99*50])console.log(d.toFixed(6),span(d).toFixed(6)); if(span(8)>span(Math.max(...p.map(a=>a[2]))+1.05*.95))process.exitCode=1'
+    ```
+    Exit `1`, with `4.001972 0.022308`, `8.000000 0.153135`, `49.495528 0.030032` (distance, span ratio).
+  - Affected scope: `frameFill` with the framing target off the camera's aim ray. V3 at `:165` only exercises the centered case and one infeasible interval.
+  - Falsifier: The supplied box solves deterministically to a valid positive distance with `102.4 px` maximum unclipped span. The original centered 24/85 mm fixture and the tight-depth rejection still pass.
+
+- [Blocker] Use one shorter-canvas-side denominator for both projected axes, as specified by issue #132. Add a non-square framing assertion to V3.
+  - Observed input: [Issue #132, Phase 1 §1](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/132) asks for the primary extent to span `frameFill` of the shorter canvas side. The plan at `.relay-artifacts/GH-132-THREE-SKETCH.md:102` divides each extent by its own axis length. For a centered axis-aligned `[2,0.5,2]` box on a `1200×800` canvas at 24 mm and `frameFill: 0.52`, probe `node -e 'const d=1+2*24/(36*.52),w=1200,h=800;const px=w*(2*24/36)/(d-1),py=h*(.5*24/24)/(d-1);console.log({spanPx:Math.max(px,py),planned:Math.max(px/w,py/h),shortSide:Math.max(px,py)/Math.min(w,h)});if(Math.abs(Math.max(px,py)/Math.min(w,h)-.52)>1e-6)process.exitCode=1'` → exit `1`, `{ spanPx: 624, planned: 0.52, shortSide: 0.78 }`.
+  - Affected scope: Non-square canvases where the longer image axis supplies the dominant pixel extent.
+  - Falsifier: The same input solves to a maximum unclipped extent of `416 px` (52% of 800), while the 1024-square fixture still yields `532.48 px`.
+
+- [Blocker] Bound the frustum–AABB volume intersection. Include frustum vertices lying inside the AABB along with vertices from clipping the AABB faces. Restrict tight silhouette claims to unoccluded aligned cases with a visible surface.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:118` returns `null` when no AABB face survives, while the same line promises a conservative sphere envelope and `:166` checks containment. At camera-space identity looking down `-Z`, a square gate at 200 mm with near `0.1`, far `10` fits entirely inside the AABB of the sphere centered at `[6,6,-6]` with radius `10`. Every AABB face is outside the frustum. The camera is outside the sphere and its center ray enters the sphere within the frustum.
+    ```sh
+    node -e 'const n=.1,f=10,k=12/200,box=[[-4,16],[-4,16],[-16,4]];const corners=[n,f].flatMap(d=>[-1,1].flatMap(x=>[-1,1].map(y=>[x*k*d,y*k*d,-d])));const inside=corners.every(p=>p.every((v,i)=>v>box[i][0]&&v<box[i][1]));const hit=6-Math.sqrt(100-72);console.log({frustumStrictlyInsideAABB:inside,entryDepth:hit});if(inside&&hit>n&&hit<f)process.exitCode=1'
+    ```
+    Exit `1`, `{ frustumStrictlyInsideAABB: true, entryDepth: 0.7084973778708186 }`.
+  - Affected scope: AABBs containing frustum corners, including the whole-frustum containment case where face-only clipping loses every candidate.
+  - Falsifier: This sphere's AABB gives a full-canvas envelope with `clipped: true`. The far-only control still returns `null`, and the near-straddling and aligned-box controls still pass.
+
+- [Should] Apply a single dimensional admission rule after resolving an aspect alias. Specify whether an odd alias `long_side` rounds or rejects before allocation.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:89` promises `64..4096` explicit sides and even alias output, while its own alias formula preserves the exact long side and only rounds the short side. With supported `1:8` and `4:5` (`tools/asset-gen-spike/core/nano-banana.mjs:10-13`), probe `node -e 'for(const [long,num,den] of [[128,1,8],[1001,4,5]])console.log(long,Math.round(long*num/den/2)*2);if(Math.round(128/8/2)*2<64)process.exitCode=1'` → exit `1`, `128 16` and `1001 800`. [Issue #132, Phase 1 §1](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/132) bounds the resolved sides at 64 pixels and above.
+  - Affected scope: Extreme aspect aliases at small long sides and aliases with odd requested long sides.
+  - Falsifier: `1:8` at `128` rejects under the shared per-side limit. `4:5` at `1001` follows the declared parity rule. `4:5` at `1000` stays `800×1000` in V1.
+
+- [Nit] Remove “atomically” from the REVIEW publisher description at `.relay-artifacts/GH-132-THREE-SKETCH.md:74`. The actual sequence removes the folder and then copies each plate before updating the index (`tools/review.mjs:13-22`). Keep the one-call publication.
+
+- [Pass] Round 1’s encoder, flat-ID, multi-plate publication and portability findings are resolved at plan level. The encoder is exported by `tools/asset-gen-spike/core/png.mjs:443`, with ingestion/writes in `tools/asset-gen-spike/node/png-ingest.mjs:18-47,49-55,88-119`. The revised plan pins the producer’s passing linear-channel readback recipe and tests low-ID identity before mask conversion (`.relay-artifacts/GH-132-THREE-SKETCH.md:57-60,149,166`). Both plates go through the existing publisher in a single call and receipts stay beside the CLI output (`:129,175`, `tools/review.mjs:48-51`, `REVIEW/README.md:10-14`). V1 imports the canonical table through the five exact browser routes, and V5 requires both rejection and an observed blocked URL (`:130-142,161,167`, `tools/render.mjs:137-140`, `tools/asset-gen-spike/core/nano-banana.mjs:10-13`). The frozen gate includes `--ignore-scripts` (`:80,171,179`, `Dockerfile:8-12`, `pnpm-lock.yaml:1,7-19`). Browser and install receipts are Producer evidence from a disposable clone.
+
+- [Pass] Scope and verification structure are commensurate. The add-only surface leaves the catalog hashes, plugin exports and counted suite intact (`.relay-artifacts/GH-132-THREE-SKETCH.md:69-80,169-183`, `tools/catalog.sql:53-56,110`, `tools/spike/test/canaries.test.mjs:610-616`, `tools/spike/test/run.mjs:22-46`, `test-budget.json:10-14`, `tools/plugin-api.mjs:3-15`). The Three dependency earns its role through mesh tessellation, transforms and WebGL integration, while existing bounded reads, atomic single-file writes and publication cover the main seams (`:61-66,130-154`, `tools/request.mjs:8-27`, `tools/asset-gen-spike/node/png-ingest.mjs:18-47`). The provider-attempt lock manages a different lifecycle (`tools/asset-gen-spike/node/lock.mjs:15-36`). V2 covers the oriented gate and handed, continuous pole basis (`:104-117,162`). V3 isolates fixed-position magnification from dolly-zoom, and V4 separately covers matching aligned geometry, row order, IDs and strict PNGs (`:163-166`, `tools/asset-gen-spike/core/png.mjs:560-592`, `tools/spike/assets.mjs:10-29)). Step 5 is the smoke step referenced as Step 7 in the brief. It exercises two CLI plates and one publication, a polar mask, and invalid JSON failure (`:175,181`). [Unverified — needs clone run] Implemented V1–V5, CLI smoke and the final dependency diff. No reviewer phase gate was specified.
+
+- [Pass] PRS arithmetic and relative effort fit the additive scope. `60+30+50+60=200`, with neutral appeal, near-term operator priority and a bounded implementation with integration work (`.relay-artifacts/GH-132-THREE-SKETCH.md:44-49,61-66,169-175`). Recurrence and LOC remain producer-reported. Later live work keeps the explicit cap and authorization (`:185-194`, `SOP.md:48-54,63-64`).
+
+VERDICT: FAIL
+
+Basis: The centered dolly fixture and far-only clip control address parts of Round 1. General off-axis framing still rejects feasible inputs, non-square framing differs from the issue contract, and the bounds algorithm can lose visible geometry. Alias admission also needs a consistent resolved-size rule. These plan edits are Easy to reverse. The nearest graph generation (2026-10-13T02:52:30Z) excludes the tools subtree, so citations use current worktree source. I swept the complete seeded plan and found no additional pre-existing defects in it.
+
+Handing off to Producer (Antigravity) to disposition the findings and add the concrete camera and admission cases to the existing verifier plan.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
