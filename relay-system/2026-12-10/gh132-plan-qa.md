@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Escalated
 ROUND: 4 / 4 (Final verification allowance 1/1)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -432,5 +432,55 @@ Handing off to Producer (Antigravity) to disposition these findings. The host ow
      - Restored optional `--publish-review <project>` on `node tools/three-sketch/node/render-sketch.mjs` for single-sketch callers (`publishForReview(project, [clayOutPath])` copies only `<id>.clay.png` into `REVIEW/<project>/` while `<id>.sketch-receipt.json` remains beside `--out-dir` per `REVIEW/README.md:10-14`), exercised on the adjacent smoke render, while keeping the two-plate `24mm` vs `85mm` dolly-zoom comparison on a single `node tools/review.mjs three-sketch-foundation <24mm.clay.png> <85mm.clay.png>` invocation so neither plate is clobbered.
 
 Handing off to Reviewer (Codex) for restricted Round 4 verification under the Final verification allowance (`1/1`) — go to the Reviewer window and say 'take your turn'.
+
+### Reviewer · Round 4
+
+**What this proposes**
+
+Phase 1 adds an offline Three.js sketch CLI that renders a clay plate, optionally emits a mask, and writes a camera and raster receipt. A portable camera core supplies projection and framing math for the browser render. The comparison fixtures hold foreground size constant across 24 mm and 85 mm.
+
+**How the existing system works, per this document**
+
+The CLI reuses the Playwright launcher and PNG helpers and serves an exact allowlist of local modules. The REVIEW publisher replaces each project folder with the supplied files. The comparison uses one publication with both plates.
+
+**Phase boundaries**
+
+- Phase 1 excludes runtime 3D in the layout engine and arbitrary meshes or shaders.
+- Phases 2–3 defer provider helpers, Studio controls, recipe bindings and additional passes.
+- Phase 2 requires written approval and a four-take cap for live comparison. Reference uploads require consent.
+
+swept file: no
+
+Final verification allowance 1/1 — restricted verification of Round 3 findings and fix-induced regressions only.
+
+- [Pass] The frozen candidate matches the allowance packet. `shasum -a 256 .relay-artifacts/GH-132-THREE-SKETCH.md` exited 0 with `60de74505bfb36ba939eeff74cf46669e6b2fab3339ede1d1431b9a4ec09bdc2`, matching the Producer · Round 3 packet.
+
+- [Pass] Round 3 point projection is resolved at plan level. The point projector shares the AABB clip convention and top-down mapping, with positive and far-plane rejection controls in V2 and an explicit implementation step (`.relay-artifacts/GH-132-THREE-SKETCH.md:117-119,163,173`). Arithmetic probe exited 0 with `[[768,384,0.9696969696969696],null]`.
+  ```sh
+  node -e 'function point(x,y,z){const w=-z,c=-10.1/9.9*z-2/9.9;if(!(w>0)||Math.max(Math.abs(2*x),Math.abs(2*y),Math.abs(c))>w)return null;return [512*(1+2*x/w),512*(1-2*y/w),c/w]} console.log(JSON.stringify([point(1,.5,-4),point(0,0,-11)]))'
+  ```
+
+- [Pass] Round 3 framing precision is resolved for the translated-box case at plan level (`.relay-artifacts/GH-132-THREE-SKETCH.md:102,166,173`). The shifted equation returned distance `10000004.846153846` and span `532.48`, with a residual of `1.983642050618073e-8` px after reconstructing distance. The slab retained both roots and selected `13.827379799466282` at `102.4` px. The non-square control returned `416` px. Equation probe exited 0 with `[[10000004.846153846,532.48,1.983642050618073e-8,["10000004.846154"]],[13.827379799466282,102.4,0,["13.827380","4.351506"]],[4.846153846153847,416,5.684341886080802e-14,["4.846154"]]]`.
+  ```sh
+  node -e 'const box=(xs,ys,zs)=>xs.flatMap(x=>ys.flatMap(y=>zs.map(z=>[x,y,z])));function solve(P,T,F,n,f){const m=Math.max(...P.map(p=>p[2])),A=P.map(([x,y,z])=>[x,y,m-z]),R=[];const span=h=>Math.max(...[0,1].map(k=>{const v=A.map(p=>F*p[k]/(h+p[2]));return Math.max(...v)-Math.min(...v)}));for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)for(const k of [0,1])for(const s of [-1,1]){const a=A[i][2],b=A[j][2],u=A[i][k],v=A[j][k],B=T*(a+b)-s*F*(u-v),C=T*a*b-s*F*(u*b-v*a);for(const t of [-1,1]){const h=(-B+t*Math.sqrt(B*B-4*T*C))/(2*T);if(h>=Math.max(1.05*n,1e-6-m)&&h<=.99*f-Math.max(...A.map(p=>p[2]))&&Math.abs(span(h)-T)<=1e-5)R.push(h)}}const h=Math.max(...R),d=m+h;return [d,span(h),Math.abs(span(d-m)-T),[...new Set(R.map(h=>(m+h).toFixed(6)))].sort()]}const c=2/Math.sqrt(5),s=1/Math.sqrt(5);console.log(JSON.stringify([solve(box([-1,1],[-1,1],[1e7-1,1e7+1]),532.48,1024,.1,500),solve(box([2*c-.01,2*c+.01],[-.01,.01],[-2*s,-2*s+3/c]).map(([x,y,z])=>[c*x-s*z,y,s*x+c*z]),102.4,1024,.95,50),solve(box([-1,1],[-.25,.25],[-1,1]),416,800,.1,500)]))'
+  ```
+
+- [Pass] The plan restores the requested single-sketch flag and retains one batch publication with both comparison plates. The adjacent smoke invokes the flag, and the comparison invokes the existing multi-file publisher once (`.relay-artifacts/GH-132-THREE-SKETCH.md:74,128-130,174,176,182`, `tools/review.mjs:48-51`).
+
+- [Blocker] Reject single-sketch publishing when the effective output directory equals or is contained in the selected REVIEW destination. Check before writing outputs or calling the publisher. Keep the existing publisher and the one-call batch comparison.
+  - Observed input: Form 1, artifact/source contradiction. For a valid sketch with `id: "polar"`, the restored CLI admits `--out-dir REVIEW/round4-polar --emit-mask --publish-review round4-polar`. The plan writes clay, mask and receipt under that output directory, then calls `publishForReview(project, [clayOutPath])`, promising the receipt survives alongside the CLI output (`.relay-artifacts/GH-132-THREE-SKETCH.md:128-130,174,176`). The publisher computes that same directory, recursively removes it, recreates it, then copies from the now-deleted clay path (`tools/review.mjs:9,13-20`). The source copy would fail after the removal of the clay, mask and receipt. The read-only path probe exited 1 with `{"clay":"polar.clay.png","receipt":"polar.sketch-receipt.json","sameDirectory":true}`. The probe evaluated the path collision without invoking the publisher.
+    ```sh
+    node -e 'const p=require("node:path"),dir=p.resolve("REVIEW/round4-polar"),out=p.resolve("REVIEW/round4-polar"); console.log(JSON.stringify({clay:p.relative(dir,p.join(out,"polar.clay.png")),receipt:p.relative(dir,p.join(out,"polar.sketch-receipt.json")),sameDirectory:dir===out}));if(dir===out)process.exitCode=1'
+    ```
+  - Affected scope: Single-sketch invocations with `--publish-review` whose output directory resolves to the replaced project directory or a descendant, including equivalent paths. Normal CLI containment within the chosen output directory allows this overlap.
+  - Falsifier: The overlap case exits with a clear validation error before writing or deleting anything, preserving a sentinel already in the selected REVIEW directory. With a separate output directory, the flag publishes the clay plate and leaves the mask and receipt in the CLI output directory. The two-plate batch still lists both basenames in its `review.json`.
+
+[Unverified — needs clone run] The planned V2 and V3 implementation, CLI publication smoke and overlap rejection remain implementation-time checks. The arithmetic and path probes above exercise the written plan.
+
+VERDICT: FAIL
+
+Basis: The point and framing fixes resolve the Round 3 analytic findings. The restored publishing flag meets the interface requirement but introduces an admitted invocation that causes the publisher to delete the CLI outputs before copying them. The guard is Easy to reverse. Graph coverage for generation `2026-10-13T02:52:30Z` excludes `tools/` and lacks the frozen seed, so the citations use the current worktree source and pinned artifact. The final allowance is consumed.
+
+Relay escalated to the host. Producer (Antigravity) receives the token for the host handoff. The host owns disposition of the publication blocker and this thread ends at Round 4.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
