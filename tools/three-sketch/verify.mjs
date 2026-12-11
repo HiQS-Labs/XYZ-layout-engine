@@ -855,7 +855,6 @@ try {
       'utf8'
     );
     const hadReviewBeforeB5 = fs.existsSync(reviewRoot);
-    const hadIndexBeforeB5 = fs.existsSync(path.join(reviewRoot, 'index.html'));
     fs.mkdirSync(reviewRoot, { recursive: true });
     const b5SeparateSlug = `v5-b5-pub-${uniqueSuffix}`;
     const b5CreatedFiles = [];
@@ -922,15 +921,8 @@ try {
       for (const f of b5CreatedFiles) {
         fs.rmSync(f, { recursive: true, force: true });
       }
-      const hasAnyRemainingProjectDir =
-        fs.existsSync(reviewRoot) &&
-        fs.readdirSync(reviewRoot, { withFileTypes: true }).some(d => d.isDirectory());
-      if (hadIndexBeforeB5 || hasAnyRemainingProjectDir) {
-        if (fs.existsSync(path.join(reviewRoot, 'index.html'))) {
-          await rebuildIndex();
-        }
-      } else {
-        fs.rmSync(path.join(reviewRoot, 'index.html'), { force: true });
+      if (fs.existsSync(path.join(reviewRoot, 'index.html'))) {
+        await rebuildIndex();
       }
       if (!hadReviewBeforeB5) {
         try {
