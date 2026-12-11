@@ -29,6 +29,7 @@ import {
 
 import {
   createOfflineSketchContext,
+  validateOutDirAndReviewDestination,
   renderSketchObject,
   renderSketchFile
 } from './node/render-sketch.mjs';
@@ -75,6 +76,8 @@ try {
         objects: [{ id: 'cube', type: 'box', size: [1, 1, 1] }]
       });
       const ok45 = core.validateSketch(mk({ aspect_ratio: '4:5', long_side: 1000 })).canvas;
+      const ok45Default = core.validateSketch(mk({ aspect_ratio: '4:5' })).canvas;
+      const okId128 = core.validateSketch({ ...mk({ width: 256, height: 256 }), id: 'a'.repeat(128) }).id;
       const expectReject = fn => {
         try {
           fn();
@@ -85,6 +88,9 @@ try {
       };
       return {
         ok45,
+        ok45Default,
+        okId128Len: okId128.length,
+        rejectsId129: expectReject(() => core.validateSketch({ ...mk({ width: 256, height: 256 }), id: 'a'.repeat(129) })),
         rejects1to8At128: expectReject(() => core.validateSketch(mk({ aspect_ratio: '1:8', long_side: 128 }))),
         rejectsOddLongSide: expectReject(() => core.validateSketch(mk({ aspect_ratio: '1:1', long_side: 1001 }))),
         rejectsBadAlias: expectReject(() => core.validateSketch(mk({ aspect_ratio: '7:5', long_side: 1000 }))),
@@ -93,6 +99,10 @@ try {
     });
     assert.equal(browserV1.ok45.width, 800);
     assert.equal(browserV1.ok45.height, 1000);
+    assert.equal(browserV1.ok45Default.width, 820, 'Omitted long_side on 4:5 must default to 820x1024');
+    assert.equal(browserV1.ok45Default.height, 1024, 'Omitted long_side on 4:5 must default to 820x1024');
+    assert.equal(browserV1.okId128Len, 128, '128-character safe scene ID must pass');
+    assert.equal(browserV1.rejectsId129, true, '129-character scene ID must fail closed');
     assert.equal(browserV1.rejects1to8At128, true, '1:8 at long_side 128 (16x128) must fail shared >=64 gate');
     assert.equal(browserV1.rejectsOddLongSide, true, 'odd long_side 1001 must fail closed');
     assert.equal(browserV1.rejectsBadAlias, true, 'non-canonical aspect_ratio must fail closed');
@@ -200,6 +210,58 @@ try {
   assert(Math.abs(ptIn.y - 384) < 1e-9, `Expected py=384, got ${ptIn.y}`);
   assert.equal(projectWorldPoint([0, 0, -11], v2Identity), null, 'Point beyond far=10 must return null');
   assert.equal(projectWorldPoint([0, 0, 0.5], v2Identity), null, 'Point behind camera must return null');
+
+  // Near-polar shorthand position preservation (upper & lower pole mirrors) + exact-pole azimuth requirement
+  for (const signY of [1, -1]) {
+    const nearPoleSolved = solveCamera({
+      id: `near-pole-${signY > 0 ? 'up' : 'down'}`,
+      canvas: { width: 64, height: 64 },
+      camera: { focalLengthMm: 24, position: [1, signY * 1e8, 0] },
+      objects: [{ id: 'box', type: 'box', size: [1, 1, 1] }]
+    }).solved;
+    assert.deepEqual(nearPoleSolved.camera.position, [1, signY * 1e8, 0], 'Shorthand near-pole horizontal offset must survive');
+    assert.deepEqual(
+      Array.from(nearPoleSolved.matrices.cameraWorldMatrix.slice(12, 15)),
+      [1, signY * 1e8, 0],
+      'cameraWorldMatrix translation must preserve near-pole horizontal offset'
+    );
+  }
+  assert.throws(
+    () =>
+      solveCamera({
+        id: 'exact-pole-missing-az',
+        canvas: { width: 64, height: 64 },
+        camera: { focalLengthMm: 24, position: [0, 1e8, 0] },
+        objects: [{ id: 'box', type: 'box', size: [1, 1, 1] }]
+      }),
+    SketchValidationError
+  );
+
+  // Prompt fill clause derived from target on-canvas projection (offscreen omitted, partial clipped uses on-canvas span)
+  const offscreenPrompt = solveCamera({
+    id: 'offscreen-fill',
+    canvas: { width: 1024, height: 1024 },
+    camera: { focalLengthMm: 24, elevationDeg: 0, frameFill: 0.52 },
+    objects: [{ id: 'box', type: 'box', size: [2, 2, 2], position: [50, 0, 0] }]
+  }).solved;
+  assert.equal(offscreenPrompt.analyticBounds.box, null);
+  assert(!/filling \d+% of frame/.test(offscreenPrompt.cameraPromptBlock), `Offscreen target must omit fill clause: ${offscreenPrompt.cameraPromptBlock}`);
+
+  const clippedPrompt = solveCamera({
+    id: 'clipped-fill',
+    canvas: { width: 1024, height: 1024 },
+    camera: { focalLengthMm: 24, elevationDeg: 0, distance: 4.846153846153846, target: [0, 0, 0] },
+    objects: [{ id: 'box', type: 'box', size: [2, 0.8, 2], position: [1.923076923076923, 0, 0] }]
+  }).solved;
+  assert(clippedPrompt.analyticBounds.box && clippedPrompt.analyticBounds.box.clipped === true);
+  const expectedClipPct = Math.max(
+    1,
+    Math.round((Math.max(clippedPrompt.analyticBounds.box.width, clippedPrompt.analyticBounds.box.height) / 1024) * 100)
+  );
+  assert(
+    clippedPrompt.cameraPromptBlock.includes(`filling ${expectedClipPct}% of frame`),
+    `Partially clipped target must report on-canvas fill (${expectedClipPct}%): ${clippedPrompt.cameraPromptBlock}`
+  );
 
   // AS-9 / AS-15 prompt hygiene check
   const forbiddenPromptRe = /\b(8k|4k|photorealistic|masterpiece|award-winning|ultra-detailed|no|not|without|clay|wireframe|untextured|blockout)\b/i;
@@ -551,7 +613,30 @@ try {
     orientDecoded.data[lrOff + 2] > 180 && orientDecoded.data[lrOff] < 80,
     'Lower-right clay pixel must be blue (rows unflipped)'
   );
-  console.log('✓ V4 passed: frustum-AABB volume union, low-ID survival, row unflipping, and pure-binary mask verified.');
+  // Composed non-uniform ancestor scale + rotated descendant near frustum edge must not be culled
+  const shearEdge = await renderSketchObject({
+    rawSketch: {
+      id: 'v4-shear-edge',
+      canvas: { width: 256, height: 256 },
+      ground: { enabled: false },
+      camera: { focalLengthMm: 24, elevationDeg: 0, distance: 5 },
+      objects: [
+        {
+          id: 'g',
+          type: 'group',
+          position: [12, 0, 0],
+          scale: [10, 1, 1],
+          children: [{ id: 's', type: 'sphere', radius: 1, rotationDeg: [0, 0, 45] }]
+        }
+      ]
+    },
+    browser
+  });
+  assert(
+    (shearEdge.receipt.raster.objectBounds.s?.visiblePixels ?? 0) > 0,
+    'Visible edge sphere under composed non-uniform scale + rotation must not be culled'
+  );
+  console.log('✓ V4 passed: frustum-AABB volume union, low-ID survival, row unflipping, composed-transform culling safety, and pure-binary mask verified.');
 
   console.log('=== V5: Fail-Closed Security, REVIEW/<project>/ Overlap Guard & .invalid Abort Red Control ===');
   const validBase = () => ({
@@ -622,16 +707,66 @@ try {
     SketchValidationError
   );
 
-  // REVIEW/<project>/ overlap guard falsifier (preserves pre-existing sentinel file before writing or deleting)
-  const overlapSlug = 'three-sketch-verify-overlap-guard';
-  const overlapReviewDir = path.join(reviewRoot, overlapSlug);
-  const sentinelPath = path.join(overlapReviewDir, 'sentinel.txt');
+  // REVIEW/<project>/ overlap guard falsifier:
+  // 1) Exclusively allocate a unique project slug (never clobbering any pre-existing REVIEW/* folder)
+  // 2) Reject exact, nested, existing case-aliased, and absent case-aliased --out-dir overlaps before mkdir/write
+  // 3) Accept a distinct sibling directory
   const hadReviewRoot = fs.existsSync(reviewRoot);
-  fs.mkdirSync(overlapReviewDir, { recursive: true });
+  fs.mkdirSync(reviewRoot, { recursive: true });
+  const uniqueSuffix = `${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const overlapSlug = `three-sketch-v5-guard-${uniqueSuffix}`;
+  const overlapReviewDir = path.join(reviewRoot, overlapSlug);
+  const absentSlug = `three-sketch-v5-absent-${uniqueSuffix}`;
+  const absentReviewDir = path.join(reviewRoot, absentSlug);
+  const siblingOutDir = path.join(tmpDir, `sibling-${uniqueSuffix}`);
+  let ownsOverlapDir = false;
+
+  fs.mkdirSync(overlapReviewDir, { recursive: false });
+  ownsOverlapDir = true;
+  const sentinelPath = path.join(overlapReviewDir, 'sentinel.txt');
+  const siblingFilePath = path.join(overlapReviewDir, 'sibling.txt');
   fs.writeFileSync(sentinelPath, 'keep-me-intact\n', 'utf8');
+  fs.writeFileSync(siblingFilePath, 'keep-sibling-intact\n', 'utf8');
+
+  // Detect whether reviewRoot is on a case-insensitive filesystem
+  let reviewFsCaseInsensitive = false;
   try {
+    reviewFsCaseInsensitive =
+      fs.statSync(overlapReviewDir).ino === fs.statSync(path.join(reviewRoot, overlapSlug.toUpperCase())).ino;
+  } catch {
+    reviewFsCaseInsensitive = false;
+  }
+
+  try {
+    // Separate sibling directory must be accepted
+    assert.doesNotThrow(() => validateOutDirAndReviewDestination(siblingOutDir, overlapSlug));
+
+    // Absent case-aliased project must be rejected before CLI creates it (on case-insensitive volumes)
+    if (reviewFsCaseInsensitive) {
+      assert.throws(
+        () => validateOutDirAndReviewDestination(absentReviewDir, absentSlug.toUpperCase()),
+        SketchValidationError
+      );
+      assert.throws(
+        () => validateOutDirAndReviewDestination(path.join(absentReviewDir, 'nested'), absentSlug.toUpperCase()),
+        SketchValidationError
+      );
+    }
+
     const fixturePath = path.join(__dirname, 'fixtures/tabletop-24mm-dolly.json');
-    for (const collidingOutDir of [overlapReviewDir, path.join(overlapReviewDir, 'nested')]) {
+    const cliCases = [
+      { out: overlapReviewDir, slug: overlapSlug },
+      { out: path.join(overlapReviewDir, 'nested'), slug: overlapSlug }
+    ];
+    if (reviewFsCaseInsensitive) {
+      cliCases.push(
+        { out: overlapReviewDir, slug: overlapSlug.toUpperCase() },
+        { out: path.join(reviewRoot, overlapSlug.toUpperCase(), 'nested'), slug: overlapSlug },
+        { out: absentReviewDir, slug: absentSlug.toUpperCase() }
+      );
+    }
+
+    for (const { out: collidingOutDir, slug } of cliCases) {
       const cliRun = child_process.spawnSync(
         process.execPath,
         [
@@ -641,13 +776,15 @@ try {
           collidingOutDir,
           '--emit-mask',
           '--publish-review',
-          overlapSlug
+          slug
         ],
         { cwd: REPO_ROOT, encoding: 'utf8' }
       );
-      assert.equal(cliRun.status, 1, `Expected overlap CLI exit 1 for ${collidingOutDir}, got ${cliRun.status}`);
-      assert.match(cliRun.stderr, /REVIEW\/three-sketch-verify-overlap-guard/);
+      assert.equal(cliRun.status, 1, `Expected overlap CLI exit 1 for ${collidingOutDir} vs ${slug}, got ${cliRun.status}`);
+      assert.match(cliRun.stderr, /equals or is contained in REVIEW\//);
       assert.equal(fs.readFileSync(sentinelPath, 'utf8'), 'keep-me-intact\n', 'Sentinel file must remain intact');
+      assert.equal(fs.readFileSync(siblingFilePath, 'utf8'), 'keep-sibling-intact\n', 'Sibling file must remain intact');
+      assert.equal(fs.existsSync(absentReviewDir), false, 'Absent case-aliased directory must not be created');
       assert.equal(
         fs.existsSync(path.join(collidingOutDir, 'tabletop-24mm-dolly.clay.png')),
         false,
@@ -655,7 +792,9 @@ try {
       );
     }
   } finally {
-    fs.rmSync(overlapReviewDir, { recursive: true, force: true });
+    if (ownsOverlapDir) {
+      fs.rmSync(overlapReviewDir, { recursive: true, force: true });
+    }
     if (hadReviewRoot) {
       await rebuildIndex();
     } else {

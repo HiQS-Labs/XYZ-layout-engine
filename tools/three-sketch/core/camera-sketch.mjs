@@ -25,7 +25,7 @@ export const LIMITS = Object.freeze({
   maxFrameFill: 0.95
 });
 
-const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
@@ -59,7 +59,7 @@ function assertAllowedKeys(obj, allowedSet, field) {
 
 function validateSafeId(id, field) {
   if (typeof id !== 'string' || !ID_RE.test(id) || id.includes('..')) {
-    fail(field, 'must be a safe identifier matching /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/ without ".."');
+    fail(field, 'must be a safe identifier matching /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/ without ".."');
   }
   return id;
 }
@@ -116,7 +116,7 @@ function validateCanvas(rawCanvas) {
     if (typeof aspectRatio !== 'string' || !ASPECT_RATIOS.includes(aspectRatio)) {
       fail('canvas.aspect_ratio', `must be one of canonical ASPECT_RATIOS (${ASPECT_RATIOS.join(', ')})`);
     }
-    longSide = rawCanvas.long_side;
+    longSide = rawCanvas.long_side === undefined ? 1024 : rawCanvas.long_side;
     if (
       !Number.isInteger(longSide) ||
       longSide % 2 !== 0 ||
@@ -513,7 +513,7 @@ function validateCamera(rawCamera, nodeMap, firstObjectId) {
         fail('camera.azimuthDeg', 'azimuthDeg cannot be combined with non-polar camera.position');
       }
       azimuthDeg = Math.atan2(dx, dz) * RAD2DEG;
-      elevationDeg = Math.asin(Math.max(-1, Math.min(1, dy / distance))) * RAD2DEG;
+      elevationDeg = Math.atan2(dy, horiz) * RAD2DEG;
     }
     return {
       mode: 'position',
@@ -522,6 +522,7 @@ function validateCamera(rawCamera, nodeMap, firstObjectId) {
       far,
       rollDeg,
       target,
+      position: [position[0], position[1], position[2]],
       azimuthDeg,
       elevationDeg,
       distance,
@@ -1140,12 +1141,10 @@ export function buildCameraPromptBlock(solved) {
   const lensPhrase = `${fLabel}mm ${sensor.lensCategory} 35mm-equivalent lens, ${perspectiveByCategory[sensor.lensCategory]}`;
 
   const shortSide = Math.min(canvas.width, canvas.height);
-  let fillRatio = camera.frameFill;
-  if (fillRatio === null) {
-    const targetBox = analyticBounds[camera.framingTargetId];
-    if (targetBox) {
-      fillRatio = Math.min(1, Math.max(targetBox.width, targetBox.height) / shortSide);
-    }
+  const targetBox = analyticBounds[camera.framingTargetId];
+  let fillRatio = null;
+  if (targetBox && targetBox.width > 0 && targetBox.height > 0) {
+    fillRatio = Math.min(1, Math.max(targetBox.width, targetBox.height) / shortSide);
   }
   const fillPct = fillRatio !== null ? Math.max(1, Math.round(fillRatio * 100)) : null;
   const fillPhrase = fillPct !== null ? `primary subject filling ${fillPct}% of frame` : null;
@@ -1192,7 +1191,47 @@ export function solveCamera(sketchOrRaw) {
   const { width, height } = sketch.canvas;
   const cam = sketch.camera;
   const sensor = computeSensorGate(width, height, cam.focalLengthMm);
-  const basis = computeCameraBasis(cam.azimuthDeg, cam.elevationDeg, cam.rollDeg);
+  let basis;
+  if (cam.mode === 'position' && Array.isArray(cam.position)) {
+    const dx = cam.position[0] - cam.target[0];
+    const dy = cam.position[1] - cam.target[1];
+    const dz = cam.position[2] - cam.target[2];
+    const dist = Math.hypot(dx, dy, dz);
+    const horiz = Math.hypot(dx, dz);
+    if (horiz >= 1e-6) {
+      const forward = [dx / dist, dy / dist, dz / dist];
+      const right0 = [dz / horiz, 0, -dx / horiz];
+      const up0 = [
+        forward[1] * right0[2] - forward[2] * right0[1],
+        forward[2] * right0[0] - forward[0] * right0[2],
+        forward[0] * right0[1] - forward[1] * right0[0]
+      ];
+      if (Math.abs(cam.rollDeg) < 1e-12) {
+        basis = { right: right0, up: up0, forward };
+      } else {
+        const roll = cam.rollDeg * DEG2RAD;
+        const cr = Math.cos(roll);
+        const sr = Math.sin(roll);
+        basis = {
+          right: [
+            right0[0] * cr - up0[0] * sr,
+            right0[1] * cr - up0[1] * sr,
+            right0[2] * cr - up0[2] * sr
+          ],
+          up: [
+            right0[0] * sr + up0[0] * cr,
+            right0[1] * sr + up0[1] * cr,
+            right0[2] * sr + up0[2] * cr
+          ],
+          forward
+        };
+      }
+    } else {
+      basis = computeCameraBasis(cam.azimuthDeg, cam.elevationDeg, cam.rollDeg);
+    }
+  } else {
+    basis = computeCameraBasis(cam.azimuthDeg, cam.elevationDeg, cam.rollDeg);
+  }
   const worldAabbs = collectNodeWorldAabbs(sketch.objects);
 
   let distance = cam.distance;
@@ -1213,11 +1252,13 @@ export function solveCamera(sketchOrRaw) {
     distance = frameFillDetails.distance;
   }
 
-  const position = [
-    cam.target[0] + distance * basis.forward[0],
-    cam.target[1] + distance * basis.forward[1],
-    cam.target[2] + distance * basis.forward[2]
-  ];
+  const position = cam.mode === 'position' && Array.isArray(cam.position)
+    ? [cam.position[0], cam.position[1], cam.position[2]]
+    : [
+        cam.target[0] + distance * basis.forward[0],
+        cam.target[1] + distance * basis.forward[1],
+        cam.target[2] + distance * basis.forward[2]
+      ];
 
   const matrices = buildViewAndProjectionMatrices({
     position,

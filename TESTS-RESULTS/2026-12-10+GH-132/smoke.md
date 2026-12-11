@@ -81,3 +81,36 @@ Commands:
 | Catalog verifier | `node tools/catalog.mjs verify` | PASS (`{"valid": true, "errors": []}`) |
 | Immutable files diff | `git diff --stat origin/main...HEAD -- tools/render.mjs tools/request.mjs tools/catalog.mjs tools/catalog.sql tools/plugin-api.mjs tools/spike/assets.mjs Dockerfile test-budget.json` | PASS (empty diff) |
 | Repo-local PDDA | `./utils/pdda/pdda.sh run` | PASS (`0` errors, `0` warnings) |
+
+## 5. Final QA Round 2 Refreshed Full-Clone Receipt (`B1–B3`, `S1–S3` & Complete Changed-Path Inventory)
+
+### 5a. Complete Base-to-Candidate Changed-Path List (`git diff --name-status origin/main...HEAD`)
+
+```text
+M	CHANGELOG.md
+A	PROJECT/2-WORKING/GH-132-THREE-SKETCH.md
+A	TESTS-RESULTS/2026-12-10+GH-132/smoke.md
+M	package.json
+M	pnpm-lock.yaml
+A	relay-system/2026-12-10/gh132-plan-qa.md
+A	relay-system/2026-12-11/gh132-final-qa.md
+M	releases.db
+M	releases.sql
+A	tools/three-sketch/core/camera-sketch.mjs
+A	tools/three-sketch/fixtures/tabletop-24mm-dolly.json
+A	tools/three-sketch/fixtures/tabletop-85mm-dolly.json
+A	tools/three-sketch/node/render-sketch.mjs
+A	tools/three-sketch/verify.mjs
+```
+
+Zero other files differ from `origin/main`.
+
+### 5b. Round 2 Probe & Verifier Additions (`B1–B3`, `S1–S3`)
+
+- **B1 (`validateOutDirAndReviewDestination` directory identity & case-insensitive missing-component check):** Resolves existing ancestor `(dev, ino)` chains (handling symlinks, dangling symlinks, and existing case aliases) and normalizes missing trailing segments according to the measured case-sensitivity of the target volume (`isDirectoryCaseInsensitive`). Verified: absent case alias `REVIEW/relay-qa-case-missing` vs `RELAY-QA-CASE-MISSING` and nested `REVIEW/relay-qa-case-missing/sub` reject before `mkdir`/write; existing case alias preserves sentinel bytes; sibling `REVIEW/other-sibling` accepts.
+- **B2 (Exclusively owned unique V5 project slug):** `verify.mjs` allocates `three-sketch-v5-guard-<pid>-<ts>-<rand>` with `fs.mkdirSync(..., { recursive: false })` and removes only its owned slug in `finally`. Pre-seeding `REVIEW/three-sketch-verify-overlap-guard/{sentinel.txt,sibling.txt}` before running `node tools/three-sketch/verify.mjs` preserved both files byte-for-byte.
+- **B3 (Omitted `aspect_ratio` `long_side` default `1024` & `1..128` safe scene IDs):** `{ aspect_ratio: "4:5" }` resolves to `820 x 1024`; `128`-character safe ID passes; `129`-character ID fails closed; explicit odd `long_side: 1001` fails closed.
+- **S1 (On-canvas prompt fill derivation):** `buildCameraPromptBlock` derives `fillPct` strictly from `analyticBounds[framingTargetId]` (`width > 0 && height > 0`), omitting the fill clause when the target projects off-canvas (`position: [50, 0, 0]` -> no fill clause), reporting on-canvas span when partially clipped, and preserving `primary subject filling 52% of frame` on centered dolly-zoom fixtures.
+- **S2 (Near-polar shorthand `position` horizontal-offset preservation):** Uses `Math.atan2(dy, horiz)` and direct `(dx, dy, dz)` basis + exact `cam.position` translation in `solveCamera`, preserving `[1, 100000000, 0]` and `[1, -100000000, 0]` in both `solved.camera.position` and `cameraWorldMatrix[12..14]`, while exact pole `[0, 100000000, 0]` without `azimuthDeg` still rejects.
+- **S3 (Composed non-uniform ancestor scale + rotated child culling safety):** Live Chromium `shear-probe` reproduced `{"edgePixels":0,"centerPixels":26458}` under Three.js's default bounding-sphere heuristic (`frustumCulled: true`) while core `analyticBounds.s` reported `width: 42.67, height: 128`. Setting `mesh.frustumCulled = false` on all bounded scene meshes in Pass 1 and Pass 2 yields `{"edgePixels":547,"centerPixels":26458}` (covered in `verify.mjs` V4).
+- **Refreshed full-clone gate timings:** `pnpm install --offline --frozen-lockfile --ignore-scripts` (`0`, `22ms`), `node tools/three-sketch/verify.mjs` (`0`, V1–V5 PASS), main + adjacent CLI smokes (`0`, `REVIEW/three-sketch-foundation/review.json` intact), `node tools/catalog.mjs verify` (`0`, `{"valid": true, "errors": []}`), `pnpm test` (`0`, `4/4` canaries PASS in `42.6s` within `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), and `releases_app.py check` (`clean: 0 failures, 0 warnings`).

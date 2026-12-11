@@ -158,6 +158,7 @@ window.__renderThreeSketch = async function renderThreeSketch(payload) {
     groundMesh.position.set(tx, solved.ground.y, tz);
     groundMesh.updateMatrix();
     groundMesh.updateMatrixWorld(true);
+    groundMesh.frustumCulled = false;
     clayScene.add(groundMesh);
   }
 
@@ -173,6 +174,7 @@ window.__renderThreeSketch = async function renderThreeSketch(payload) {
     mesh.matrixWorldAutoUpdate = false;
     mesh.matrix.fromArray(prim.worldMatrix);
     mesh.matrixWorld.fromArray(prim.worldMatrix);
+    mesh.frustumCulled = false;
     clayScene.add(mesh);
   }
 
@@ -222,6 +224,7 @@ window.__renderThreeSketch = async function renderThreeSketch(payload) {
     mesh.matrixWorldAutoUpdate = false;
     mesh.matrix.fromArray(prim.worldMatrix);
     mesh.matrixWorld.fromArray(prim.worldMatrix);
+    mesh.frustumCulled = false;
     idScene.add(mesh);
   }
 
@@ -447,7 +450,141 @@ export async function createOfflineSketchContext(browser, { width = 1024, height
   };
 }
 
-export function validateOutDirAndReviewDestination(outDir, publishReview = null) {
+function splitExistingAndMissing(targetPath) {
+  let cur = path.resolve(targetPath);
+  const missing = [];
+  let symlinkHops = 0;
+
+  while (true) {
+    let lst = null;
+    try {
+      lst = fs.lstatSync(cur);
+    } catch {
+      lst = null;
+    }
+
+    if (lst !== null) {
+      if (lst.isSymbolicLink()) {
+        if (fs.existsSync(cur)) {
+          const realBase = fs.realpathSync(cur);
+          const baseStat = fs.statSync(realBase);
+          return { realBase, baseStat, missing };
+        }
+        if (++symlinkHops > 16) {
+          throw new SketchValidationError('outDir', `too many symbolic link levels while resolving: ${targetPath}`);
+        }
+        const linkTarget = fs.readlinkSync(cur);
+        cur = path.resolve(path.dirname(cur), linkTarget);
+        continue;
+      }
+      const realBase = fs.realpathSync(cur);
+      const baseStat = fs.statSync(realBase);
+      return { realBase, baseStat, missing };
+    }
+
+    const parent = path.dirname(cur);
+    if (parent === cur) {
+      const baseStat = fs.statSync(cur);
+      return { realBase: cur, baseStat, missing };
+    }
+    missing.unshift(path.basename(cur));
+    cur = parent;
+  }
+}
+
+function toggleCasedName(name) {
+  const lower = name.toLowerCase();
+  const upper = name.toUpperCase();
+  if (lower === upper) return null;
+  return name === lower ? upper : lower;
+}
+
+function isDirectoryCaseInsensitive(existingDir, dirStat = fs.statSync(existingDir)) {
+  const targetDev = dirStat.dev;
+  let cur = existingDir;
+  while (true) {
+    let curSt;
+    try {
+      curSt = fs.statSync(cur);
+    } catch {
+      break;
+    }
+    if (curSt.dev !== targetDev) break;
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    const toggled = toggleCasedName(path.basename(cur));
+    if (toggled !== null) {
+      try {
+        const altSt = fs.statSync(path.join(parent, toggled));
+        return altSt.dev === curSt.dev && altSt.ino === curSt.ino;
+      } catch {
+        return false;
+      }
+    }
+    cur = parent;
+  }
+  try {
+    for (const entry of fs.readdirSync(existingDir)) {
+      const toggled = toggleCasedName(entry);
+      if (toggled !== null) {
+        try {
+          const st1 = fs.statSync(path.join(existingDir, entry));
+          const st2 = fs.statSync(path.join(existingDir, toggled));
+          return st1.dev === st2.dev && st1.ino === st2.ino;
+        } catch {
+          return false;
+        }
+      }
+    }
+  } catch {
+    // ignore unreadable directory
+  }
+  return process.platform === 'darwin' || process.platform === 'win32';
+}
+
+function existingHasAncestorInode(startRealDir, targetStat) {
+  let cur = startRealDir;
+  while (true) {
+    let st;
+    try {
+      st = fs.statSync(cur);
+    } catch {
+      return false;
+    }
+    if (st.dev === targetStat.dev && st.ino === targetStat.ino) {
+      return true;
+    }
+    const parent = path.dirname(cur);
+    if (parent === cur) return false;
+    cur = parent;
+  }
+}
+
+function isSameOrDescendantDestination(candidatePath, containerPath) {
+  const cand = splitExistingAndMissing(candidatePath);
+  const cont = splitExistingAndMissing(containerPath);
+
+  if (cont.missing.length === 0) {
+    return existingHasAncestorInode(cand.realBase, cont.baseStat);
+  }
+
+  if (cand.baseStat.dev !== cont.baseStat.dev || cand.baseStat.ino !== cont.baseStat.ino) {
+    return false;
+  }
+  if (cand.missing.length < cont.missing.length) {
+    return false;
+  }
+  const caseInsensitive = isDirectoryCaseInsensitive(cont.realBase, cont.baseStat);
+  const norm = seg => (caseInsensitive ? seg.normalize('NFC').toLowerCase() : seg);
+  for (let i = 0; i < cont.missing.length; i++) {
+    if (norm(cand.missing[i]) !== norm(cont.missing[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function validateOutDirAndReviewDestination(outDir, publishReview = null, { reviewRootDir = reviewRoot } = {}) {
   if (typeof outDir !== 'string' || !outDir.trim()) {
     throw new SketchValidationError('outDir', '--out-dir requires a non-empty directory path');
   }
@@ -473,14 +610,15 @@ export function validateOutDirAndReviewDestination(outDir, publishReview = null)
         `review project name ${JSON.stringify(publishReview)} must match /^[a-z0-9][a-z0-9._-]*$/i without ".."`
       );
     }
-    const rawReviewProjectDir = path.join(reviewRoot, publishReview);
-    const resolvedReviewRoot = resolveThroughExistingAncestor(reviewRoot);
+    const rawReviewProjectDir = path.join(reviewRootDir, publishReview);
+    const resolvedReviewRoot = resolveThroughExistingAncestor(reviewRootDir);
     const lexicalReviewProjectDir = path.join(resolvedReviewRoot, publishReview);
     const resolvedReviewProjectDir = resolveThroughExistingAncestor(rawReviewProjectDir);
 
     if (
       within(lexicalReviewProjectDir, resolvedOutDir) ||
-      within(resolvedReviewProjectDir, resolvedOutDir)
+      within(resolvedReviewProjectDir, resolvedOutDir) ||
+      isSameOrDescendantDestination(absOutDir, rawReviewProjectDir)
     ) {
       throw new SketchValidationError(
         'publishReview',
