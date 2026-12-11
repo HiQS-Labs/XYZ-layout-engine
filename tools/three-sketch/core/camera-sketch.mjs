@@ -1159,14 +1159,22 @@ export function buildCameraPromptBlock(solved) {
     else horizonPhrase = 'horizon near bottom edge';
   }
 
-  const relKeyAz = wrap180(lighting.keyAzimuthDeg - camera.azimuthDeg);
-  const horizDir = relKeyAz < -20 ? 'left' : relKeyAz > 20 ? 'right' : 'frontal';
-  const vertDir = lighting.keyElevationDeg >= 25
-    ? 'upper'
-    : lighting.keyElevationDeg <= -10
-      ? 'low'
-      : 'side';
-  const lightPhrase = `soft ${vertDir}-${horizDir} directional key light`;
+  const keyAz = lighting.keyAzimuthDeg * DEG2RAD;
+  const keyEl = lighting.keyElevationDeg * DEG2RAD;
+  const keyCosEl = Math.abs(lighting.keyElevationDeg) === 90 ? 0 : Math.cos(keyEl);
+  const keyDirWorld = [
+    keyCosEl * Math.sin(keyAz),
+    Math.sin(keyEl),
+    keyCosEl * Math.cos(keyAz)
+  ];
+  const keyRight = dot3(camera.basis.right, keyDirWorld);
+  const keyUp = dot3(camera.basis.up, keyDirWorld);
+  const horizDir = keyRight < -0.2 ? 'left' : keyRight > 0.2 ? 'right' : 'frontal';
+  const vertDir = keyUp > 0.2 ? 'upper' : keyUp < -0.2 ? 'lower' : 'side';
+  const lightDirLabel = vertDir === 'side' && horizDir === 'frontal'
+    ? 'frontal'
+    : `${vertDir}-${horizDir}`;
+  const lightPhrase = `soft ${lightDirLabel} directional key light`;
 
   return [anglePhrase, lensPhrase, fillPhrase, horizonPhrase, lightPhrase]
     .filter(Boolean)

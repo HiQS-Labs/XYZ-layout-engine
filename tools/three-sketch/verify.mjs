@@ -263,9 +263,24 @@ try {
     `Partially clipped target must report on-canvas fill (${expectedClipPct}%): ${clippedPrompt.cameraPromptBlock}`
   );
 
-  // AS-9 / AS-15 prompt hygiene check
+  // AS-9 / AS-15 prompt hygiene + screen-space rolled camera key-light projection (roll 0 -> upper-left, roll 180 -> lower-right)
   const forbiddenPromptRe = /\b(8k|4k|photorealistic|masterpiece|award-winning|ultra-detailed|no|not|without|clay|wireframe|untextured|blockout)\b/i;
+  const roll0Light = solveCamera({
+    id: 'roll-0-light',
+    canvas: { width: 64, height: 64 },
+    camera: { focalLengthMm: 24, elevationDeg: 0, distance: 5, rollDeg: 0 },
+    objects: [{ id: 'box', type: 'box', size: [1, 1, 1] }]
+  }).solved.cameraPromptBlock;
+  const roll180Light = solveCamera({
+    id: 'roll-180-light',
+    canvas: { width: 64, height: 64 },
+    camera: { focalLengthMm: 24, elevationDeg: 0, distance: 5, rollDeg: 180 },
+    objects: [{ id: 'box', type: 'box', size: [1, 1, 1] }]
+  }).solved.cameraPromptBlock;
+  assert(roll0Light.includes('soft upper-left directional key light'), `Expected roll 0 upper-left key: ${roll0Light}`);
+  assert(roll180Light.includes('soft lower-right directional key light'), `Expected roll 180 lower-right key: ${roll180Light}`);
   assert(!forbiddenPromptRe.test(v2Identity.cameraPromptBlock), `Prompt violated AS-9/AS-15: ${v2Identity.cameraPromptBlock}`);
+  assert(!forbiddenPromptRe.test(roll180Light), `Rolled prompt violated AS-9/AS-15: ${roll180Light}`);
   console.log('✓ V2 passed: sensor gate, pole continuity, point projection, and prompt rules verified.');
 
   console.log('=== V3: Two-Shot 24mm vs 85mm Optical Proof & Closed-Form frameFill Controls ===');
@@ -820,6 +835,109 @@ try {
         fs.rmdirSync(reviewRoot);
       } catch {
         // Leave shared reviewRoot untouched if another writer created sibling entries during V5
+      }
+    }
+  }
+
+  // Planned output filename collision check (B5): --out-dir REVIEW with --publish-review <id>.(clay.png|mask.png|sketch-receipt.json)
+  {
+    const b5SketchId = `v5-b5-${uniqueSuffix}`;
+    const b5SketchPath = path.join(tmpDir, `${b5SketchId}.json`);
+    fs.writeFileSync(
+      b5SketchPath,
+      JSON.stringify({
+        id: b5SketchId,
+        canvas: { width: 128, height: 128 },
+        ground: { enabled: false },
+        camera: { focalLengthMm: 35, distance: 4 },
+        objects: [{ id: 'cube', type: 'box', size: [1, 1, 1] }]
+      }),
+      'utf8'
+    );
+    const hadReviewBeforeB5 = fs.existsSync(reviewRoot);
+    const hadIndexBeforeB5 = fs.existsSync(path.join(reviewRoot, 'index.html'));
+    fs.mkdirSync(reviewRoot, { recursive: true });
+    const b5SeparateSlug = `v5-b5-pub-${uniqueSuffix}`;
+    const b5CreatedFiles = [];
+    const symlinkToReview = path.join(tmpDir, `review-alias-${uniqueSuffix}`);
+    fs.symlinkSync(reviewRoot, symlinkToReview);
+    try {
+      assert.throws(
+        () => validateOutDirAndReviewDestination(symlinkToReview, `${b5SketchId}.sketch-receipt.json`, {
+          sketchId: b5SketchId,
+          emitMask: false
+        }),
+        SketchValidationError
+      );
+      for (const suffix of ['clay.png', 'mask.png', 'sketch-receipt.json']) {
+        const collidingProject = `${b5SketchId}.${suffix}`;
+        const sentinelTarget = path.join(reviewRoot, collidingProject);
+        fs.writeFileSync(sentinelTarget, `sentinel-${suffix}\n`, 'utf8');
+        b5CreatedFiles.push(sentinelTarget);
+        const args = [
+          path.join(__dirname, 'node/render-sketch.mjs'),
+          b5SketchPath,
+          '--out-dir',
+          reviewRoot,
+          ...(suffix === 'mask.png' ? ['--emit-mask'] : []),
+          '--publish-review',
+          collidingProject
+        ];
+        const run = child_process.spawnSync(process.execPath, args, { cwd: REPO_ROOT, encoding: 'utf8' });
+        assert.equal(run.status, 1, `Expected CLI exit 1 for colliding output target ${collidingProject}, got ${run.status}`);
+        assert.match(run.stderr, /collides with planned output file/);
+        assert.equal(
+          fs.readFileSync(sentinelTarget, 'utf8'),
+          `sentinel-${suffix}\n`,
+          `Sentinel at ${collidingProject} must retain its bytes`
+        );
+        fs.rmSync(sentinelTarget, { force: true });
+      }
+
+      // Positive control: separate project with --out-dir REVIEW and --emit-mask publishes clay and retains receipt + mask
+      const posRun = child_process.spawnSync(
+        process.execPath,
+        [
+          path.join(__dirname, 'node/render-sketch.mjs'),
+          b5SketchPath,
+          '--out-dir',
+          reviewRoot,
+          '--emit-mask',
+          '--publish-review',
+          b5SeparateSlug
+        ],
+        { cwd: REPO_ROOT, encoding: 'utf8' }
+      );
+      b5CreatedFiles.push(
+        path.join(reviewRoot, `${b5SketchId}.clay.png`),
+        path.join(reviewRoot, `${b5SketchId}.mask.png`),
+        path.join(reviewRoot, `${b5SketchId}.sketch-receipt.json`),
+        path.join(reviewRoot, b5SeparateSlug)
+      );
+      assert.equal(posRun.status, 0, `Positive separate-project control failed: ${posRun.stderr}`);
+      assert(fs.statSync(path.join(reviewRoot, b5SeparateSlug, `${b5SketchId}.clay.png`)).isFile());
+      assert(fs.statSync(path.join(reviewRoot, `${b5SketchId}.mask.png`)).isFile());
+      assert(fs.statSync(path.join(reviewRoot, `${b5SketchId}.sketch-receipt.json`)).isFile());
+    } finally {
+      for (const f of b5CreatedFiles) {
+        fs.rmSync(f, { recursive: true, force: true });
+      }
+      const hasAnyRemainingProjectDir =
+        fs.existsSync(reviewRoot) &&
+        fs.readdirSync(reviewRoot, { withFileTypes: true }).some(d => d.isDirectory());
+      if (hadIndexBeforeB5 || hasAnyRemainingProjectDir) {
+        if (fs.existsSync(path.join(reviewRoot, 'index.html'))) {
+          await rebuildIndex();
+        }
+      } else {
+        fs.rmSync(path.join(reviewRoot, 'index.html'), { force: true });
+      }
+      if (!hadReviewBeforeB5) {
+        try {
+          fs.rmdirSync(reviewRoot);
+        } catch {
+          // Leave shared reviewRoot intact if another writer populated it concurrently
+        }
       }
     }
   }

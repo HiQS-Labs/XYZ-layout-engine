@@ -591,7 +591,11 @@ function isSameOrDescendantDestination(candidatePath, containerPath) {
   return true;
 }
 
-export function validateOutDirAndReviewDestination(outDir, publishReview = null, { reviewRootDir = reviewRoot } = {}) {
+export function validateOutDirAndReviewDestination(
+  outDir,
+  publishReview = null,
+  { reviewRootDir = reviewRoot, sketchId = null, emitMask = false, plannedOutputPaths = [] } = {}
+) {
   if (typeof outDir !== 'string' || !outDir.trim()) {
     throw new SketchValidationError('outDir', '--out-dir requires a non-empty directory path');
   }
@@ -648,6 +652,27 @@ export function validateOutDirAndReviewDestination(outDir, publishReview = null,
         `--out-dir (${outDir}) equals or is contained in REVIEW/${publishReview}/, which publishForReview replaces`
       );
     }
+
+    const derivedTargets =
+      typeof sketchId === 'string' && sketchId.length > 0
+        ? [
+            path.join(resolvedOutDir, `${sketchId}.clay.png`),
+            path.join(resolvedOutDir, `${sketchId}.sketch-receipt.json`),
+            ...(emitMask ? [path.join(resolvedOutDir, `${sketchId}.mask.png`)] : [])
+          ]
+        : [];
+    for (const targetPath of [...derivedTargets, ...plannedOutputPaths]) {
+      if (!targetPath) continue;
+      if (
+        isSameOrDescendantDestination(targetPath, rawReviewProjectDir) ||
+        isSameOrDescendantDestination(rawReviewProjectDir, targetPath)
+      ) {
+        throw new SketchValidationError(
+          'publishReview',
+          `review project destination REVIEW/${publishReview} collides with planned output file ${path.basename(targetPath)}`
+        );
+      }
+    }
   }
 
   return { absOutDir, resolvedOutDir };
@@ -669,18 +694,27 @@ export async function renderSketchObject({
   outDir = null,
   emitMask = false,
   publishReview = null,
+  reviewRootDir = reviewRoot,
   browser = null
 }) {
-  // Validate CLI destination & REVIEW overlap BEFORE any disk writes or Chromium work
+  // Validate CLI destination, planned output collisions & REVIEW overlap BEFORE any disk writes or Chromium work
   let outPaths = null;
   if (outDir !== null) {
-    const { resolvedOutDir } = validateOutDirAndReviewDestination(outDir, publishReview);
+    const { resolvedOutDir } = validateOutDirAndReviewDestination(outDir, publishReview, { reviewRootDir });
     const normalizedPreview = validateSketch(rawSketch);
+    validateOutDirAndReviewDestination(outDir, publishReview, {
+      reviewRootDir,
+      sketchId: normalizedPreview.id,
+      emitMask
+    });
+    const clayPath = assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.clay.png`);
+    const maskPath = emitMask ? assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.mask.png`) : null;
+    const receiptPath = assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.sketch-receipt.json`);
     outPaths = {
       resolvedOutDir,
-      clayPath: assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.clay.png`),
-      maskPath: emitMask ? assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.mask.png`) : null,
-      receiptPath: assertSafeOutputTarget(resolvedOutDir, `${normalizedPreview.id}.sketch-receipt.json`)
+      clayPath,
+      maskPath,
+      receiptPath
     };
   } else if (publishReview !== null) {
     throw new SketchValidationError('publishReview', '--publish-review requires --out-dir');
@@ -822,13 +856,14 @@ export async function renderSketchFile({
   outDir,
   emitMask = false,
   publishReview = null,
+  reviewRootDir = reviewRoot,
   browser = null
 }) {
   if (typeof sketchPath !== 'string' || !sketchPath.trim()) {
     throw new SketchValidationError('sketchPath', 'missing <sketch.json> input path');
   }
   // Check outDir & publishReview overlap BEFORE reading/rendering so overlap fails closed early
-  validateOutDirAndReviewDestination(outDir, publishReview);
+  validateOutDirAndReviewDestination(outDir, publishReview, { reviewRootDir });
 
   let realSketchPath;
   try {
@@ -848,6 +883,7 @@ export async function renderSketchFile({
     outDir,
     emitMask,
     publishReview,
+    reviewRootDir,
     browser
   });
 }
