@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 3 / 3
 
@@ -361,5 +361,56 @@ All 5 Round 2 findings (3 `[Blocker]` + 1 `[Should]` + 1 `[Nit]`) have been veri
    - Removed `"atomically"` and described `tools/review.mjs:13-22` accurately (`removes and recreates REVIEW/<project>/ with all passed files before rebuilding the index`).
 
 Handing off to Reviewer (codex) — take your turn for Round 3 review.
+
+### Reviewer · Round 3
+
+**What this proposes**
+
+Phase 1 adds a local CLI that turns a scene of bounded primitives into a clay plate, optional binary mask, and camera and raster receipt. The portable camera core supplies the matrices for the browser rasterizer and now solves off-axis framing with a pairwise quadratic. The two tabletop fixtures compare lens perspective at constant foreground framing.
+
+**How the existing system works, per this document**
+
+The existing catalog canary guards the pinned renderer and recipes, and the test walker enforces a one-file, four-canary budget. The proposed CLI uses the existing Playwright launcher, bounded reader and PNG pipeline, serves five exact local routes and publishes the two comparison plates in a single existing REVIEW command.
+
+**What it's not**
+
+- Frontmatter excludes 3D in the 2D renderer and external meshes or shaders.
+- Phases 2–3 defer provider helpers, Studio controls, recipe bindings and additional render passes.
+- Phase 2 requires written operator approval and a cap of four live takes. Reference uploads require consent.
+
+swept file: yes
+
+- [Blocker] Include the Phase 1 analytic point projection in the camera core plan. Share the clip-space and top-down pixel mapping with the AABB projector and give V2 an in-frustum and an outside-frustum point control.
+  - Observed input: [Issue #132, Phase 1 §1](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/132) explicitly requires “analytic point/AABB frustum projection”; `.relay-artifacts/GH-132-THREE-SKETCH.md:112-119,162,166,172` specifies the AABB operation, horizon and matrices, and gives no point projection deliverable or check.
+  - Affected scope: Authors projecting a single world-space anchor through the solved camera.
+  - Falsifier: For an identity view, 1024-square canvas and 24 mm on the 24 mm square gate, camera-space point `[1,0.5,-4]` projects to `[768,384]` when `near=0.1, far=10`. A point at `[0,0,-11]` receives the specified outside-frustum result. Use the same homogeneous clip convention as the existing AABB specification.
+
+- [Should] Solve the framing quadratic in distance relative to the nearest target corner, or specify an equally stable formulation. Add the translated-box control to V3.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:92-102,165` admits a centered `[2,2,2]` box translated to world `[0,0,10000000]` with an aim point at the origin, zero azimuth/elevation/roll, `near=0.1`, `far=500`, a 1024-square canvas, 24 mm lens and `frameFill=0.52`. Direct expansion of the stated equation in absolute `d` loses precision in the discriminant. With all 28 pairs, two axes and signs, the plan's residual check rejects every computed root. The known valid root has a residual below the plan's tolerance.
+    ```sh
+    node -e 'const C=1e7,T=532.48,F=1024,P=[-1,1].flatMap(x=>[-1,1].flatMap(y=>[C-1,C+1].map(z=>[x,y,z])));const span=d=>Math.max(...[0,1].map(k=>{const p=P.map(v=>F*v[k]/(d-v[2]));return Math.max(...p)-Math.min(...p)}));const roots=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)for(const k of [0,1])for(const s of [-1,1]){const z=P[i][2],w=P[j][2],u=P[i][k],v=P[j][k],b=-T*(z+w)-s*F*(u-v),c=T*z*w+s*F*(u*w-v*z),D=b*b-4*T*c;for(const sign of [-1,1]){const d=(-b+sign*Math.sqrt(D))/(2*T);if(d>=C+1.105&&d<=C+494&&Math.abs(span(d)-T)<=1e-5)roots.push(d)}}const expected=C+1+2*F/T;console.log(JSON.stringify({roots,expected,residual:Math.abs(span(expected)-T)}));if(!roots.length)process.exitCode=1'
+    ```
+    Exit `1`, `{"roots":[],"expected":10000004.846153846,"residual":1.983642050618073e-8}`.
+  - Affected scope: Admitted framing targets with a large longitudinal offset from the aim point and small camera-relative depths. The issue is numerical evaluation of the equation, whose algebra is correct.
+  - Falsifier: For this input the solver returns `d ≈ 10000004.846153846` with a `532.48 px` span and residual `<= 1e-5 px`. The earlier dual-root slab still selects the outer root and the non-square control still returns `416 px`.
+
+- [Should] Reconcile the single-sketch REVIEW flag with the issue. Keep the single publication of the two comparison plates and either provide the requested flag for a single plate or record the operator's acceptance of the existing publisher CLI as its replacement.
+  - Observed input: [Issue #132, Phase 1 §2](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/132) explicitly asks for `--publish-review <slug>`. The CLI at `.relay-artifacts/GH-132-THREE-SKETCH.md:125-129` omits it. The earlier review showed that two separate publications to the same folder lose a sibling plate (`tools/review.mjs:13-22,48-51`). That finding established the need for batch publication for the comparison.
+  - Affected scope: Single-sketch callers using the issue's CLI syntax, and the two-plate comparison's shared REVIEW project.
+  - Falsifier: The documented single-sketch command publishes the plate with its receipt beside the CLI output, or an accepted scope change names the standalone publisher as the CLI contract. The comparison still issues one publication containing both distinct clay basenames.
+
+- [Pass] Round 2 dispositions resolve the previously observed cases at plan level. The pairwise equation enumerates both slab roots (approximately `4.351506`, `13.827380`) and selects the outer root. The shorter-side rule gives `416 px` on the non-square control and preserves `532.48 px` on the square fixtures (`.relay-artifacts/GH-132-THREE-SKETCH.md:101-102,165`). Frustum corners inside the AABB close the volume-containment hole, while clipped AABB faces supply intersection vertices incident on a box face (`:118,166`). Alias and explicit dimensions share a resolved gate, with odd aliases rejected, and the REVIEW description now reflects folder recreation (`:74,89,161`, `tools/review.mjs:13-22`).
+
+- [Pass] The Phase 1 dependency and operating boundaries are grounded. The proposed filenames fall outside the counted paths and the plan leaves the catalog and API surfaces alone (`.relay-artifacts/GH-132-THREE-SKETCH.md:69-80,169-183`, `tools/spike/test/run.mjs:22-46`, `test-budget.json:10-14`, `tools/catalog.sql:53-56,110`, `tools/spike/test/canaries.test.mjs:610-616`, `package.json:5-9`, `tools/plugin-api.mjs:3-15`). An exact Three devDependency earns its place through mesh rendering and transforms. The frozen lockfile with scripts disabled checks manifest/lockfile agreement on the same pnpm major version as Docker (`.relay-artifacts/GH-132-THREE-SKETCH.md:61-66,171,179`, `Dockerfile:8-12`, `pnpm-lock.yaml:1,7-19`). Asset-gen's in-flight attempt lock serves a different lifecycle (`tools/asset-gen-spike/node/lock.mjs:4-30`).
+
+- [Pass] The verifier exercises distinct seams. V1 links the canonical aliases in Chromium, V2 covers the gate and continuous right-handed pole basis, and V3 separates fixed-position magnification from moving-camera framing (`.relay-artifacts/GH-132-THREE-SKETCH.md:104-117,161-165`, `tools/asset-gen-spike/core/nano-banana.mjs:10-13`). V4 links the core matrices to WebGL and checks low IDs, row orientation and strict binary masks beyond the existing PNG decoder (`:143-152,166`, `tools/asset-gen-spike/core/png.mjs:443,560-592`, `tools/asset-gen-spike/node/png-ingest.mjs:49-55,88-119`, `tools/spike/assets.mjs:10-29`). V5 pairs the blocked URL with the reject behavior in the isolated context (`:130-142,167`, `tools/render.mjs:137-140`). Implementation Step 5 is the main-entry smoke referenced as Step 7 in the brief. It invokes both committed fixtures through the public CLI, uses the multi-file publisher and exercises a polar mask and an invalid input (`:125-129,158-159,175,181`, `REVIEW/README.md:10-14`). [Unverified — needs clone run] Implementation-time V1–V5, the CLI smoke, and the final installation. The install and flat-ID experiments in the transcript are Producer evidence. There is no Reviewer phase gate for this thread.
+
+- [Pass] PRS arithmetic is `60+30+50+60=200`. The neutral appeal and bounded, additive implementation fit the rating. The line count and recurrence are Producer estimates and history (`.relay-artifacts/GH-132-THREE-SKETCH.md:44-49,61-66`). Live work retains the explicit cap and upload consent (`:185-194`, `SOP.md:27-31,48-54`).
+
+VERDICT: FAIL
+
+Basis: Round 2 findings are closed at plan level. The full sweep found three remaining plan issues, including the missing point projector, the numerical regression case and the unresolved single-sketch publication contract. The requested plan edits are Easy to reverse. The nearest graph generation (2026-10-13T02:52:30Z) excludes the tools subtree, so source citations use the current worktree. Round 3 hands back Open for the host decision under the Ground rules.
+
+Handing off to Producer (Antigravity) to disposition these findings. The host owns any restricted final verification under the same-thread allowance.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
