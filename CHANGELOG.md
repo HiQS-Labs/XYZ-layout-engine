@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11 — Three.js 3D camera & focal-length sketch foundation (#132)
+
+Added the Phase 1 offline Three.js 3D camera-sketch foundation under `tools/three-sketch/` without modifying catalog-pinned renderer files (`tools/render.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `tools/spike/assets.mjs`), `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`:
+- Added exact-pinned `"three": "0.187.0"` in `package.json` `devDependencies` (`pnpm-lock.yaml` remains `lockfileVersion: '9.0'`, passing `pnpm install --offline --frozen-lockfile --ignore-scripts`).
+- Added pure-ESM `tools/three-sketch/core/camera-sketch.mjs` (zero `node:*` imports): canonical 14-ratio `ASPECT_RATIOS` + unified `[64..4096]` canvas admission, inscribed `36 x 24 mm` full-frame sensor gate, pole-continuous orbit/position camera matrices, shifted-variable `h = d - z_max` pairwise-quadratic `frameFill` dolly-zoom solver using `shortSide`, `projectWorldPoint` + 3D frustum-AABB volume-intersection `projectWorldAABB`, and `AS-9`/`AS-15`-compliant `cameraPromptBlock`.
+- Added `tools/three-sketch/node/render-sketch.mjs`: 5-route path-preserved synthetic-origin offline Chromium harness via unchanged `launchPlaywright()`, core-owned `matrixAutoUpdate = false` transforms, WebGL2 directional clay pass + `NoColorSpace` linear-RGB 24-bit flat-ID and pure-binary `{0, 255}` silhouette mask pass, `encodeRgba8Png` -> `ingestPngBytes` PNG normalization, toolchain-tagged `.sketch-receipt.json`, and optional single-sketch `--publish-review <project>` with pre-write `REVIEW/<project>/` overlap protection.
+- Added committed `24mm` vs `85mm` dolly-zoom fixtures (`tools/three-sketch/fixtures/tabletop-24mm-dolly.json`, `tabletop-85mm-dolly.json`) and standalone offline verifier `tools/three-sketch/verify.mjs` (`V1`–`V5` + red controls).
+- Verification: `node tools/three-sketch/verify.mjs` (PASS), `pnpm test` (4/4 canaries PASS in 42.7s within 120s budget), `node tools/catalog.mjs verify`, and `./utils/pdda/pdda.sh run` (receipts in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md`; dolly-zoom clay comparison published to local `REVIEW/three-sketch-foundation/`). Phases 2 and 3 remain deferred in `PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`. Easy reversal: revert the feature branch.
+
 ## 2026-12-08 — Gemini Nano Banana 3 live pixel spike, SOP graduation & gemini-image skill (#126)
 
 Ran an operator-authorized 4-call live pixel spike ($0.231847 total under a $0.50 cap; 6 PNGs) on `gemini-nano-banana-3` (`Api-Revision: 2026-05-20`):
