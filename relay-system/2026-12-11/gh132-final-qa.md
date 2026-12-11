@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -125,5 +125,90 @@ Inspect the full committed implementation in the worktree (`git diff origin/main
   4. Cite **repository-relative paths only** (never write absolute host home paths like `/Users/...`) so tracked files remain 100% free of hardcoded user home directories.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+- [Blocker] B1 — Close the case-alias bypass in the pre-write REVIEW guard.
+  - Observed input: On the case-insensitive review filesystem, `validateOutDirAndReviewDestination('REVIEW/relay-qa-case-missing', 'RELAY-QA-CASE-MISSING')` accepted the alias when the project did not exist. The same probe created only a directory under `$TMPDIR`; `fs.statSync` reported the same inode for both spellings, and `fs.realpathSync` preserved the uppercase spelling supplied to it. The two `within` checks use case-sensitive POSIX relative paths (`tools/three-sketch/node/render-sketch.mjs:351-365,476-488`, `tools/request.mjs:8`). Output creation and writes precede publication (`tools/three-sketch/node/render-sketch.mjs:566-575,624-631`), and publication removes that same directory before copying the clay source (`tools/review.mjs:16-20`). This violates the pre-write guarantee in `.relay-artifacts/GH-132-THREE-SKETCH.md:130`.
+  - Probe: `node --input-type=module` with the following stdin exited 0 and printed `REVIEW case variant: accepted`, `scratch case aliases same inode: true`, and `realpath normalization: RELAY-QA-CASE-MISSING`.
+
+    ```js
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import {validateOutDirAndReviewDestination} from './tools/three-sketch/node/render-sketch.mjs';
+    const p = 'relay-qa-case-missing';
+    try {validateOutDirAndReviewDestination(path.join('REVIEW',p),p.toUpperCase()); console.log('REVIEW case variant: accepted');} catch(e){console.log('REVIEW case variant:',e.field,e.reason);}
+    const dir=fs.mkdtempSync(path.join(process.env.TMPDIR,'case-'));
+    try {
+      fs.mkdirSync(path.join(dir,p));
+      console.log('scratch case aliases same inode:',fs.statSync(path.join(dir,p)).ino===fs.statSync(path.join(dir,p.toUpperCase())).ino);
+      console.log('realpath normalization:',path.basename(fs.realpathSync(path.join(dir,p.toUpperCase()))));
+    } finally {fs.rmSync(dir,{recursive:true});}
+    ```
+
+  - Affected scope: `--publish-review` on a case-insensitive volume when `--out-dir` names the same project or a descendant through a case alias, including first publication.
+  - Falsifier: On that volume, an absent case-aliased project must be rejected before the CLI creates it. An existing alias with a sentinel must be rejected before the sentinel or any output changes. A separate sibling directory must be accepted. Match the filesystem's directory identity for existing paths and account for equivalent missing components before any output write.
+
+- [Blocker] B2 — Give V5 its own exclusively created project directory.
+  - Observed input: An existing `REVIEW/three-sketch-verify-overlap-guard/sentinel.txt` or other file is at the path reused by `tools/three-sketch/verify.mjs:625-631`. Recursive mkdir accepts the existing directory, the write truncates its sentinel, and the unconditional recursive removal at `tools/three-sketch/verify.mjs:657-662` deletes the existing project even if the checks pass. This contradicts the preservation guarantee described for the red control at `.relay-artifacts/GH-132-THREE-SKETCH.md:168`.
+  - Affected scope: A developer invoking the standalone verifier with a pre-existing gallery project at the V5 slug.
+  - Falsifier: In a disposable clone, seed that project with a sentinel and a sibling file, run V5, and compare their bytes after success and assertion failure. Both must survive. Allocate a unique project slug with exclusive directory creation and clean up only the directory this invocation owns.
+
+- [Blocker] B3 — Implement the documented alias default and scene ID length.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:88-89` admits a 65-character safe scene ID and defaults an omitted alias `long_side` to `1024`. `tools/three-sketch/core/camera-sketch.mjs:28,60-64,113-129,600-601` rejects both. A `node --input-type=module` probe importing `validateSketch` and logging caught exceptions exited 0. With `const base = {id:'probe',canvas:{aspect_ratio:'4:5'},camera:{focalLengthMm:24,elevationDeg:0,distance:5},objects:[{id:'box',type:'box',size:[2,2,2]}]}`, `validateSketch(base)` reported `canvas.long_side must be an even integer in [128, 4096]`. `validateSketch({...base,canvas:{width:1024,height:1024},id:'a'.repeat(65)})` reported `id must be a safe identifier matching /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/ without ".."`.
+  - Affected scope: Valid aliases with omitted `long_side` and safe scene IDs of 65–128 characters.
+  - Falsifier: `{aspect_ratio:'4:5'}` resolves to `820 x 1024`, a 128-character safe scene ID passes, a 129-character ID fails, and explicit odd `long_side:1001` remains rejected.
+
+- [Should] S1 — Derive framing copy from the target's on-canvas projection.
+  - Observed input: `tools/three-sketch/core/camera-sketch.mjs:798-811,1142-1151,1273-1276` uses the configured fill in the prompt even when frustum projection returns null. In `node --input-type=module`, `solveCamera({id:'probe',canvas:{width:1024,height:1024},camera:{focalLengthMm:24,elevationDeg:0,frameFill:0.52},objects:[{id:'box',type:'box',size:[2,2,2],position:[50,0,0]}]}).solved` printed `analyticBounds.box=null`, `achievedSpanPx=532.48`, and `primary subject filling 52% of frame` (exit 0). The descriptor promises subject framing in `.relay-artifacts/GH-132-THREE-SKETCH.md:121-122`.
+  - Affected scope: `frameFill` on an off-axis target whose analytic projection is absent or clipped. The solver can keep reporting the requested unclipped span.
+  - Falsifier: The offscreen box produces no fill clause, a partially clipped target uses its on-canvas span, and the centered fixture still says 52%.
+
+- [Should] S2 — Preserve a valid near-polar shorthand position.
+  - Observed input: `node --input-type=module` with `solveCamera({id:'near-pole',canvas:{width:64,height:64},camera:{focalLengthMm:24,position:[1,1e8,0]},objects:[{id:'box',type:'box',size:[1,1,1]}]}).solved.camera` printed `{"input":[1,100000000,0],"position":[0,100000000,0],"elevationDeg":90}` (exit 0). The `asin(dy / distance)` at `tools/three-sketch/core/camera-sketch.mjs:498-516` rounds to the exact pole and the reconstruction at `tools/three-sketch/core/camera-sketch.mjs:712-724,1216-1220` discards the horizontal offset. Derive non-polar elevation with `atan2(dy, horiz)` and preserve the shorthand translation when constructing the camera matrices.
+  - Affected scope: Valid non-polar shorthand positions where `dy / distance` rounds to ±1.
+  - Falsifier: The given position and its lower-pole mirror preserve the one-unit horizontal offset in the solved position and camera world matrix. An exact pole still requires explicit azimuth as specified in `.relay-artifacts/GH-132-THREE-SKETCH.md:103`.
+
+- [Should] S3 — Check for visible geometry skipped by Three.js culling under composed transforms. Pending probe verification.
+  - Observed input: In the probe scene below, the parent permits scale `[10,1,1]` and the child permits rotation `[0,0,45]` (`tools/three-sketch/core/camera-sketch.mjs:342-364`). Their composed world matrix is used in both meshes (`tools/three-sketch/node/render-sketch.mjs:171-176,220-225`). Three defaults to culling (`node_modules/three/src/core/Object3D.js:315`), checks the mesh before drawing (`node_modules/three/src/renderers/WebGLRenderer.js:1923-1929`), and scales its local bounding sphere by the largest matrix column norm (`node_modules/three/src/objects/Mesh.js:234-237`, `node_modules/three/src/math/Frustum.js:146-164`, `node_modules/three/src/math/Sphere.js:267`, `node_modules/three/src/math/Matrix4.js:813`). That norm underestimates the stretch of this composed transform. A pure Node precheck using the same scene, `new T.Mesh(new T.SphereGeometry(1,64,48))`, the core world/projection matrices, and `mesh.intersectsFrustum(frustum)` exited 0 with `{"surfacePoint":{"x":230.4,"y":128,"ndcZ":0.9603920784156832},"frustumCulled":true,"intersects":false}` for world surface point `[2,0,0]`.
+  - Affected scope: A primitive under a nonuniformly scaled ancestor and a rotated descendant near a frustum plane. If reproduced in Chromium, disable Three's per-mesh culling for this bounded scene in both passes or give it a conservative bound.
+  - Falsifier: The current renderer reports a nonzero flat-ID count for the edge sphere and for its centered control. A zero edge count with a positive centered count reproduces the hazard.
+  - Clone probe: In a disposable full clone with the pinned Chromium available under the clone-local browser path, run:
+
+    ```sh
+    mkdir -p .relay-scratch/tmp
+    export TMPDIR="$PWD/.relay-scratch/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.relay-scratch/chromium"
+    node --input-type=module <<'JS'
+    import assert from 'node:assert/strict';
+    import {renderSketchObject} from './tools/three-sketch/node/render-sketch.mjs';
+    const rawSketch = {
+      id: 'shear-probe', canvas: {width: 256, height: 256}, ground: {enabled: false},
+      camera: {focalLengthMm: 24, elevationDeg: 0, distance: 5},
+      objects: [{id: 'g', type: 'group', position: [12, 0, 0], scale: [10, 1, 1],
+        children: [{id: 's', type: 'sphere', radius: 1, rotationDeg: [0, 0, 45]}]}]
+    };
+    const edge = await renderSketchObject({rawSketch});
+    rawSketch.objects[0].position[0] = 0;
+    const center = await renderSketchObject({rawSketch});
+    const edgePixels = edge.receipt.raster.objectBounds.s?.visiblePixels ?? 0;
+    const centerPixels = center.receipt.raster.objectBounds.s?.visiblePixels ?? 0;
+    console.log(JSON.stringify({edgePixels, centerPixels}));
+    assert(centerPixels > 0, 'centered control failed');
+    assert(edgePixels > 0, 'visible edge sphere was culled');
+    JS
+    ```
+
+- [Pass] The manifest and lockfile agree on exact Three.js 0.187.0 and lockfile v9 (`package.json:22-28`, `pnpm-lock.yaml:1,23-25,195-196,339)). Both fixtures use the same geometry and `frameFill: 0.52`, with distinct 24 mm and 85 mm focal lengths (`tools/three-sketch/fixtures/tabletop-24mm-dolly.json:21-95`, `tools/three-sketch/fixtures/tabletop-85mm-dolly.json:21-95`).
+- [Pass] `loadOfflineRuntimeBundle()` loaded Three.js 0.187.0 and returned the five exact route paths with no browser launched (`tools/three-sketch/node/render-sketch.mjs:383-408`). `node tools/catalog.mjs verify --json` exited 0 with `{"valid":true,"errors":[]}`, covering current declared recipe files and design digests (`tools/catalog.mjs:202-228,284-300`). The seeded artifact matched the working document byte-for-byte via `cmp -s` (exit 0). The scoped `rg -n '/(Users|home)/[^ /]+'` scan of both copies and the listed implementation/receipt files returned no matches (exit 1).
+- [Unverified — needs clone run] Offline frozen install, V1–V5 browser results, both smoke paths, visual inspection, `pnpm test`, and PDDA are Producer-reported at `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:6-83`. The relay has no explicit phase gate command. The Producer's immutable-file receipt at line 82 lists selected paths. For the next candidate, include its revision and a complete base-to-candidate changed-path list alongside refreshed full-clone results.
+
+The current graph excludes the implementation subtree, so I used direct worktree source. I found no additional pre-existing defect in the touched files. The brief names a `readBoundedJson` helper, while the seeded plan and implementation agree on the actual shared `readBounded` reader (`.relay-artifacts/GH-132-THREE-SKETCH.md:132`, `tools/three-sketch/node/render-sketch.mjs:678-683`).
+
+VERDICT: FAIL
+Basis: The publish guard permits destructive case aliases, the verifier can replace an existing gallery project, and the core rejects documented inputs. A browser probe is pending for the culling finding.
+
+Handing off to the Producer to disposition the findings, run the pending clone probe, and attach candidate verification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
