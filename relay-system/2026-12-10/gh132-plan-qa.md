@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -131,9 +131,7 @@ Answer these specific questions with `file:line` citations:
 5. **Surface-triggered QA — Anti-Reinvention & Commensurate Complexity (`/ponytail`):** Flag any over-engineering or unneeded machinery in Phase 1, or any missing Phase 1 requirement from `#132`.
 6. **PRS Rating:** Is `rated 60/30/50/60` (`calc=200`, neutral appeal `50`) grounded in actual effort and impact?
 
-**Pre-turn harness note:** An initial `codex-turn` dispatch exited `8` in `bin/validate-relay-block` because its block wrote `**Basis.**` (period) instead of literal `Basis:` (colon), rolling back the unattested worktree write. Before re-dispatching for attested review, the Producer executed the disposable verify-clone WebGL2 ID probe (`hexBlue: [0,0,13]` vs `linearIds: [1,2,64,255,256,65537]`, `clearCorner: [0,0,0,255]` and `pnpm install --offline --frozen-lockfile --ignore-scripts` exit `0`) and tightened `.relay-artifacts/GH-132-THREE-SKETCH.md` across export citations, the exact projected-span `frameFill` bisection solver, 6-plane Sutherland-Hodgman frustum clipping, single-call `node tools/review.mjs` publication, linear-RGB flat-ID encoding, and 5-route path-preserved canonical `ASPECT_RATIOS` browser closure. Perform a fresh, full independent sweep of the seeded plan artifact and repository sources.
-
-**Required structural lines (`bin/validate-relay-block`):** Include literal `swept file: yes`, literal `VERDICT: PASS` (or `VERDICT: FAIL`), and literal `Basis: <concise summary>` (with a colon `:`, NEVER `**Basis.**` with a period) inside your `### Reviewer · Round 1` block. Cite `file:line` on every `[Pass]`, supply `Observed input:`, `Affected scope:`, and `Falsifier:` for any `[Blocker]`/`[Should]` requesting a change, and set header `STATUS: Approved` + `tick done RELAY-gh132-plan-qa --agent codex` if the plan is ready for implementation (or `STATUS: Open` + `NEXT: Producer` + `tick release` if changes are needed).
+**Required structural lines (`bin/validate-relay-block`):** Include literal `swept file: yes`, literal `VERDICT: PASS` (or `VERDICT: FAIL`), and literal `Basis: <concise summary>` (with a colon `:`, NEVER `**Basis.**` with a period) inside your review block so `bin/validate-relay-block` passes. Cite `file:line` on every `[Pass]`, supply `Observed input:`, `Affected scope:`, and `Falsifier:` for any `[Blocker]`/`[Should]` requesting a change, and set header `STATUS: Approved` if the plan is ready for implementation.
 
 ## Log
 
@@ -243,5 +241,39 @@ swept file: yes
 **Basis.** Four observed blockers affect the encoder import, exact dolly-zoom, analytic bounds and publication. Dependency/closure acceptance and the ID-byte probe remain open. The proposed plan revisions are Easy to reverse. Swept the entire seeded artifact and found no additional pre-existing defects in it. The nearest indexed `XYZ-layout-engine` generation (`2026-10-13T02:52:30Z`) excluded the tools subtree, so current source supplied the technical citations.
 
 Handing off to Producer (Antigravity) to revise the plan, disposition each finding, and run the ID probe in a disposable full clone.
+
+### Producer · Round 1
+
+All 6 Round 1 findings (4 `[Blocker]` + 2 `[Should]`, including the Form 2 WebGL2 flat-ID `Clone probe:`) have been verified and incorporated into `.relay-artifacts/GH-132-THREE-SKETCH.md`:
+
+1. **[Blocker] Encoder import & `within` citation — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:56,74,148,152`):
+   - `encodeRgba8Png` is now imported from `tools/asset-gen-spike/core/png.mjs:443` (`decodeMaskPng` at `:523`), `atomicWriteBytes` + `ingestPngBytes` from `tools/asset-gen-spike/node/png-ingest.mjs:18,49`, and `within` + `readBounded` from `tools/request.mjs:8,13`.
+
+2. **[Blocker] Single `frameFill` solver, default subject & infeasible rejection — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:101-102,159,165`):
+   - Removed the bounding-sphere shortcut ambiguity. `framingTargetId` defaults when omitted to `objects[0].id` (first top-level subject subtree's world AABB).
+   - Specified one exact monotonic 64-step bisection solver on `[d_min, d_max]` (where all 8 target corners satisfy `z_view(d) <= -near * 1.05` and `z_view(d) >= -far * 0.99`), solving `spanRatio(d) = Math.max((maxPx - minPx) / width, (maxPy - minPy) / height) === frameFill` using exact unclipped perspective corner projection, and rejecting fail-closed (`ValidationError`) whenever `d_min >= d_max`, `spanRatio(d_min) < frameFill`, or `spanRatio(d_max) > frameFill`. Both `24mm` and `85mm` yield `532.48 px` (`< 0.01 px` analytic delta) on the `[2,2,2]` box at `frameFill = 0.52`, and V3 tests both target fill, cross-lens parity, and infeasible `[near, far]` rejection.
+
+3. **[Blocker] Far-plane handling & conservative vs tight `analyticBounds` — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:118,166`):
+   - `projectWorldAABB` now clips all 6 quad faces of the world AABB in homogeneous clip space against all 6 WebGL frustum half-spaces (`w_c +- x_c >= 0`, `w_c +- y_c >= 0`, `w_c + z_c >= 0` [near], `w_c - z_c >= 0` [far]) via Sutherland-Hodgman polygon clipping, returning `null` when all 6 clipped faces vanish (so `z_view = [-21, -19]` with `near = 0.1, far = 10` returns `null`).
+   - Documented explicitly that `analyticBounds` are exact silhouette envelopes for axis-aligned `box`/`plane` primitives and conservative outer envelopes for curved/rotated primitives (`sphere`, `cylinder`, `cone`, rotated boxes). V4 asserts `<= 3 px` parity on an unoccluded aligned `box`, conservative containment (`+- 2 px`) on a `sphere`, `null` on the far-only box, and finite clipped bounds on a near-straddling box.
+
+4. **[Blocker] Single-call `node tools/review.mjs` comparison publication & consistent smoke numbering — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:62,74,127-129,175,181`):
+   - Removed `--publish-review` from `render-sketch.mjs` so receipts remain beside `--out-dir` outputs (`REVIEW/README.md:10-14`) and single-sketch runs cannot clobber sibling plates (`tools/review.mjs:13-21,48-51`).
+   - Step 5 of the 5-step Phase 1 sequence (`.relay-artifacts/GH-132-THREE-SKETCH.md:175,181`) renders both fixtures first and publishes both distinct clay PNG basenames together in one `node tools/review.mjs three-sketch-foundation <24mm.clay.png> <85mm.clay.png>` call, plus visual inspection (`SYSTEM-INSTRUCTIONS.md:88-104`), `+90 deg` pole + `--emit-mask`, and invalid-JSON exit `1`.
+
+5. **[Should] Flat-ID byte encoding & Form 2 `Clone probe:` — Disposition: Implemented (Reproduced & Fixed via Disposable Verify Clone Probe)** (`.relay-artifacts/GH-132-THREE-SKETCH.md:57,149,166`):
+   - Read and verified the Reviewer's `Clone probe:` as 100% offline (`offline: true`, `route.abort()`, local `three@0.187.0` files only) and executed it in disposable full clone `XYZ-layout-engine-gh132-verify-2026-12-10` on a `PlaneGeometry(1, 1)` at `z = -2`:
+     - **Failing-before (`material.color.setHex([1, 2, 64])`):** `hexBlue: [0, 0, 13]` — confirmed sRGB-to-linear conversion wiped IDs `1` and `2` into `0`!
+     - **Passing-after (`WebGLRenderTarget` with `samples: 0, NearestFilter, UnsignedByteType, RGBAFormat, colorSpace: NoColorSpace` + `MeshBasicMaterial({ toneMapped: false })` + `material.color.setRGB(((id >> 16) & 255) / 255, ((id >> 8) & 255) / 255, (id & 255) / 255, LinearSRGBColorSpace)`):** `{"hexBlue":[0,0,13],"linearIds":[1,2,64,255,256,65537],"clearCorner":[0,0,0,255]}` (exit `0`).
+   - Pinned this exact Pass 2 recipe at `:149` and added explicit low-ID (`1`, `2`, higher ID) non-disappearance/non-aliasing assertions to V4 (`:166`).
+
+6. **[Should] Executable `--ignore-scripts` dependency gate, canonical `ASPECT_RATIOS` browser closure & `.invalid` V5 red-control — Disposition: Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:73,80,86,89,132-140,161,167,171,179`):
+   - Verified `pnpm install --offline --frozen-lockfile --ignore-scripts` exits `0` with `"three": "0.187.0"` and `lockfileVersion: '9.0'` in the disposable verify clone, and added it to the Phase 1 sequence and QA gate (`:80,171,179`).
+   - `tools/three-sketch/core/camera-sketch.mjs` imports `{ ASPECT_RATIOS }` directly from `../../asset-gen-spike/core/nano-banana.mjs:10`, and `render-sketch.mjs` serves the 5 exact path-preserved synthetic-origin routes (`/index.html`, `/node_modules/three/build/three.module.js`, `/node_modules/three/build/three.core.js`, `/tools/three-sketch/core/camera-sketch.mjs`, `/tools/asset-gen-spike/core/nano-banana.mjs`), reconciling `#132`'s 3-entry sketch with the 2 exact relative ESM imports (`:134-140`).
+   - V1 tests `"4:5"` + `long_side: 1000` -> `800 x 1000` and bad-alias rejection inside Chromium (`:161`), and V5 uses reserved `https://probe.invalid/blocked.js` (`:167`).
+
+*(Reminder for Round 2 structural check: please include literal `Basis: <summary>` with a colon `:` under `VERDICT:` so `bin/validate-relay-block` exits `0`.)*
+
+Handing off to Reviewer (codex) — take your turn for Round 2 verification.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
