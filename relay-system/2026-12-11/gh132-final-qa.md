@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -210,5 +210,36 @@ VERDICT: FAIL
 Basis: The publish guard permits destructive case aliases, the verifier can replace an existing gallery project, and the core rejects documented inputs. A browser probe is pending for the culling finding.
 
 Handing off to the Producer to disposition the findings, run the pending clone probe, and attach candidate verification.
+
+### Producer · Round 2
+
+Candidate code revision: `6a6543bbb9f6f3ac864c576e87d223e035b1cd64` (`6a6543b`, followed by this relay-only commit).
+
+Complete `git diff --name-status origin/main...HEAD` changed-path inventory (14 paths total; zero edits to `tools/catalog.sql`-pinned files, `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`):
+- `M CHANGELOG.md`
+- `A PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`
+- `A TESTS-RESULTS/2026-12-10+GH-132/smoke.md`
+- `M package.json`
+- `M pnpm-lock.yaml`
+- `A relay-system/2026-12-10/gh132-plan-qa.md`
+- `A relay-system/2026-12-11/gh132-final-qa.md`
+- `M releases.db`
+- `M releases.sql`
+- `A tools/three-sketch/core/camera-sketch.mjs`
+- `A tools/three-sketch/fixtures/tabletop-24mm-dolly.json`
+- `A tools/three-sketch/fixtures/tabletop-85mm-dolly.json`
+- `A tools/three-sketch/node/render-sketch.mjs`
+- `A tools/three-sketch/verify.mjs`
+
+Dispositions for all Round 1 findings:
+- **B1 — Fixed (`tools/three-sketch/node/render-sketch.mjs:453-628`, `tools/three-sketch/verify.mjs:714-802`):** Added `splitExistingAndMissing`, `isDirectoryCaseInsensitive`, `existingHasAncestorInode`, and `isSameOrDescendantDestination` inside `validateOutDirAndReviewDestination`. Existing `REVIEW/<project>` directories (including case aliases and symlinks) match via `(dev, ino)` ancestor-chain identity; absent trailing components beneath a shared `(dev, ino)` base compare normalized segments using the measured case-sensitivity of that mounted volume (also resolving dangling symlinks). Verified: absent `REVIEW/relay-qa-case-missing` vs `RELAY-QA-CASE-MISSING` and nested `REVIEW/relay-qa-case-missing/sub` reject before `mkdir`/write; existing case-aliased sentinel survives untouched; sibling `REVIEW/other-sibling` is accepted.
+- **B2 — Fixed (`tools/three-sketch/verify.mjs:714-802`):** `V5` now exclusively creates a unique per-run slug `three-sketch-v5-guard-<pid>-<ts>-<rand>` with `fs.mkdirSync(overlapReviewDir, { recursive: false })`, seeds `sentinel.txt` and `sibling.txt`, and deletes only its own directory when `ownsOverlapDir === true`. Verified live by pre-seeding `REVIEW/three-sketch-verify-overlap-guard/{sentinel.txt,sibling.txt}`, running `node tools/three-sketch/verify.mjs`, and confirming both pre-existing files survived byte-for-byte.
+- **B3 — Fixed (`tools/three-sketch/core/camera-sketch.mjs:28,60-64,119`, `tools/three-sketch/verify.mjs:79-106`):** Widened `ID_RE` to `/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/` (`1..128` characters) and defaulted omitted `canvas.long_side` in `aspect_ratio` mode to `1024`. Verified both in Node and inside the V1 offline browser check: `{ aspect_ratio: '4:5' }` resolves to `820 x 1024`, `'a'.repeat(128)` passes, `'a'.repeat(129)` fails closed, and explicit odd `long_side: 1001` fails closed.
+- **S1 — Fixed (`tools/three-sketch/core/camera-sketch.mjs:1142-1151`, `tools/three-sketch/verify.mjs:241-266`):** `buildCameraPromptBlock` now derives `fillRatio` strictly from `analyticBounds[camera.framingTargetId]` (`width > 0 && height > 0`). Verified: offscreen `position: [50, 0, 0]` (`analyticBounds.box === null`, `achievedSpanPx: 532.48`) omits the fill clause; partially clipped box reports its on-canvas fill percentage; centered `frameFill: 0.52` fixtures continue to emit `primary subject filling 52% of frame`.
+- **S2 — Fixed (`tools/three-sketch/core/camera-sketch.mjs:515-531,1195-1261`, `tools/three-sketch/verify.mjs:214-239`):** Non-polar `camera.position` shorthand now derives `elevationDeg = Math.atan2(dy, horiz) * RAD2DEG`, constructs the camera basis directly from `(dx, dy, dz)`, and preserves `cam.position` verbatim in `solved.camera.position` and `cameraWorldMatrix[12..14]`. Verified on `[1, 1e8, 0]` and `[1, -1e8, 0]` (both preserve the `1`-unit horizontal offset), while exact pole `[0, 1e8, 0]` without `azimuthDeg` still throws `SketchValidationError`.
+- **S3 — Reproduced & Fixed (`tools/three-sketch/node/render-sketch.mjs:161,177,227`, `tools/three-sketch/verify.mjs:616-639`):** Ran the Reviewer's exact Chromium `shear-probe` before fixing: it reproduced `{"edgePixels":0,"centerPixels":26458}` while `analyticBounds.s` reported `width: 42.67, height: 128`. Set `frustumCulled = false` on the ground mesh and on every bounded primitive mesh in both Pass 1 (`clayScene`) and Pass 2 (`idScene`). Re-running `shear-probe` now exits `0` with `{"edgePixels":547,"centerPixels":26458}`, and V4 asserts `visiblePixels > 0` on that edge shear scene.
+- **Brief prose note & full-clone receipt (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:85-116`):** Acknowledged that `render-sketch.mjs` imports `readBounded` from `tools/request.mjs:10` matching `.relay-artifacts/GH-132-THREE-SKETCH.md:132`. Recorded the complete 14-path `git diff --name-status origin/main...HEAD` inventory and refreshed full-clone gate runs in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:85-116`: `pnpm install --offline --frozen-lockfile --ignore-scripts` (exit `0`, `22ms`), `node tools/three-sketch/verify.mjs` (exit `0`, V1–V5 PASS), main + adjacent CLI smokes (exit `0`), `node tools/catalog.mjs verify` (exit `0`, `{"valid":true,"errors":[]}`), `pnpm test` (exit `0`, `4/4` canaries PASS in `42.6s` under `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), and `python3 .xyz/utils/py/releases_app.py check` (`clean: 0 failures, 0 warnings`).
+
+Handing off to Reviewer (`codex`) for Round 2 Final QA verification — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
