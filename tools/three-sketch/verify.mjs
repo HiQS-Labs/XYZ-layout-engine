@@ -741,7 +741,15 @@ try {
     // Separate sibling directory must be accepted
     assert.doesNotThrow(() => validateOutDirAndReviewDestination(siblingOutDir, overlapSlug));
 
-    // Absent case-aliased project must be rejected before CLI creates it (on case-insensitive volumes)
+    // Reserved REVIEW/index.html gallery entry point must be rejected (both exact and case-aliased)
+    for (const reservedName of ['index.html', 'INDEX.HTML']) {
+      assert.throws(
+        () => validateOutDirAndReviewDestination(siblingOutDir, reservedName),
+        SketchValidationError
+      );
+    }
+
+    // Absent case-aliased & APFS Unicode case-folded (U+017F LONG S) projects must be rejected before CLI creates them
     if (reviewFsCaseInsensitive) {
       assert.throws(
         () => validateOutDirAndReviewDestination(absentReviewDir, absentSlug.toUpperCase()),
@@ -749,6 +757,16 @@ try {
       );
       assert.throws(
         () => validateOutDirAndReviewDestination(path.join(absentReviewDir, 'nested'), absentSlug.toUpperCase()),
+        SketchValidationError
+      );
+      const longSAliasDir = path.join(reviewRoot, `a\u017fcii-${uniqueSuffix}`);
+      const asciiTargetSlug = `ascii-${uniqueSuffix}`;
+      assert.throws(
+        () => validateOutDirAndReviewDestination(longSAliasDir, asciiTargetSlug),
+        SketchValidationError
+      );
+      assert.throws(
+        () => validateOutDirAndReviewDestination(path.join(longSAliasDir, 'sub'), asciiTargetSlug),
         SketchValidationError
       );
     }
@@ -795,10 +813,14 @@ try {
     if (ownsOverlapDir) {
       fs.rmSync(overlapReviewDir, { recursive: true, force: true });
     }
-    if (hadReviewRoot) {
+    if (hadReviewRoot && fs.existsSync(path.join(reviewRoot, 'index.html'))) {
       await rebuildIndex();
-    } else {
-      fs.rmSync(reviewRoot, { recursive: true, force: true });
+    } else if (!hadReviewRoot) {
+      try {
+        fs.rmdirSync(reviewRoot);
+      } catch {
+        // Leave shared reviewRoot untouched if another writer created sibling entries during V5
+      }
     }
   }
 

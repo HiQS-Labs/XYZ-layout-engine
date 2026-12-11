@@ -560,6 +560,14 @@ function existingHasAncestorInode(startRealDir, targetStat) {
   }
 }
 
+function segmentsFilesystemEquivalent(segA, segB, caseInsensitive) {
+  if (!caseInsensitive) return segA === segB;
+  return (
+    segA.normalize('NFD').toUpperCase().toLowerCase() ===
+    segB.normalize('NFD').toUpperCase().toLowerCase()
+  );
+}
+
 function isSameOrDescendantDestination(candidatePath, containerPath) {
   const cand = splitExistingAndMissing(candidatePath);
   const cont = splitExistingAndMissing(containerPath);
@@ -575,9 +583,8 @@ function isSameOrDescendantDestination(candidatePath, containerPath) {
     return false;
   }
   const caseInsensitive = isDirectoryCaseInsensitive(cont.realBase, cont.baseStat);
-  const norm = seg => (caseInsensitive ? seg.normalize('NFC').toLowerCase() : seg);
   for (let i = 0; i < cont.missing.length; i++) {
-    if (norm(cand.missing[i]) !== norm(cont.missing[i])) {
+    if (!segmentsFilesystemEquivalent(cand.missing[i], cont.missing[i], caseInsensitive)) {
       return false;
     }
   }
@@ -611,6 +618,22 @@ export function validateOutDirAndReviewDestination(outDir, publishReview = null,
       );
     }
     const rawReviewProjectDir = path.join(reviewRootDir, publishReview);
+    const reservedGalleryIndex = path.join(reviewRootDir, 'index.html');
+    if (
+      publishReview.toLowerCase() === 'index.html' ||
+      isSameOrDescendantDestination(rawReviewProjectDir, reservedGalleryIndex)
+    ) {
+      throw new SketchValidationError(
+        'publishReview',
+        `review project name ${JSON.stringify(publishReview)} collides with reserved REVIEW/index.html gallery entry point`
+      );
+    }
+    if (isSameOrDescendantDestination(absOutDir, reservedGalleryIndex)) {
+      throw new SketchValidationError(
+        'outDir',
+        `--out-dir (${outDir}) collides with reserved REVIEW/index.html gallery entry point`
+      );
+    }
     const resolvedReviewRoot = resolveThroughExistingAncestor(reviewRootDir);
     const lexicalReviewProjectDir = path.join(resolvedReviewRoot, publishReview);
     const resolvedReviewProjectDir = resolveThroughExistingAncestor(rawReviewProjectDir);
