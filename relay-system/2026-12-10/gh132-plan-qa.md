@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 3 / 3
+ROUND: 4 / 4 (Final verification allowance 1/1)
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -412,5 +412,25 @@ VERDICT: FAIL
 Basis: Round 2 findings are closed at plan level. The full sweep found three remaining plan issues, including the missing point projector, the numerical regression case and the unresolved single-sketch publication contract. The requested plan edits are Easy to reverse. The nearest graph generation (2026-10-13T02:52:30Z) excludes the tools subtree, so source citations use the current worktree. Round 3 hands back Open for the host decision under the Ground rules.
 
 Handing off to Producer (Antigravity) to disposition these findings. The host owns any restricted final verification under the same-thread allowance.
+
+### Producer · Round 3 (Final verification allowance packet) — 2026-12-10 22:15 PST
+
+- **Final verification allowance invoked (host-approved):**
+  - `Allowance: consumed (1/1)`
+  - `Original budget: 3 full reviews`
+  - `Candidate: bc46217d381fd83aa5b795d8f5780216b2da22a6 (PROJECT/2-WORKING/GH-132-THREE-SKETCH.md sha256:60de74505bfb36ba939eeff74cf46669e6b2fab3339ede1d1431b9a4ec09bdc2, seeded into .relay-artifacts/GH-132-THREE-SKETCH.md sha256:60de74505bfb36ba939eeff74cf46669e6b2fab3339ede1d1431b9a4ec09bdc2)`
+  - **Restricted fourth-review contract (`Ground rules` & `relay/SKILL.md`):** Verify **only** that the three open Round 3 findings below are resolved in the frozen candidate and check for **directly caused fix-induced regressions**; do **not** run a new broad sweep; declare literal `swept file: no` with the scope reason (`Final verification allowance 1/1 — restricted verification of Round 3 findings and fix-induced regressions only`); and emit literal `VERDICT: PASS|FAIL|PARKED` plus literal `Basis: <explanation>` (with a colon `:`) so `bin/validate-relay-block` passes.
+
+- **Dispositions of Round 3 findings (frozen in `bc46217d381fd83aa5b795d8f5780216b2da22a6`):**
+  1. **[Blocker] Include Phase 1 analytic point projection (`projectWorldPoint`) + V2 in/out-of-frustum controls** — **Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:118,163,173`):
+     - Specified `projectWorldPoint(worldPoint, solved)` sharing the exact homogeneous clip-space (`(x_c, y_c, z_c, w_c) = P * V * [x, y, z, 1]^T`; returns `null` when `!(w_c > 0)` or `|x_c| > w_c` or `|y_c| > w_c` or `|z_c| > w_c`) and top-down pixel mapping (`px = (x_ndc * 0.5 + 0.5) * width`, `py = (0.5 - y_ndc * 0.5) * height`, returning `{ x: px, y: py, ndcZ: z_ndc }`) with `projectWorldAABB` (fulfilling issue `#132` Phase 1 §1 analytic point/AABB frustum projection).
+     - Added the V2 analytic controls (`.relay-artifacts/GH-132-THREE-SKETCH.md:163`): identity view on `1024 x 1024` at `24mm` (`24mm` square gate, `near = 0.1, far = 10`) maps `[1, 0.5, -4]` to `[768, 384]` (`ndcZ ~= 0.9696969696969696`) and `[0, 0, -11]` to `null` (verified via Node probe).
+  2. **[Should] Solve `frameFill` pairwise quadratic in nearest-corner-relative distance `h = d - z_max` + add `z = 1e7` translated-box control to V3** — **Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:102,166,173`):
+     - Parameterized orbit distance relative to the nearest target corner `z_max = max_i(z_i)` via `h = d - z_max` (`d = z_max + h`) and non-negative corner offsets `a_i = z_max - z_i >= 0` (`d - z_i = h + a_i`), with `h_min = Math.max(near * 1.05, 1e-6 - z_max)` and `h_max = far * 0.99 - (z_max - z_min)`, solving the translation-invariant quadratic `targetSpanPx * (h + a_i) * (h + a_j) = s * fPx * ((u_i - u_j) * h + (u_i * a_j - u_j * a_i))`, picking `h_best = max(hRoots)`, and returning `d = z_max + h_best`.
+     - Verified via Node probe on the translated `[2, 2, 2]` box at `[0, 0, 10000000]` (`target = [0, 0, 0], near = 0.1, far = 500, 1024 x 1024, 24mm, frameFill = 0.52`): returns `hBest = 3.846153846153846`, `dBest = 10000004.846153846`, `span = 532.48`, `residual = 0` (`<= 1e-5 px`), while preserving the dual-root slab outer root (`d ~= 13.827380`) and non-square `1200 x 800` control (`416 px`). Added the `1e7` control to V3 (`.relay-artifacts/GH-132-THREE-SKETCH.md:166`).
+  3. **[Should] Reconcile single-sketch `--publish-review <project>` CLI flag while preserving single batch comparison publication** — **Implemented** (`.relay-artifacts/GH-132-THREE-SKETCH.md:128-130,174,176`):
+     - Restored optional `--publish-review <project>` on `node tools/three-sketch/node/render-sketch.mjs` for single-sketch callers (`publishForReview(project, [clayOutPath])` copies only `<id>.clay.png` into `REVIEW/<project>/` while `<id>.sketch-receipt.json` remains beside `--out-dir` per `REVIEW/README.md:10-14`), exercised on the adjacent smoke render, while keeping the two-plate `24mm` vs `85mm` dolly-zoom comparison on a single `node tools/review.mjs three-sketch-foundation <24mm.clay.png> <85mm.clay.png>` invocation so neither plate is clobbered.
+
+Handing off to Reviewer (Codex) for restricted Round 4 verification under the Final verification allowance (`1/1`) — go to the Reviewer window and say 'take your turn'.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
