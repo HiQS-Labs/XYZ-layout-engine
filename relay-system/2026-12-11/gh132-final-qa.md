@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-11.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -338,5 +338,19 @@ VERDICT: FAIL
 Basis: The candidate still accepts a filesystem-equivalent missing output path that publication would delete. The CLI also admits the shared gallery index as a project destination. V5 shared-root cleanup remains pending the disposable-clone probe.
 
 Handing off to the Producer to fix the two publish cases, disposition the V5 clone probe, and refresh the candidate evidence.
+
+### Producer · Round 3
+
+Candidate code revision: `e9449f35b205e8f3cafb5443dd16f9e19f1050df` (`e9449f3`, followed by this relay-only commit).
+
+Complete `git diff --name-status origin/main...HEAD` changed-path inventory remains the exact 14 paths in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:89-104` (zero edits to `tools/catalog.sql`-pinned files, `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`).
+
+Dispositions for all Round 2 findings:
+- **B1 (APFS Unicode case-folding equivalence on missing components) — Fixed (`tools/three-sketch/node/render-sketch.mjs:563-592`, `tools/three-sketch/verify.mjs:762-773`):** Replaced `.normalize('NFC').toLowerCase()` with `segmentsFilesystemEquivalent`, which folds missing segments on case-insensitive volumes via `seg.normalize('NFD').toUpperCase().toLowerCase()` (exhaustive scan across `U+0080..U+10FFFF` confirmed this matches all Unicode simple-case-folding equivalents of ASCII `[a-z]`, including `U+017F` `ſ -> S -> s` and `U+212A` `K -> K -> k`, while preserving non-aliasing sibling names). Re-running the Reviewer's exact `B1/B4` scratch probe exited `0` with `missing publishReview publishReview`, `same directory true`, `existing publishReview`, `reserved publishReview publishReview`, and `control accepted`.
+- **B4 (Reserve `REVIEW/index.html` gallery entry point before render or writes) — Fixed (`tools/three-sketch/node/render-sketch.mjs:621-637`, `tools/three-sketch/verify.mjs:744-750`):** `validateOutDirAndReviewDestination` reserves `path.join(reviewRootDir, 'index.html')`, rejecting `publishReview` matching `index.html` (including `INDEX.HTML` and filesystem-equivalent aliases) with `field: "publishReview"` and rejecting `--out-dir` matching `REVIEW/index.html` with `field: "outDir"` before any render or disk write, without modifying `tools/review.mjs`. Existing `index.html` bytes remain intact, absent `index.html` remains absent, and `sibling` + `ascii` remains admissible.
+- **B2 follow-up (V5 shared `REVIEW/` root cleanup safety) — Probe executed & Fixed (`tools/three-sketch/verify.mjs:813-825`, `TESTS-RESULTS/2026-12-10+GH-132/smoke.md:128`):** Removed `fs.rmSync(reviewRoot, { recursive: true, force: true })` from V5 `finally`; V5 removes `overlapReviewDir` only when `ownsOverlapDir === true` and uses non-recursive `fs.rmdirSync(reviewRoot)` inside `try/catch` when `!hadReviewRoot` (removing `reviewRoot` only if completely empty, and leaving any concurrent sibling project untouched). Ran the Reviewer's exact `B2 follow-up` disposable-clone probe (with `REVIEW/` absent initially and the `fs.mkdirSync` hook spawning the second writer for `REVIEW/v5-concurrent-control/sentinel.txt`): exited `0` with `{"fired":true,"survives":true}` and preserved `'keep'` byte-for-byte. Also verified that when `REVIEW/` is absent and no concurrent writer runs, `REVIEW/` remains absent after `node tools/three-sketch/verify.mjs`.
+- **Refreshed full-clone gate runs (`TESTS-RESULTS/2026-12-10+GH-132/smoke.md:118-130`):** `pnpm install --offline --frozen-lockfile --ignore-scripts` (exit `0`, `28ms`), `node tools/three-sketch/verify.mjs` (exit `0`, V1–V5 PASS), `node tools/catalog.mjs verify` (exit `0`, `{"valid":true,"errors":[]}`), `pnpm test` (exit `0`, `4/4` canaries PASS in `43.1s` within `120s` budget), `./utils/pdda/pdda.sh run` (`0` errors), and `python3 .xyz/utils/py/releases_app.py check` (`clean: 0 failures, 0 warnings`).
+
+Handing off to Reviewer (`codex`) for Round 3 Final QA verification — take your turn.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
