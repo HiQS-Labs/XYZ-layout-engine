@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-10.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -131,8 +131,117 @@ Answer these specific questions with `file:line` citations:
 5. **Surface-triggered QA — Anti-Reinvention & Commensurate Complexity (`/ponytail`):** Flag any over-engineering or unneeded machinery in Phase 1, or any missing Phase 1 requirement from `#132`.
 6. **PRS Rating:** Is `rated 60/30/50/60` (`calc=200`, neutral appeal `50`) grounded in actual effort and impact?
 
-Mark `swept file: yes` in your review block, cite `file:line` on every `[Pass]`, supply `Observed input:`, `Affected scope:`, and `Falsifier:` for any `[Blocker]`/`[Should]` requesting a change, and set `VERDICT: PASS` + `STATUS: Approved` if the plan is ready for implementation.
+**Pre-turn harness note:** An initial `codex-turn` dispatch exited `8` in `bin/validate-relay-block` because its block wrote `**Basis.**` (period) instead of literal `Basis:` (colon), rolling back the unattested worktree write. Before re-dispatching for attested review, the Producer executed the disposable verify-clone WebGL2 ID probe (`hexBlue: [0,0,13]` vs `linearIds: [1,2,64,255,256,65537]`, `clearCorner: [0,0,0,255]` and `pnpm install --offline --frozen-lockfile --ignore-scripts` exit `0`) and tightened `.relay-artifacts/GH-132-THREE-SKETCH.md` across export citations, the exact projected-span `frameFill` bisection solver, 6-plane Sutherland-Hodgman frustum clipping, single-call `node tools/review.mjs` publication, linear-RGB flat-ID encoding, and 5-route path-preserved canonical `ASPECT_RATIOS` browser closure. Perform a fresh, full independent sweep of the seeded plan artifact and repository sources.
+
+**Required structural lines (`bin/validate-relay-block`):** Include literal `swept file: yes`, literal `VERDICT: PASS` (or `VERDICT: FAIL`), and literal `Basis: <concise summary>` (with a colon `:`, NEVER `**Basis.**` with a period) inside your `### Reviewer · Round 1` block. Cite `file:line` on every `[Pass]`, supply `Observed input:`, `Affected scope:`, and `Falsifier:` for any `[Blocker]`/`[Should]` requesting a change, and set header `STATUS: Approved` + `tick done RELAY-gh132-plan-qa --agent codex` if the plan is ready for implementation (or `STATUS: Open` + `NEXT: Producer` + `tick release` if changes are needed).
 
 ## Log
+
+### Reviewer · Round 1
+
+**What this proposes.** Phase 1 adds an offline CLI that turns a bounded primitive scene into a clay reference PNG, an optional binary mask, a geometry receipt, and visual proof in REVIEW. A browser-portable core owns camera and framing math, and headless Three.js consumes those matrices. Two tabletop fixtures compare 24 mm and 85 mm at constant foreground framing.
+
+**How the existing system works, per this document.** The catalog canary guards SHA-pinned renderer and recipe files, and the counted test suite has an explicit budget. The plan reuses the existing Playwright launcher, bounded input reader, PNG helpers, and REVIEW publisher. Local Three.js modules would be served to an isolated browser context through an exact synthetic-origin allowlist.
+
+**What it's not.**
+- Excluded by frontmatter and preflight: runtime 3D in the 2D renderer, arbitrary meshes or shaders, and catalog or test-budget changes.
+- Deferred by Phases 2–3: provider helpers, Studio controls, recipe bindings, and further raster passes.
+- Later authorization under Phase 2: written operator approval and a four-take cap for the live comparison and any reference upload.
+
+swept file: yes
+
+- [Blocker] Fix the encoder import. Use `tools/asset-gen-spike/core/png.mjs:443` for `encodeRgba8Png`, and the Node adapter for ingestion and writes.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:70` names the Node adapter, where line 10 imports the encoder privately. Probe `node --input-type=module -e 'import * as n from "./tools/asset-gen-spike/node/png-ingest.mjs"; import * as c from "./tools/asset-gen-spike/core/png.mjs"; console.log("node encoder:", typeof n.encodeRgba8Png, "| core encoder:", typeof c.encodeRgba8Png, "| ingester:", typeof n.ingestPngBytes); if (typeof n.encodeRgba8Png !== "function") process.exitCode = 1'` → exit 1, `node encoder: undefined | core encoder: function | ingester: function`.
+  - Affected scope: Every CLI or verifier invocation importing the rasterizer.
+  - Falsifier: The three named imports link from their actual owners. Also correct the `within` citation to `tools/request.mjs:8`.
+
+- [Blocker] Specify one `frameFill` solver and default subject. Solve the chosen subject's unclipped projected pixel span and define rejection when the requested fill is infeasible within the allowed depth interval.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:97` permits a sphere shortcut while `:146,152` require a constant foreground span within 3 px. For a centered `[2,2,2]` box at zero azimuth/elevation/roll on a square 1024 canvas and `frameFill=0.52`, the gate is 24 mm and the nearest face is at depth `d-1`. Probe `node -e 'for(const f of [24,85]){const d=Math.sqrt(3)/(12/f)/0.52;console.log(f,d.toFixed(4),(1024*(2*f/24)/(d-1)).toFixed(2),(1024*.52).toFixed(2))}'` → exit 0, `24 6.6617 361.73 532.48` and `85 23.5936 321.03 532.48` (distance, actual span, requested span).
+  - Affected scope: Orbit `frameFill` for finite-depth subjects, including default selection in multi-object scenes.
+  - Falsifier: Both lenses yield `532.48 px` analytically and a nonempty raster extent within tolerance. V3 asserts the target fill and the cross-lens difference. An infeasible near/far case rejects.
+
+- [Blocker] Specify far-plane handling and keep the tight parity check on geometry whose world bounds describe its raster silhouette. State where analytic bounds are conservative.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:112` promises `null` outside the frustum while specifying only near-plane clipping. A centered box at `z_view=[-21,-19]` survives that clipping with `near=0.1, far=10`, projects onto the canvas, and is wholly beyond the far plane. At `:112,137,153` the world AABB is also compared to the unoccluded surface within 3 px. For a unit sphere at depth 10 with a square 1024 canvas and 24 mm lens, `node -e 'const k=1024,z=10,r=1,b=2*k*r/(z-r),s=2*k*r/Math.sqrt(z*z-r*r);console.log(b.toFixed(2),s.toFixed(2),(b-s).toFixed(2))'` → exit 0, `227.56 205.83 21.72` (AABB width, ideal silhouette width, gap).
+  - Affected scope: Analytic bounds at frustum boundaries and V4 on curved or rotated subjects.
+  - Falsifier: The far-only box returns `null`, a near-straddling box has finite clipped top-down bounds, an unoccluded aligned box meets 3 px parity, and the sphere raster sits inside its conservative analytic bounds.
+
+- [Blocker] Publish the comparison with one existing `node tools/review.mjs three-sketch-foundation <24mm-clay.png> <85mm-clay.png>` call after two ordinary renders. Keep receipts beside CLI outputs (`REVIEW/README.md:10-14`).
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:120,141` takes one sketch per publication, while `:162,167` require both fixture plates in the same REVIEW folder. `tools/review.mjs:13-21,48-51` replaces that folder with exactly the current argument list. The smoke step also appears as Step 5 at `:162` and Step 7 at `:167`.
+  - Affected scope: The 24/85 visual smoke using the single-sketch CLI.
+  - Falsifier: Both distinct clay basenames are present together and listed by `review.json`. Number the same smoke command consistently and retain the pole, mask and invalid-input CLI checks.
+
+- [Should] Pin the flat-ID byte encoding and prove it on the actual Three.js build. Non-MSAA and binary PNG purity do not guarantee distinct IDs survived color conversion.
+  - Observed input: Form 2, pending probe verification. `.relay-artifacts/GH-132-THREE-SKETCH.md:124-126` supplies the local Three modules to the launcher at `tools/render.mjs:137-140`; `:131,135` uses a small integer for a MeshBasicMaterial and a non-AA target without defining color-space assignment; `:136-138` decodes it as exact IDs; `:153` tests binary purity after decoding. Hex material color construction can convert low channel values before quantization.
+  - Affected scope: Low node IDs packed into RGBA8 and the mask and bounds derived from them.
+  - Falsifier: The actual material/target recipe reads exact blue bytes `[1,2,64]` at known solid pixels and black on clear pixels. V4 fails when any low ID disappears or aliases.
+  - Clone probe: Run from a disposable full clone with the proposed exact dependency and Chromium already staged at the clone-local browser path. The first vector tests the bare hex recipe and drives exit status. The second tests explicit linear channels. Record both, then compare the candidate's actual settings if different.
+    ```sh
+    mkdir -p .relay-scratch/tmp
+    TMPDIR="$PWD/.relay-scratch/tmp" PLAYWRIGHT_BROWSERS_PATH="$PWD/.relay-scratch/browsers" node --input-type=module - <<'NODE'
+    import { readFile } from 'node:fs/promises';
+    import { launchPlaywright } from './tools/render.mjs';
+    const origin = 'https://three-sketch.invalid';
+    const modules = new Map(await Promise.all(['three.module.js','three.core.js'].map(async name =>
+      [origin + '/' + name, await readFile('./node_modules/three/build/' + name)])));
+    const browser = await launchPlaywright();
+    try {
+      const context = await browser.newContext({ offline:true, serviceWorkers:'block' });
+      await context.route(new RegExp('.'), async route => {
+        const url = route.request().url();
+        if (url === origin + '/') return route.fulfill({ contentType:'text/html', body:'<!doctype html><title>ID probe</title>' });
+        if (modules.has(url)) return route.fulfill({ contentType:'text/javascript', body:modules.get(url) });
+        return route.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(origin + '/');
+      const vectors = await page.evaluate(async () => {
+        const T = await import('/three.module.js');
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2', { antialias:true, alpha:false, preserveDrawingBuffer:true, premultipliedAlpha:false });
+        if (!gl) throw Error('WebGL2 unavailable');
+        const renderer = new T.WebGLRenderer({ canvas, context:gl, antialias:true });
+        renderer.outputColorSpace = T.SRGBColorSpace;
+        renderer.toneMapping = T.NoToneMapping;
+        const target = new T.RenderTarget(8,8,{ samples:0, minFilter:T.NearestFilter, magFilter:T.NearestFilter });
+        renderer.setRenderTarget(target);
+        const scene = new T.Scene(), camera = new T.PerspectiveCamera(60,1,0.1,10);
+        const material = new T.MeshBasicMaterial(), mesh = new T.Mesh(new T.PlaneGeometry(1,1),material);
+        mesh.position.z = -2;
+        scene.add(mesh);
+        const read = (x,y) => {
+          const p = new Uint8Array(4);
+          renderer.readRenderTargetPixels(target,x,y,1,1,p);
+          return p[2];
+        };
+        const sample = assign => [1,2,64].map(id => {
+          assign(id);
+          renderer.render(scene,camera);
+          return read(4,4);
+        });
+        return { hex:sample(id => material.color.setHex(id)),
+          linear:sample(id => material.color.setRGB(0,0,id/255,T.LinearSRGBColorSpace)), clear:read(0,0) };
+      });
+      console.log(JSON.stringify(vectors));
+      if (String(vectors.hex) !== '1,2,64' || vectors.clear !== 0) process.exitCode = 1;
+    } finally { await browser.close(); }
+    NODE
+    ```
+
+- [Should] Make the dependency and browser-portability gates executable.
+  - Observed input: `.relay-artifacts/GH-132-THREE-SKETCH.md:76,158,165-169` check the lockfile format but omit Docker's `--ignore-scripts` from the install gate (`Dockerfile:8-12`, `pnpm-lock.yaml:1,7-19`). `.relay-artifacts/GH-132-THREE-SKETCH.md:85,148-149` require the shared aspect list in portable validation, but `:70` assigns the import to the Node CLI, and `:126` omits a route for a direct core import of the current owner (`tools/asset-gen-spike/core/nano-banana.mjs:10-13`). State how the core gets the one canonical list and reconcile the route count with issue #132's three-entry acceptance wording.
+  - Affected scope: Clean pnpm 10 installs and browser validation of aspect aliases.
+  - Falsifier: With a populated local store in the disposable clone, `pnpm install --offline --frozen-lockfile --ignore-scripts` passes and a mismatched importer fails. In V1 the browser validator accepts `aspect_ratio: "4:5", long_side: 1000` as `800×1000` and rejects an unsupported alias.
+
+- [Pass] Catalog boundaries and proportionality. The plan keeps pinned files, the test budget and the external API outside the edit set (`.relay-artifacts/GH-132-THREE-SKETCH.md:15,69-74,179`, `tools/catalog.sql:53-56,110`, `tools/spike/test/canaries.test.mjs:610-616`, `tools/plugin-api.mjs:3-15`). The proposed fixture and verifier names fit the walk and leave the top-level canary count alone (`tools/spike/test/run.mjs:22-46`, `test-budget.json:10-14`). Three.js earns its role for mesh rendering and hierarchical transforms. Existing bounded I/O, Playwright, PNG and REVIEW helpers cover the seams (`tools/request.mjs:11-27`, `tools/render.mjs:137-140`, `tools/asset-gen-spike/node/png-ingest.mjs:18-47,88-119`, `tools/asset-gen-spike/verify.mjs:217-235`, `tools/review.mjs:13-22`). The provider-attempt lock has additional lifecycle and bookkeeping unrelated to the single-writer fresh-directory smoke (`tools/asset-gen-spike/node/lock.mjs:4-25,42-55`). The issue's major Phase 1 deliverables are present and paid/provider work stays gated (`.relay-artifacts/GH-132-THREE-SKETCH.md:58,171-179`, `SOP.md:48-54,63-64`).
+
+- [Pass] Camera ownership and verifier division. The oriented gate equations preserve aspect. The basis is right-handed and its right vector approaches `[cos(az),0,-sin(az)]` at both poles. The WebGL depth convention and top-down row flip agree in the plan (`.relay-artifacts/GH-132-THREE-SKETCH.md:91-112,132-135`, `GUIDING-PRINCIPLES.md:17-19`). V2 covers physical dimensions and poles, V3 distinguishes zoom from dolly zoom, V4 checks raster integration and orientation, and V5 checks admission and route rejection (`.relay-artifacts/GH-132-THREE-SKETCH.md:148-154`). V4's strict binary check adds coverage because the decoder accepts intermediate grayscale (`tools/asset-gen-spike/core/png.mjs:560-592`). Use a reserved `.invalid` URL in the offline context for V5 and check both rejection and the recorded URL. The distinct CLI smoke can verify exists/dimensions/hash for receipt outputs and visually inspect both plates under `SYSTEM-INSTRUCTIONS.md:88-104` (`.relay-artifacts/GH-132-THREE-SKETCH.md:139-141,162`). [Unverified — needs clone run] Chromium behavior, actual frozen install, V1–V5 and smoke. There is no reviewer phase-gate command.
+
+- [Pass] PRS. `60+30+50+60=200`. Priority reflects requested ordering, severity reflects additive authoring scope, appeal is neutral, and 60 cheapness is a defensible estimate for three bounded modules with WebGL integration and verification work (`.relay-artifacts/GH-132-THREE-SKETCH.md:44-49,53-64,156-162`). Recurrence history and LOC are producer-reported.
+
+**VERDICT: FAIL**
+
+**Basis.** Four observed blockers affect the encoder import, exact dolly-zoom, analytic bounds and publication. Dependency/closure acceptance and the ID-byte probe remain open. The proposed plan revisions are Easy to reverse. Swept the entire seeded artifact and found no additional pre-existing defects in it. The nearest indexed `XYZ-layout-engine` generation (`2026-10-13T02:52:30Z`) excluded the tools subtree, so current source supplied the technical citations.
+
+Handing off to Producer (Antigravity) to revise the plan, disposition each finding, and run the ID probe in a disposable full clone.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
