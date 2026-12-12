@@ -59,7 +59,7 @@ colours or positions with one command and re-render in seconds.
   `pnpm exec playwright install chromium`. `pnpm test` needs it, as do `--backend playwright`, PDF
   export and the example scripts that also make a Chromium render. Satori renders (quick-start steps
   1 and 2) do not.
-- The recorded and tested host is macOS on Apple silicon (darwin-arm64). Other platforms are untested.
+- **macOS on Apple silicon (`darwin-arm64`)** is the sole currently supported host — both locally and in post-merge CI ([`.github/workflows/post-merge-canaries.yml`](.github/workflows/post-merge-canaries.yml) on `macos-15`). Linux and Windows are not supported right now (Linux container canary compatibility is tracked as a future goal in [#119](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/119)).
 
 ## Quick start
 
@@ -289,7 +289,7 @@ What to read first:
 
 | File | Purpose |
 |---|---|
-| [`SYSTEM-INSTRUCTIONS.md`](SYSTEM-INSTRUCTIONS.md) | Anti-slop design rules `AS-1`..`AS-14` (typography, the proportional type scale, shadows, cutouts, steering verbs, craft invariants). They override recipe, skill and prompt defaults. |
+| [`SYSTEM-INSTRUCTIONS.md`](SYSTEM-INSTRUCTIONS.md) | Anti-slop design rules (the `AS-n` series: typography, the proportional type scale, shadows, cutouts, steering verbs, craft invariants). They override recipe, skill and prompt defaults. |
 | [`DESIGN.md`](DESIGN.md) | How to write a design brief, a profile of [Google Labs' alpha DESIGN.md format](https://github.com/google-labs-code/design.md). See also the [token-bearing sample](docs/design-md/DESIGN.md) and the [adoption review](docs/design-md/REVIEW.md). |
 | [`SOP.md`](SOP.md) | How to generate transparent PNG cutouts, verify their alpha, and record provenance. |
 
@@ -313,6 +313,7 @@ and inspect the actual renders. Passing lint is not an accessibility check or Go
 | [`skills/hallmark`](skills/hallmark/SKILL.md) | Reads Hallmark layouts and themes from an external clone, adapts them into a `design-intake` fixture, runs the craft linter and renders both backends. |
 | [`skills/impeccable`](skills/impeccable/SKILL.md) | Chains craft linting, the headless HTML audit, steering verbs and editorial asset export. |
 | [`skills/higgsfield-cli`](skills/higgsfield-cli/SKILL.md) | Generates a transparent PNG with the Higgsfield CLI under a credit cap and checks its alpha. `SOP.md` wins if they disagree. |
+| [`skills/gemini-image`](skills/gemini-image/SKILL.md) | Generates transparent PNGs, registered layer stacks, hard-mask edits, or upscales with Gemini Nano Banana 3 under a USD cap, strips `caBX` chunks, and verifies alpha. `SOP.md` wins if they disagree. |
 
 The skills live in `skills/` and are not installed automatically. Point your agent at the `SKILL.md`,
 or copy the folder into your agent's skills directory.
@@ -518,6 +519,7 @@ design records and crash recovery are in [docs/catalog.md](docs/catalog.md).
 - Fetching remote assets, multi-tenant isolation, SSRF protection, private caches and service
   queues. These are planned for later and switched off rather than half-built.
 - Recipe variants, slug renames and semver ranges in the catalog.
+- Linux and Windows test/container canary compatibility. Only macOS on Apple silicon (`darwin-arm64`) is supported right now; Linux container canary compatibility is a future goal ([#119](https://github.com/HiQS-Labs/XYZ-layout-engine/issues/119)).
 
 ## Repository layout
 
@@ -533,7 +535,7 @@ tools/
   fonts/                     vendored fonts (Barlow Condensed, Alegreya)
   spike/                     GH-1 backend comparison, Inter font, and the test suite (spike/test/)
 examples/                    dated example bundles: fixtures, renders, provenance
-skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli)
+skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli, gemini-image)
 REVIEW/                      finished output for human review (contents gitignored)
 docs/                        DESIGN.md sample and review, catalog and PDF references
 PROJECT/                     planning documents (inbox, working, completed)
@@ -547,8 +549,10 @@ utils/pdda/                  document-governance checks
 - [`FRONTDOOR.md`](FRONTDOOR.md) tracks onboarding health. After changing a setup-facing doc, re-run
   its check block; empty output means green.
 - The test suite is capped by [`test-budget.json`](test-budget.json): one test file, four tests,
-  60 seconds and no CI workflows. Adding a test means naming a failure the current tests cannot
-  catch and recording the budget raise.
+  120 seconds and one post-merge CI workflow
+  ([`.github/workflows/post-merge-canaries.yml`](.github/workflows/post-merge-canaries.yml), running
+  `pnpm test` on `macos-15` after pushes to `main`). Adding a test or workflow means naming a
+  failure the current checks cannot catch and recording the budget raise.
 - Planning lives in `PROJECT/` (`1-INBOX`, `2-WORKING`, `3-COMPLETED`), and the release ledger is
   `releases.db` (dumped to `releases.sql`). Record outcomes in
   [`CHANGELOG.md`](CHANGELOG.md) at the end of each iteration.

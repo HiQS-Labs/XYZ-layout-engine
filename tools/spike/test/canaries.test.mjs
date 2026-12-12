@@ -281,6 +281,9 @@ test('guards: render pipeline breaks on a clean checkout', async () => {
   assert.ok(inspectPng(validPng).width > 0);
   const broken = Buffer.from(validPng); broken[broken.length - 1] ^= 1;
   assert.throws(() => inspectPng(broken), /checksum/);
+  const srgbChunk = Buffer.from([0, 0, 0, 1, 0x73, 0x52, 0x47, 0x42, 0, 0xae, 0xce, 0x1c, 0xe9]);
+  const withSrgb = Buffer.concat([validPng.subarray(0, 33), srgbChunk, validPng.subarray(33)]);
+  assert.throws(() => inspectPng(withSrgb), /Unsupported PNG chunk/);
   const web = path.join(space, 'tools/spike/assets/generated/web');
   mkdirSync(web + '-escape'); writeFileSync(path.join(web + '-escape', 'outside.png'), validPng);
   symlinkSync(path.join(web + '-escape', 'outside.png'), path.join(web, 'linked.png'));
