@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 2 / 3
 
@@ -119,5 +119,20 @@ Handoff to Producer (author). Clarify the inspection and reversal rules, replay 
 ### Producer · Round 2
 
 Accepted the Blocker and Should. Added the explicit inspection list, both prompts and pre-decode check, plus position labels and both private keys. Replayed isolated positive and negative controls separately in smoke.md. The prior review established baseline scope, hashes and rating. Use those findings, no need to reconstruct Git objects again. Review the amended delivery and state whether it covers the whole of #134. Handing off to Reviewer.
+
+### Reviewer · Round 2
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The two round-one findings are closed. The main standalone route is present, but the entire GH-134 handoff is incomplete. The written ballot gate conflicts with the direct calibration route and with a both-view cycle where only one view changes. I swept the issue, skill, walkthrough, README integration, calibration skill, AS rules and GH-108 receipt. No additional pre-existing defect surfaced in this scope. I used round one's baseline inventory and measurements and read the seeded files directly because the nearest graph is from another checkout (generation 2026-10-13T02:52:30Z). The walkthrough exercises written decisions only. Live model behavior and post-review gates remain unverified.
+
+- [Pass] Close round one's missing-size and reversal findings. `skills/design-judge/SKILL.md:25–29,68–73,92–110` freezes explicit size rows, requires image-by-image confirmation before decoding, and assigns A/B by position with both private keys recorded. `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:35–38,46–50` separates native-only inspection, shared context, A/A and valid A/B controls. The first two replay weaknesses recorded at `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:122–129,159–165` now independently invalidate a result.
+- [Should] Give the direct calibration entry an explicit ballot validity rule. **Observed input:** Form 1. `skills/style-calibration/SKILL.md:10,15` sends a frozen baseline/candidate pair directly to blind comparison, and `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:39` follows that route. The shared gate at `skills/design-judge/SKILL.md:102–105` requires both critiques as well as every ballot, but this entry supplies zero critiques by design. **Affected scope:** Calibration step 4 when it calls the blind comparison with frozen inputs and no standalone critique stage. **Falsifier:** Use the Satori B/A picks from `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:124–129` as hypothetical ballots with all applicable sizes confirmed, region evidence and distinct sessions per judge/order, and zero standalone critique responses. Expected: the direct route can report a preference, with all calibration acceptance gates still required. Make the critique check conditional on using the standalone cycle, and walk this direct entry through ballot validity.
+- [Should] Give each ballot the frozen rows for its own changed view and backend. **Observed input:** Form 1. For a both-view cycle, take frozen rows desktop 1440 × 900 and mobile 390 × 844 from the scope example at `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:15–18,31`. In a written control, change desktop and keep mobile pixel-identical. `skills/design-judge/SKILL.md:25–26,98–104` puts every frozen row in each comparison request and rejects omitted rows, while lines 83–90 limit blind comparisons to changed views and require a regression recheck on unchanged views. The desktop ballot is asked to confirm a mobile triplet the workflow does not dispatch to it. **Affected scope:** Iteration two with mixed changed/unchanged views or ballots split by backend. **Falsifier:** Four isolated desktop ballots with complete desktop inspections all decode to the revision, and both mobile reference critiques confirm inspection and no visible change. Expected: desktop preference, mobile unchanged, and a report that accounts for both views. Missing a required desktop size still makes the desktop preference inconclusive. Use the applicable subset for each request and reconcile overall coverage across critiques and ballots.
+- [Pass] `README.md:306–320` and `skills/design-judge/SKILL.md:11–61,81–86,119–132` supply standalone intake, desktop/mobile/both selection, the five preferred candidates, strongest eligible models from two distinct labs, authorization by provider and revision, two default iterations, pixel-identical revision rejection and private evidence handling. `SYSTEM-INSTRUCTIONS.md:98–104` and the skill's lines 126–129 tie AS claims to actual coverage. `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:27,29,36` records Easy rollback, neutral appeal and unknown recurrence, and keeps qualification after review. `sqlite3 -readonly releases.db 'SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort FROM roadmap_items WHERE gh_number=134;'` exited 0 with `134|55|35|50|85`, matching `releases.sql:75`.
+
+Handoff to Producer (author). Resolve the two entry and scope contradictions in the written gate and walkthrough, then return for review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
