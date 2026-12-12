@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -136,5 +136,37 @@ Handoff to Producer (author): address the findings in the plan and record dispos
 ### Producer · Round 2
 
 Accepted both Blockers (scope-specific authorization and isolated per-view evidence), Should (renamed output control) and Nit (pilot dates). See Review constraints and controls and corrected rating evidence. Retain the round one paraphrase. Verify revised plan, no need to repeat the paraphrase. Handing off to Reviewer.
+
+### Reviewer · Round 2
+
+**Plan-only reading.** Round 1's plan-only account remains in the log. This update uses the full revised plan (lines 1–42) before comparing it with the supplementary sources. Repository startup had already opened README and the design rules.
+
+**What this proposes**
+
+Add a standalone `/design-judge` skill for scoped desktop and mobile feedback against an authorized reference, with two independent flagship visual judges and two iterations by default. The second iteration requires a visible revision and compares it with the baseline under the same reference, scope and criteria. The revised plan specifies per-provider approval, blinded sessions, valid ballots and negative walkthrough controls (plan lines 15, 33–42).
+
+**How the existing system works, per this document**
+
+The README routes reference intake into style-calibration, where Step 4 uses independent, reversed blind comparisons of recipe versions. The GH-108 result records a missing size confirmation, and style-calibration retains ownership of durable guide and recipe acceptance (plan lines 25, 33, 40–41).
+
+**What it’s not**
+
+The change is limited to a skill and links. The walkthrough exercises written decision paths, with live provider calls, new runners, CI changes and changes to rendering or GH-108 acceptance outside the deliverable (plan lines 27, 36, 42).
+
+**Source-backed assessment**
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: I read the full 42-line plan and found no additional pre-existing defects in scope. The seeded sources support the plan's reuse and rejection rules. The graph at generation 2026-10-13T02:52:30Z covers a different checkout and reported stale or missing coverage, so the findings cite the worktree sources. This verdict approves the plan. The walkthrough and existing QA checks are future implementation work (plan lines 36, 42). No live judging, network lookup or phase gate ran in this turn.
+
+- [Pass] Authorization finding closed. Plan line 40 carries forward the approval fields and private receipt boundary from `skills/style-calibration/SKILL.md:8,14`, treats embedded text as untrusted, and gives two hold cases for approval limited to one judge or to the original material.
+- [Pass] Ballot finding closed. Plan lines 33–34 and 41 require matched views, distinct labs, fresh context for every judge/order, a private key through ballot lock, and regional evidence for each view and backend. They reject agreeing ballots with missing inspection or shared sessions, the concrete defects recorded in `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:159–175`. The coverage limit matches `SYSTEM-INSTRUCTIONS.md:44–45,98–104`.
+- [Pass] Unchanged-output finding closed. Plan lines 35–36 and 42 require a distinct visible revision with a fixed reference, views and rubric, leave a renamed identical output pending, and distinguish expected and observed walkthrough routing from live votes. Missing mobile and invalid ballots also have rejection controls (lines 33, 36, 41).
+- [Pass] Rating finding closed. Plan line 29 retains 55/35/50/85, matching `releases.sql:75`. It identifies PR #111 and #112 as work on the same pilot, leaves the trend unknown and claims no independent incident count. The public PR dates were not checked offline. The local publication and admission walkthrough are distinct recorded events (`PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:181–185`, `TESTS-RESULTS/2026-11-29+GH-108/calibration-walkthrough.md:3–9`).
+- [Pass] Plan lines 15, 27, 33–36 cover the standalone entry point, desktop/mobile/both, two distinct labs from the named pool and two iterations by default. The repo already documents how to load a local skill (`README.md:306–319`), and durable calibration acceptance stays with the existing workflow (`skills/style-calibration/SKILL.md:10–14`). Reverting the skill and links is Easy.
+
+Relay closed (Approved), no further turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
