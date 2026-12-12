@@ -9,6 +9,13 @@ Added the Phase 1 offline Three.js 3D camera-sketch foundation under `tools/thre
 - Added committed `24mm` vs `85mm` dolly-zoom fixtures (`tools/three-sketch/fixtures/tabletop-24mm-dolly.json`, `tabletop-85mm-dolly.json`) and standalone offline verifier `tools/three-sketch/verify.mjs` (`V1`–`V5` + red controls).
 - Verification: `node tools/three-sketch/verify.mjs` (PASS), `pnpm test` (4/4 canaries PASS in 42.7s within 120s budget), `node tools/catalog.mjs verify`, and `./utils/pdda/pdda.sh run` (receipts in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md`; dolly-zoom clay comparison published to local `REVIEW/three-sketch-foundation/`). Phases 2 and 3 remain deferred in `PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`. Easy reversal: revert the feature branch.
 
+## 2026-12-10 — Document Gemini Nano Banana 3 support in README (#126)
+
+Expanded `README.md` with dedicated documentation for Gemini Nano Banana 3 (`gemini-nano-banana-3`):
+- Added `tools/asset-gen-spike/node/nano-banana.mjs` alongside HiQS and Higgsfield CLI under `Authoring with an AI agent`, added a `Gemini Nano Banana 3` subsection under `Optional: paid image generation` (modes, Interactions API `v1beta` / `Api-Revision: 2026-05-20`, live vs. offline verification status, `png-ingest.mjs` `caBX` stripping & renderer compatibility bounds, local `--cap-usd` ledger/reconcile rules, and zero-spend `selftest`/`plan` commands), and listed `tools/asset-gen-spike/` in the repository layout tree.
+- Easy reversal: Markdown-only change; revert this commit.
+- Separated paid commands from offline planning and clarified the PNG requirement for transparency.
+
 ## 2026-12-08 — Gemini Nano Banana 3 live pixel spike, SOP graduation & gemini-image skill (#126)
 
 Ran an operator-authorized 4-call live pixel spike ($0.231847 total under a $0.50 cap; 6 PNGs) on `gemini-nano-banana-3` (`Api-Revision: 2026-05-20`):

@@ -276,8 +276,9 @@ Additional worked examples include the [Tunnel Run art study](examples/2026-10-2
 Every interface is a plain local file, so you can drive the engine three ways:
 
 1. **Cloud agent with generated cutouts.** An agent writes the recipe or fixture and generates
-   transparent PNG cutouts (`gpt-image-2.5-flare` through the HiQS caller, or the Higgsfield CLI),
-   checks their alpha, and pins them with `provenance.json`.
+   transparent PNG cutouts or registered layer stacks (Gemini Nano Banana 3 via
+   `tools/asset-gen-spike/node/nano-banana.mjs`, `gpt-image-2.5-flare` through the HiQS caller, or
+   the Higgsfield CLI), checks their alpha, and pins them with `provenance.json`.
 2. **Local LLM, fully offline.** A local coding model reads `SYSTEM-INSTRUCTIONS.md` and the
    `DESIGN.md` brief, edits the fixture, and corrects its layout from the renderer's errors: text that still
    overflows after fitting, or uses a glyph the font lacks, fails in `tools/render.mjs`; overlapping text
@@ -332,7 +333,65 @@ captured the art direction: compare the render with the source.
 
 ### Optional: paid image generation
 
-Cutout generation calls a paid image API and is never part of rendering. The Solar System generator needs a POSIX environment with Python 3 and Node, a deployed
+Cutout generation calls a paid image API and is never part of rendering.
+
+#### Gemini Nano Banana 3 (`gemini-nano-banana-3`)
+
+`tools/asset-gen-spike/node/nano-banana.mjs` integrates Google's Gemini Nano Banana 3
+(`gemini-nano-banana-3`) via the Interactions API (`v1beta/interactions`, `Api-Revision: 2026-05-20`)
+with pure Web-Standard ESM core modules under `tools/asset-gen-spike/core/`. Set `GEMINI_API_KEY`
+in the environment (or load it from a mode-600 key file outside the repo); no browser sign-in is
+required.
+
+- **Modes & options:** `generate` (transparent or opaque PNG, or opaque JPEG across 14 aspect ratios
+  including `1:1`, `4:1`, `8:1`, `16:9` and `21:9` at `1K`–`8K`, with `minimal`/`medium`/`high`
+  thinking), `layers` (full-canvas registered 2–8 layer PNG stack), `mask_edit` (opaque-grayscale
+  hard-mask edits), and `upscale` (`2K`/`4K`/`8K`).
+- **Live vs. offline status:** Graduated to **GO** in [`SOP.md`](SOP.md) for `generate` (`1:1` and
+  `4:1` transparent plus `1:1` opaque control) and `layers` (`1K` 3-layer stack) from the
+  2026-12-08 live pixel spike ([`TESTS-RESULTS/2026-12-08+GH-126/live-spike.md`](TESTS-RESULTS/2026-12-08+GH-126/live-spike.md)).
+  `2K`/`4K`/`8K`, `mask_edit` and `upscale` have offline contract proof only; run alpha and visual
+  checks on first live use.
+- **Strict PNG pre-ingest & alpha verification:** `tools/asset-gen-spike/node/png-ingest.mjs`
+  strips safe ancillary chunks (including C2PA `caBX` chunks returned by live Nano Banana 3 PNGs,
+  which unchanged `tools/spike/assets.mjs` `inspectPng` rejects), losslessly promotes opaque 8-bit
+  RGB layers (such as `layers` Layer 0) to 8-bit RGBA when within limits, measures tight bounding
+  boxes with `alphaBBox` (`emptyBelow: 16` to handle trace alpha), and verifies strict renderer
+  bounds (`<= 8192` px per side, `<= 16,777,216` total pixels, `<= 5 MiB`) when
+  `require_renderer_compatible: true` is set. Larger `8K`/panoramic outputs are preserved without
+  silent downsampling and marked `rendererCompatible: false`. Always confirm transparent assets
+  independently with `node examples/2026-10-09-cell-division/inspect-alpha.mjs <file>`
+  (`real_alpha: true`).
+- **USD cap & recovery:** `--cap-usd` gates each run against an `O_EXCL`-locked micro-USD JSONL
+  ledger (`plan` → `run` → `reconcile`) with zero auto-retry; ambiguous timeouts, `5xx` or `429`
+  responses block subsequent runs until reconciled. Because the Interactions API rejects
+  `max_output_tokens`, `--cap-usd` is a local planning and post-call reconciliation budget, not a
+  provider-enforced billing ceiling. Keep raw outputs and ledgers outside the repo (for example
+  under `$TMPDIR/gemini-out/`).
+
+Offline self-test and dry-run planning make no paid calls:
+
+```sh
+node tools/asset-gen-spike/node/nano-banana.mjs selftest
+node tools/asset-gen-spike/node/nano-banana.mjs plan --jobs "$TMPDIR/gemini-out/jobs.json"
+```
+
+**Paid live run.** Obtain the operator’s written approval for the inputs and
+spending cap before running this example. The example uses a $0.50 cap.
+
+```sh
+node tools/asset-gen-spike/node/nano-banana.mjs run \
+  --jobs "$TMPDIR/gemini-out/jobs.json" --out-dir "$TMPDIR/gemini-out/out" \
+  --ledger "$TMPDIR/gemini-out/ledger.jsonl" --cap-usd 0.50 --live
+```
+
+See [`SOP.md`](SOP.md), [`skills/gemini-image/SKILL.md`](skills/gemini-image/SKILL.md) and
+[`tools/asset-gen-spike/REPORT.md`](tools/asset-gen-spike/REPORT.md) for the full procedure,
+redacted provenance fields and known traps.
+
+#### Solar System HiQS generator (`generate-assets.py`)
+
+The Solar System generator needs a POSIX environment with Python 3 and Node, a deployed
 HiQS caller entry point with credentials, and a matching recipe manifest at
 `caller.parent.parent/assets/image-manifest.json`.
 
@@ -535,6 +594,7 @@ tools/
   craft-lint.mjs, export-editorial-asset.mjs, hallmark.mjs, impeccable/audit.mjs
   fonts/                     vendored fonts (Barlow Condensed, Alegreya)
   spike/                     GH-1 backend comparison, Inter font, and the test suite (spike/test/)
+  asset-gen-spike/           optional paid asset-generation adapters (Gemini Nano Banana 3, Higgsfield, PNG pre-ingest)
 examples/                    dated example bundles: fixtures, renders, provenance
 skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli, gemini-image)
 REVIEW/                      finished output for human review (contents gitignored)
