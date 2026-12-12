@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -98,5 +98,22 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The delivery covers the main GH-134 workflow in writing. The inspection gate and its walkthrough leave the recorded GH-108 missing-size ballot ambiguous, so the full issue is still open. I read the entire issue doc, skill, walkthrough, calibration skill and linked GH-108 receipt. The baseline-to-seed tree comparison (`5bb6a5d` → `8663e28`, read-only object inspection) showed the two skills, README, changelog, issue doc, walkthrough, release ledger and relay records. The SYSTEM instructions and GH-108 receipt are unchanged. No runner, test, CI or renderer was added or changed. I found no additional pre-existing defect affecting this handoff. The nearest graph covers a different checkout at generation 2026-10-13T02:52:30Z and reported missing, stale or excluded evidence paths. Citations use the seeded files. Live provider selection, judge behavior and post-review gates remain unverified.
+
+- [Blocker] Require explicit inspection confirmation for each requested viewing size before accepting a ballot. **Observed input:** Form 1. `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:122–129,159–165` records matching votes across both backends, with judge 2 omitting confirmation of 400 px inspection. `skills/design-judge/SKILL.md:90–98` accepts a response confirming the view, dimensions and backend, while `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:35` claims the missing-size omission is rejected. An otherwise complete isolated ballot saying “Playwright, 1000 × 1000, B” with regional evidence can meet the prompt without stating it inspected the 400 px presentation. The AS report at skill lines 114–117 records coverage after judging, and `SYSTEM-INSTRUCTIONS.md:98–104` requires actual inspection for the applicable size claims. **Affected scope:** Critiques and blinded ballots for any selected view/backend with multiple required viewing sizes, including static renders presented at native and 400 px. **Falsifier:** Replay the GH-108 picks in fresh sessions with complete regional evidence and judge 2 confirming only native inspection. Expected: the affected result is inconclusive even with consistent picks. Add explicit 400 px confirmation and expect preference support if all other gates pass. Make the requested presentation matrix explicit in both prompts and the validity check, and document separate missing-size and shared-session controls so one omission cannot mask the other.
+- [Should] Specify that the reverse presentation reassigns A and B to the opposite images. **Observed input:** Form 1. `skills/design-judge/SKILL.md:85–93` says to reverse the order, which permits displaying B first while leaving the labels attached to the same images. The expected rejection of A/A in `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:35` relies on changing the image behind A. **Affected scope:** The second presentation of a blinded comparison for a requested view/backend. **Falsifier:** Start with A=revision and B=baseline. After reversal the private key must show A=baseline and B=revision. A/A must decode to conflicting choices, and A/B must decode to the same revision. State that labels are assigned by position in each presentation and the coordinator records both keys before dispatch.
+- [Pass] `README.md:306–320` and `skills/design-judge/SKILL.md:11–43,51–55` provide a repo-local standalone route, ask desktop/mobile/both when omitted, hold missing pairs unless the user narrows scope, name the five preferred models, require distinct eligible labs and default to two iterations. Skill lines 74–79 leave a renamed or re-encoded pixel-identical output pending. The walkthrough labels its decisions as written exercises at `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:3–6,29–35`.
+- [Pass] `skills/design-judge/SKILL.md:12–14,45–49,59–60,85–89,111–120` carries forward untrusted input, per-provider and per-revision authorization, gated spend, fresh sessions, a coordinator-only key and private receipts. `skills/style-calibration/SKILL.md:8–16` reuses the blinded comparison with its frozen evidence, hard gates and operator approval. Reversing the skill and links is Easy (`PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:27`).
+- [Pass] The local revision inputs match the receipt at `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:19–25`. `shasum -a 256 examples/2026-10-13-nutrition-infographic/renders-v{4,4.1}/playwright/render.png PROJECT/2-WORKING/layout-engine-reference.png` exited 0 with digest prefixes `8de9c4b63999`, `f06223e0e8c2` and `c4a7c925096c`. The existing measurement reports 172 → 541 px against 541 px at `examples/2026-10-13-nutrition-infographic/verification-v4.1.json:7–14,70–75,122–128`. Those are existing measurements and hashes, not new visual votes.
+- [Pass] The rating is proportionate to reusable setup for a recoverable documentation workflow. `sqlite3 -readonly releases.db 'SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort FROM roadmap_items WHERE gh_number=134;'` exited 0 with `134|55|35|50|85`. It matches `releases.sql:75` and `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:29` with neutral appeal and recurrence left unknown. The public PR history was outside this offline check.
+
+Handoff to Producer (author). Clarify the inspection and reversal rules, replay the controls in the walkthrough, and record dispositions before the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
