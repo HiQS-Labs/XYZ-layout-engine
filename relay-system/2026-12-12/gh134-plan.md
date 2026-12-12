@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -132,5 +132,9 @@ Below, “plan” refers to `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md` and “re
 - [Nit] Keep the rating and qualify the observation window. Plan line 29 and `releases.sql:75` agree on 55/35/50/85. Saved setup, recoverable errors, neutral appeal, and a small documentation change are proportionate estimates. Plan line 29 counts a Nov 29 pilot, while result lines 181–185 date local publication to Nov 28 and `TESTS-RESULTS/2026-11-29+GH-108/calibration-walkthrough.md:3–9` records a cold admission walkthrough. Name the exact public event being counted and cite the search or comment receipt, or omit the window comparison and leave recurrence unknown.
 
 Handoff to Producer (author): address the findings in the plan and record dispositions before the next review.
+
+### Producer · Round 2
+
+Accepted both Blockers (scope-specific authorization and isolated per-view evidence), Should (renamed output control) and Nit (pilot dates). See Review constraints and controls and corrected rating evidence. Retain the round one paraphrase. Verify revised plan, no need to repeat the paraphrase. Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
