@@ -342,7 +342,7 @@ with pure Web-Standard ESM core modules under `tools/asset-gen-spike/core/`. Set
 in the environment (or load it from a mode-600 key file outside the repo); no browser sign-in is
 required.
 
-- **Modes & options:** `generate` (native transparent or opaque PNG/JPEG across 14 aspect ratios
+- **Modes & options:** `generate` (transparent or opaque PNG, or opaque JPEG across 14 aspect ratios
   including `1:1`, `4:1`, `8:1`, `16:9` and `21:9` at `1K`–`8K`, with `minimal`/`medium`/`high`
   thinking), `layers` (full-canvas registered 2–8 layer PNG stack), `mask_edit` (opaque-grayscale
   hard-mask edits), and `upscale` (`2K`/`4K`/`8K`).
@@ -373,6 +373,12 @@ Offline self-test and dry-run planning make no paid calls:
 ```sh
 node tools/asset-gen-spike/node/nano-banana.mjs selftest
 node tools/asset-gen-spike/node/nano-banana.mjs plan --jobs "$TMPDIR/gemini-out/jobs.json"
+```
+
+**Paid live run.** Obtain the operator’s written approval for the inputs and
+spending cap before running this example. The example uses a $0.50 cap.
+
+```sh
 node tools/asset-gen-spike/node/nano-banana.mjs run \
   --jobs "$TMPDIR/gemini-out/jobs.json" --out-dir "$TMPDIR/gemini-out/out" \
   --ledger "$TMPDIR/gemini-out/ledger.jsonl" --cap-usd 0.50 --live
