@@ -2,7 +2,7 @@
 gh_issue: 134
 source: https://github.com/HiQS-Labs/XYZ-layout-engine/issues/134
 title: "Add /design-judge for two independent reference-to-output feedback rounds"
-status: Active
+status: Complete
 goal: Collect trustworthy, actionable reference feedback for each requested view.
 updated: 2026-12-12
 owner: Codex
