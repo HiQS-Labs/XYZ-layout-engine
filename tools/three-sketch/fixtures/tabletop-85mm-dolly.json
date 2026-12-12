@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "tabletop-85mm-dolly",
+  "canvas": {
+    "aspect_ratio": "1:1",
+    "long_side": 1024
+  },
+  "background": "#eef1f4",
+  "ground": {
+    "enabled": true,
+    "y": 0,
+    "size": 450,
+    "color": "#cbd3dc"
+  },
+  "lighting": {
+    "keyAzimuthDeg": -28,
+    "keyElevationDeg": 46,
+    "keyIntensity": 1.95,
+    "ambientIntensity": 0.76
+  },
+  "camera": {
+    "focalLengthMm": 85,
+    "near": 0.1,
+    "far": 500,
+    "target": [
+      0,
+      1.05,
+      0
+    ],
+    "azimuthDeg": 18,
+    "elevationDeg": 13,
+    "rollDeg": 0,
+    "frameFill": 0.52,
+    "framingTargetId": "hero-box"
+  },
+  "objects": [
+    {
+      "id": "hero-box",
+      "type": "box",
+      "size": [
+        1.6,
+        1.35,
+        1.6
+      ],
+      "position": [
+        0,
+        0.975,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "color": "#586c82"
+    },
+    {
+      "id": "hero-pedestal",
+      "type": "cylinder",
+      "radiusTop": 1.12,
+      "radiusBottom": 1.22,
+      "height": 0.3,
+      "position": [
+        0,
+        0.15,
+        0
+      ],
+      "color": "#8c98a5"
+    },
+    {
+      "id": "mid-sphere",
+      "type": "sphere",
+      "radius": 0.42,
+      "position": [
+        -1.96,
+        0.42,
+        -1.35
+      ],
+      "color": "#a77c63"
+    },
+    {
+      "id": "rear-monolith",
+      "type": "box",
+      "size": [
+        1.15,
+        2.05,
+        0.8
+      ],
+      "position": [
+        -1.25,
+        1.025,
+        -9.6
+      ],
+      "color": "#748290"
+    }
+  ]
+}

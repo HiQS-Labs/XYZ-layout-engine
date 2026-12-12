@@ -1,8 +1,35 @@
 # Changelog
 
+## 2026-12-11 — Three.js 3D camera & focal-length sketch foundation (#132)
+
+Added the Phase 1 offline Three.js 3D camera-sketch foundation under `tools/three-sketch/` without modifying catalog-pinned renderer files (`tools/render.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `tools/spike/assets.mjs`), `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`:
+- Added exact-pinned `"three": "0.187.0"` in `package.json` `devDependencies` (`pnpm-lock.yaml` remains `lockfileVersion: '9.0'`, passing `pnpm install --offline --frozen-lockfile --ignore-scripts`).
+- Added pure-ESM `tools/three-sketch/core/camera-sketch.mjs` (zero `node:*` imports): canonical 14-ratio `ASPECT_RATIOS` + unified `[64..4096]` canvas admission, inscribed `36 x 24 mm` full-frame sensor gate, pole-continuous orbit/position camera matrices, shifted-variable `h = d - z_max` pairwise-quadratic `frameFill` dolly-zoom solver using `shortSide`, `projectWorldPoint` + 3D frustum-AABB volume-intersection `projectWorldAABB`, and `AS-9`/`AS-15`-compliant `cameraPromptBlock`.
+- Added `tools/three-sketch/node/render-sketch.mjs`: 5-route path-preserved synthetic-origin offline Chromium harness via unchanged `launchPlaywright()`, core-owned `matrixAutoUpdate = false` transforms, WebGL2 directional clay pass + `NoColorSpace` linear-RGB 24-bit flat-ID and pure-binary `{0, 255}` silhouette mask pass, `encodeRgba8Png` -> `ingestPngBytes` PNG normalization, toolchain-tagged `.sketch-receipt.json`, and optional single-sketch `--publish-review <project>` with pre-write `REVIEW/<project>/` overlap protection.
+- Added committed `24mm` vs `85mm` dolly-zoom fixtures (`tools/three-sketch/fixtures/tabletop-24mm-dolly.json`, `tabletop-85mm-dolly.json`) and standalone offline verifier `tools/three-sketch/verify.mjs` (`V1`–`V5` + red controls).
+- Verification: `node tools/three-sketch/verify.mjs` (PASS), `pnpm test` (4/4 canaries PASS in 42.7s within 120s budget), `node tools/catalog.mjs verify`, and `./utils/pdda/pdda.sh run` (receipts in `TESTS-RESULTS/2026-12-10+GH-132/smoke.md`; dolly-zoom clay comparison published to local `REVIEW/three-sketch-foundation/`). Phases 2 and 3 remain deferred in `PROJECT/2-WORKING/GH-132-THREE-SKETCH.md`. Easy reversal: revert the feature branch.
+
+## 2026-12-08 — Gemini Nano Banana 3 live pixel spike, SOP graduation & gemini-image skill (#126)
+
+Ran an operator-authorized 4-call live pixel spike ($0.231847 total under a $0.50 cap; 6 PNGs) on `gemini-nano-banana-3` (`Api-Revision: 2026-05-20`):
+- Verified real RGBA transparency on `1:1` (`1024x1024`) and panoramic `4:1` (`2048x512`) `generate` shots (`inspect-alpha.mjs` `real_alpha: true`, `minAlpha: 0`, `cornerAlpha: [0,0,0,0]`, trace alpha `1260–2015` px, zero halo on dark/light inspection), opaque negative control (`real_alpha: false`), and 3-layer registered `layers` decomposition (opaque layer 0 + transparent layers 1 & 2). All 6 live outputs carried C2PA `caBX` chunks that `png-ingest.mjs` stripped cleanly into `inspectPng`-compatible PNGs.
+- Graduated Gemini Nano Banana 3 to **GO** in `SOP.md`, added `skills/gemini-image/SKILL.md`, listed it in `README.md`, updated `tools/asset-gen-spike/REPORT.md`, recorded full live receipts in `TESTS-RESULTS/2026-12-08+GH-126/live-spike.md`, and added HTTP `402` (`payment_required`) to `CLEAN_PREBILLING_HTTP` in `tools/asset-gen-spike/node/nano-banana.mjs` (observed live on a depleted prepaid key) with a selftest control.
+- Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check`; catalog-pinned renderer files, `Dockerfile`, `package.json`, and `test-budget.json` untouched. Easy reversal: revert this commit.
+
+## 2026-12-08 — Gemini Nano Banana 3 offline provider foundation & PNG ingest pipeline (#126)
+
+Added an offline-verified, runtime-agnostic Gemini Nano Banana 3 (`gemini-nano-banana-3`) asset provider core and pre-ingest PNG normalization pipeline under `tools/asset-gen-spike/` without modifying catalog-pinned renderer files (`tools/spike/assets.mjs`, `tools/request.mjs`, `tools/catalog.sql`), `Dockerfile`, `package.json`, or `test-budget.json`:
+- Extended `tools/asset-gen-spike/core/png.mjs` (zero `node:*`) with `readPngChunks`, `normalizeCriticalChunks` (strips safe ancillary chunks, refuses `iCCP`/invalid `tRNS`), bounded `DecompressionStream('deflate')` `decodeRgba8` (all 5 PNG filters), opaque-grayscale `decodeMaskPng`, and `alphaBBox` (`emptyBelow=16` trace-alpha measurement).
+- Extended `tools/asset-gen-spike/core/redact.mjs` with alphabet-lookaround `GEMINI_KEY_RE`, `redactLiteralSecret`, and `stripInlineData`.
+- Added `tools/asset-gen-spike/core/spend-usd.mjs`, `core/nano-banana.mjs`, `node/png-ingest.mjs` (raw vs renderer-compatible `4096²`/`5 MiB` split without silent downsampling), and `node/nano-banana.mjs` (`plan`, `run`, `reconcile`, `selftest`; strict fail-closed lock and local planning/reconciliation USD ledger).
+- Extended `tools/asset-gen-spike/verify.mjs` with PNG/normalizer/5-filter/bomb/4K-vs-8K/redaction controls and Nano Banana `selftest` (11 control groups + 3 explicit guard mutations), and added one ancillary-chunk guard assertion inside the existing PNG check in `tools/spike/test/canaries.test.mjs` (0 new `test()` calls).
+- Recorded `gemini-nano-banana-3` as `UNVERIFIED (offline code only; live pixel proof pending)` in `SOP.md` and deferred `skills/gemini-image/SKILL.md` until an operator-authorized live pixel spike passes. Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS, including 12 offline control groups and 3 guard mutations), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check` (receipts in `TESTS-RESULTS/2026-12-08+GH-126/smoke.md`). Easy reversal: revert the feature branch.
+
 ## 2026-12-07 — Require operator approval before adding new tests (#123)
 
 Added an explicit governance rule to `AGENTS.md` (`## Engineering standards`): *Do not add new tests without human operator request, review, and approval.* Clarified that the gate covers new test files, new `test()` cases, appending new test blocks/sub-cases into existing canaries (`tools/spike/test/canaries.test.mjs`), and new CI gates, and aligned the adjacent `test-budget.json` bullet. Easy reversal: Markdown only.
+
+Operator review keeps the fixed test budget available for material risks. Verified the rule covers additions to existing canaries and new CI gates.
 
 ## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
 
