@@ -169,4 +169,13 @@ Basis: I read the full 42-line plan and found no additional pre-existing defects
 
 Relay closed (Approved), no further turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T18:07:52Z
+task: RELAY-gh134-plan
+reviewer: codex
+status: Approved
+reviewed-head: 7f8c6192cfb7157a2af65bc39759dd5ad3a9a1a6
+added-range: 16907+3939
+added-sha256: e6cfa405c88efb67bd242812c9068d53fe7f603fb8bc03acc7c5a73d55d9c69c
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
