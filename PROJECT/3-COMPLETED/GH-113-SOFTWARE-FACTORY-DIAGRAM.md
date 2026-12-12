@@ -1,8 +1,8 @@
 ---
 title: Public Software Factory diagram
-status: In review
+status: Complete
 created: 2026-12-04
-updated: 2026-12-05
+updated: 2026-12-12
 owner: XYZ Layout Engine maintainers
 goal: Explain how XYZ Forge moves selected GitHub issues through governed delivery.
 gh_issue: 113
