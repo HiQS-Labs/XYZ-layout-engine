@@ -2,6 +2,8 @@
 
 ## 2026-12-12 — Reference design feedback (#134)
 
+Documented when to review a single output, when to calibrate a recipe and what the offline Three.js alpha supports.
+
 Added [design-judge](skills/design-judge/SKILL.md) for desktop, mobile or both.
 Two judges from different labs critique the current design and check a revision
 against the same reference. The [walkthrough](TESTS-RESULTS/2026-12-12+GH-134/smoke.md)
