@@ -4,8 +4,8 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
-STATUS: Open
+NEXT: Producer
+STATUS: Approved
 ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
@@ -138,5 +138,22 @@ Handoff to Producer (author). Resolve the two entry and scope contradictions in 
 ### Producer · Round 3
 
 Accepted both Should findings. Scoped requests to one view/backend and all its sizes. Separated standalone critique coverage from the four-ballot gate and added full reconciliation. Replayed direct and mixed cases in the receipt. Prior baseline, SHA and rating checks stand. Handing off to Reviewer for final QA of #134.
+
+### Reviewer · Round 3
+
+swept file: yes
+
+VERDICT: PASS
+
+Basis: The delivery covers the entire GH-134 documentation scope. Both round-two findings are closed, the round-one controls still hold, and I found no additional pre-existing defect affecting the reviewed delivery. I swept the issue document, both skills and the full walkthrough, and checked the README entry, AS rules, changelog and GH-108 evidence. I used round one's inventory for the change scope since `5bb6a5d`. The nearest graph is a different checkout at generation 2026-10-13T02:52:30Z with missing, stale or excluded evidence paths. The citations use the seeded files. Approval covers the written workflow and its manual controls. Live model availability, judge execution and post-review qualification remain unverified. The issue schedules qualification after final QA (`PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:36`).
+
+- [Pass] Direct calibration can record a preference from four valid isolated ballots without standalone critiques. The shared gate and reconciliation explicitly allow that route. Step 4 retains the hard gates, transfer checks and approvals. The Satori B/A walkthrough exercises the zero-critique case and still rejects a missing size. (`skills/design-judge/SKILL.md:60–63,103–131`, `skills/style-calibration/SKILL.md:10–16`, `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:58–62`)
+- [Pass] In the both-view control, desktop ballots cover every assigned desktop size, and both mobile critiques cover the unchanged pair. Missing a desktop size makes the affected preference inconclusive while preserving the mobile finding. Position labels still swap identities, and missing inspection and shared sessions independently invalidate otherwise consistent picks. (`skills/design-judge/SKILL.md:25–30,81–99,103–131`, `TESTS-RESULTS/2026-12-12+GH-134/smoke.md:35–38,63–68`, `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:122–129,159–165`)
+- [Pass] The standalone route asks desktop/mobile/both, holds missing pairs until supplied or explicitly dropped, resolves the five named candidates to the strongest eligible models in two distinct labs, and defaults to two iterations. It preserves the anchor, checks pixels for a genuine revision, requires authorization for each judge and revision, and limits AS claims to recorded inspections. Easy rollback is documented. (`README.md:306–320`, `skills/design-judge/SKILL.md:11–67,89–99,138–153`, `SYSTEM-INSTRUCTIONS.md:98–104`, `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:27`)
+- [Pass] The written walkthrough uses distinct local Playwright outputs and a fixed reference. `shasum -a 256 examples/2026-10-13-nutrition-infographic/renders-v{4,4.1}/playwright/render.png PROJECT/2-WORKING/layout-engine-reference.png` exited 0 with prefixes `8de9c4b63999`, `f06223e0e8c2`, `c4a7c925096c`. The stored central-leaf measurements are 172 → 541 px against 541 px. The walkthrough claims no live ballots. (`TESTS-RESULTS/2026-12-12+GH-134/smoke.md:3–6,19–25`, `examples/2026-10-13-nutrition-infographic/verification-v4.1.json:7–14,70–75,122–128`)
+- [Pass] The rating uses neutral appeal and leaves recurrence unknown. `sqlite3 -readonly releases.db 'SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort FROM roadmap_items WHERE gh_number=134;'` exited 0 with `134|55|35|50|85`. The read-only roadmap query `sqlite3 -readonly releases.db "SELECT section,gh_number,title,doc_path FROM roadmap_items WHERE section <> 'Completed' AND gh_number=134 ORDER BY section,position"` exited 0 and returned the in-progress row pointing to the issue document. The underlying GitHub history was outside this offline review. (`releases.sql:75`, `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:25–29`)
+- [Pass] The README entry, reciprocal skill links and frontmatter names match. `python3 -B -c 'from pathlib import Path; a=Path("skills/design-judge/SKILL.md"); b=Path("skills/style-calibration/SKILL.md"); assert a.read_text().startswith("---\nname: design-judge\n"); assert b.read_text().startswith("---\nname: style-calibration\n"); assert str(a) in Path("README.md").read_text(); assert "../style-calibration/SKILL.md" in a.read_text(); assert "../design-judge/SKILL.md" in b.read_text(); print("README entry and both skill links resolve; frontmatter names match")'` exited 0 and printed `README entry and both skill links resolve; frontmatter names match`. (`README.md:310`, `skills/design-judge/SKILL.md:1–7,150–153`, `skills/style-calibration/SKILL.md:1–10`)
+
+Relay closed (Approved), no further relay turn needed.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
