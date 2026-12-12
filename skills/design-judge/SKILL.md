@@ -22,6 +22,12 @@ dimensions and zoom. Record dimensions and pixel ratio where applicable.
 A resized desktop image cannot establish responsive mobile behavior. For a
 static poster, agree on viewing sizes and label these as scaled inspections.
 
+List every required combination of view, backend and presentation size before
+dispatch. Include this list in every critique and comparison request. Name
+each size explicitly (for example, native 1000 × 1000 and 400px wide).
+For engine reviews include the applicable AS inspections in §4. Source
+dimensions alone never confirm a scaled inspection.
+
 Freeze the reference, current output, content, capture settings, backend and
 file hashes. Agree on what should match, intentional differences and what
 must stay unchanged. Choose observable criteria, e.g. headline wrap, relative
@@ -59,7 +65,8 @@ and current image per view. Mark the reference clearly. Ask for an independent
 critique before proposing changes. Use fresh sessions without conversation,
 other ballots, author identity, source paths or proposed fixes. For each criterion ask:
 
-> Confirm the view, dimensions and images you actually inspected. Where does
+> For each listed view, backend and presentation size, explicitly confirm
+> which images you inspected at that size or mark the row uninspected. Where does
 > the output match or depart from the reference? Name the region, visible
 > evidence on each side, effect on the reader, and one specific correction
 > with a visible success check. Return match, gap or abstain. Distinguish
@@ -82,15 +89,20 @@ improvement. Resume with the frozen inputs, decisions and remaining budget.
 the revision without revealing earlier feedback. Then test improvement against
 the prior output. For each changed view and backend:
 
-1. Keep the anchor identified. Randomize old and revised images as A/B,
-   stripping identifying clues. Reverse their order in a second presentation.
-   Only the coordinator holds the mapping. Use a fresh, isolated session for
+1. Keep the anchor identified. Strip identifying clues. Randomize the first
+   order and swap the images for the second. Label by position every time
+   (first A, second B), so A in order one becomes B in order two and vice
+   versa. Before dispatch the coordinator privately records both mappings. Use a fresh, isolated session for
    **each judge and order**, separate from the critiques. Never reveal earlier
    choices, iteration numbers or which image is newer.
 2. Ask “Which image more closely matches the reference on this criterion?
-   Return A, B, tie or abstain. Confirm the view, dimensions and backend inspected
-   and cite visible evidence in the same region of all three images.”
-3. Lock all four ballots before decoding. Require both judges to pick the same
+   For every listed view, backend and presentation size, explicitly confirm
+   inspection of all three images at that size, cite visible evidence in the
+   same region and return A, B, tie or abstain. Flag any uninspected row.”
+3. Check both critiques and every order of each judge’s ballot against the
+   frozen list. A missing row or missing size confirmation makes that result
+   inconclusive and blocks a preference for the full requested scope, even
+   with unanimous picks. Lock all four ballots before decoding. Require both judges to pick the same
    underlying image in both orders for a preference. A prior-output win flags
    a regression. For every judgment, missing inspection confirmation, absent
    evidence, shared context, disagreement, ties, abstentions or order reversals

@@ -32,10 +32,19 @@ availability, rendering, operator approval or completed calibration is claimed.
 | Two routes to one lab, or permission for A only | No two-judge result | §2 counts one lab once and holds B. Permission for old files also holds the revision pending new approval. |
 | Initial critique and real nutrition revision | Two iterations, same anchor | §3 collects region-specific fixes first. Visible leaf change qualifies for fresh critique and four blind ballots per changed backend. Neither the measurement nor the order swap completes a cycle. |
 | Renamed v4 copy | No second iteration credit | §3 requires visible change. Identical copy stays pending even if preferences are supplied. |
-| Replay #108 recorded preference with unconfirmed sizes and shared orders | Inconclusive | §3 rejects both omissions even with matching picks. A judge choosing A in both swapped orders also fails after decoding. Two independent A then B ballots per judge with A then B mapped to the same revision and confirmed evidence would support preference only. |
+| #108 replay, only judge 2 omits the 400px inspection, all orders isolated and regional evidence present | Inconclusive | On the amended §1 list, native 1000 × 1000 covers just one size. §3 rejects the absent 400px confirmation even with stable picks. |
+| All required sizes explicitly confirmed, but orders share context | Inconclusive | §3 rejects shared sessions independently of the size check. |
+| Fully isolated and confirmed, regional evidence present, only one judge picks A twice | Inconclusive | In this hypothetical example the first A is the revision and the second A is the prior output. Decoded picks conflict. |
+| Same example, both judges pick A then B at each required size | Preference only | Both choices now identify the revision. With all other conditions met, §3 supports preference, leaving acceptance separate. |
 | Existing recipe calibration | Preserve its gates | Calibration directs the frozen pair to the blind comparison. §4 retains guide, recipe and operator checks. |
 
 The FRONTDOOR.md shell block emitted one baseline pattern alert. Running its
 grep with filenames only on 5bb6a5d and 09376f8 matched the same unchanged
 `tools/asset-gen-spike/node/nano-banana.mjs` line 934. Its C4 mask-edit
 test label contains the matched substring. This is a false positive.
+
+After final review round 1, repeated the ballot walkthrough above using
+the amended prompts and position keys, holding all other inputs constant.
+The original prompts allowed native dimensions to stand in for inspection
+and left label reassignment implicit. The revised instructions reject each
+omission independently. Skill quick_validate.py passed again.

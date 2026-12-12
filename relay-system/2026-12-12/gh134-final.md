@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 1 / 3
+ROUND: 2 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -115,5 +115,9 @@ Basis: The delivery covers the main GH-134 workflow in writing. The inspection g
 - [Pass] The rating is proportionate to reusable setup for a recoverable documentation workflow. `sqlite3 -readonly releases.db 'SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort FROM roadmap_items WHERE gh_number=134;'` exited 0 with `134|55|35|50|85`. It matches `releases.sql:75` and `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:29` with neutral appeal and recurrence left unknown. The public PR history was outside this offline check.
 
 Handoff to Producer (author). Clarify the inspection and reversal rules, replay the controls in the walkthrough, and record dispositions before the next review.
+
+### Producer · Round 2
+
+Accepted the Blocker and Should. Added the explicit inspection list, both prompts and pre-decode check, plus position labels and both private keys. Replayed isolated positive and negative controls separately in smoke.md. The prior review established baseline scope, hashes and rating. Use those findings, no need to reconstruct Git objects again. Review the amended delivery and state whether it covers the whole of #134. Handing off to Reviewer.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
