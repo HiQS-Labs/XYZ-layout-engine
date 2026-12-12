@@ -18,7 +18,7 @@ Review current output against an authorized reference. Ask which desktop and mob
 
 | What was just completed | What's next |
 |---|---|
-| Intake, rating and design recorded | Review the plan before editing skills |
+| Plan approved, skill and manual walkthrough committed | Final review, qualification and PR for main |
 
 ## Decision and evidence
 

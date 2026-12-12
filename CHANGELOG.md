@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Reference design feedback (#134)
+
+Added [design-judge](skills/design-judge/SKILL.md) for desktop, mobile or both.
+Two judges from different labs critique the current design and check a revision
+against the same reference. The [walkthrough](TESTS-RESULTS/2026-12-12+GH-134/smoke.md)
+covers missing views, unchanged images and inconsistent votes without live model calls.
+
 ## 2026-12-11 — Three.js 3D camera & focal-length sketch foundation (#132)
 
 Added the Phase 1 offline Three.js 3D camera-sketch foundation under `tools/three-sketch/` without modifying catalog-pinned renderer files (`tools/render.mjs`, `tools/request.mjs`, `tools/catalog.sql`, `tools/spike/assets.mjs`), `tools/plugin-api.mjs`, `Dockerfile`, or `test-budget.json`:
