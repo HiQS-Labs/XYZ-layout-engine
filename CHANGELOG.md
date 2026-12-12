@@ -37,6 +37,18 @@ Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary s
 
 Added two prompting rules (AS-15, AS-16) to `SYSTEM-INSTRUCTIONS.md`, a transparent-input preflight, a stop-and-touchup spend rule and an evidence-scope note to `SOP.md`, and five linked traps (6 to 10) to the `higgsfield-cli` skill. Each rule has one home; upload consent (trap 4) is unchanged. Easy reversal: Markdown only. Verification: `utils/pdda/pdda.sh run` (no errors) and the manual check in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md`; Codex final QA in `relay-system/2026-12-06/gh115-final.md`.
 
+## 2026-12-05 — Daily Planner opens the Software Factory shift (#113)
+
+Named Daily Planner at start of day and showed its carryover and checkout coordination role. The operator selects work and sets limits. **Easy** to reverse within the example. Both renders and the tagged PDF passed. All three red controls failed by name, and PDDA reported 0 errors and 43 existing warnings.
+
+## 2026-12-05 — Software Factory shift and handoff (#113)
+
+Reframed the public diagram around an illustrative eight-hour shift. The single serial belt shows A landing with separate approval, B held for refreshed preparation, and C reaching verified PR handoff. A full-width record gives the next operator the evidence and remaining work. The bet is that readers can trace C past B’s hold and identify who acts next without inferring parallel builds or throughput. **Easy** to reverse within the example. Both PNGs and the tagged PDF passed, and all three red controls failed by name. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements and phone inspection limits. The cold-read test and human review remain pending.
+
+## 2026-12-04 — XYZ Forge Software Factory diagram (#113)
+
+Added a public schematic with a nine-stage conveyor, an exact-head approval gate before separately authorized landing, and secondary recovery and feedback lanes. The bet is that readers can follow the handoff without inferring automatic admission or merge. **Easy** to reverse in the self-contained example. Both renderers and the tagged PDF passed, and all three controls failed by name before a clean rerun. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements, visual checks and phone-width limits. Human visual and workflow review are pending.
+
 ## 2026-11-29 — Reusable calibration skill (#108)
 
 Added a family-neutral guide and recipe calibration skill with evidence, approval and stop conditions, plus discovery links. The separate intake pilot remains open.
