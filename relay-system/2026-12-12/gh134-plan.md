@@ -4,7 +4,7 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Reviewer
+NEXT: Producer
 STATUS: Open
 ROUND: 1 / 3
 
@@ -98,5 +98,39 @@ No fifth review or reset through another thread/token/invocation; do not stack f
 6. The relay ends on **Approved** (Reviewer only). In a manual relay, end each turn by committing just this file; no push. In a driven turn the harness commits.
 
 ## Log
+
+### Reviewer · Round 1
+
+**Plan-only reading.** The repository startup opened README and design rules before this summary. The account below uses only the complete 36-line plan. I drafted it before checking the cited sources or issue documents against the plan.
+
+**What this proposes**
+
+Add a standalone `/design-judge` skill that asks which views to include, checks permission to share the inputs, and collects grounded feedback from two independent visual judges from different labs. One cycle defaults to two feedback iterations: a diagnosis against the reference and, when there is a real revision, a blinded old/new comparison against that same reference (plan lines 15, 33–35).
+
+**How the existing system works, per this document**
+
+README routes reference intake into style-calibration, where Step 4 compares recipe versions using independent, reversed blind comparisons. The plan says the GH-108 pilot had a judge who did not confirm both sizes and places durable guide and recipe acceptance with style-calibration (plan lines 25, 33).
+
+**What it’s not**
+
+The deliverable is skill instructions and links. The planned walkthrough exercises the written decision paths, with live provider runs and changes to rendering, dispatch, CI, and GH-108 acceptance outside its scope (plan lines 27, 36).
+
+**Source-backed assessment**
+
+swept file: yes
+
+VERDICT: FAIL
+
+Basis: The plan covers the GH-134 scope stated in this relay. Its standalone entry point needs the existing private-input boundary and an explicit rule for valid ballots. I read all 36 lines and found no additional pre-existing defect in the artifact beyond the findings below. The nearest graph was a different checkout at generation 2026-10-13T02:52:30Z with stale or missing coverage for the relevant files. Citations use the seeded source directly. Live issue history and provider behavior were outside this offline review. The GH-108 receipt documents historical judgments and flags the recovered ballots as parent-reported (`PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md:169–175`). GH-134's walkthrough and later checks are planned work (`PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:36`).
+
+Below, “plan” refers to `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md` and “result” to `PROJECT/4-MISC/GH-108-STYLE-CALIBRATION-RESULT.md`.
+
+- [Pass] Plan lines 15, 27, 33–36 cover standalone reference/current feedback, desktop/mobile/both, two distinct labs selected from the named flagship pool, and two iterations by default. README lines 306–319 provide a repo-local entry point. `skills/style-calibration/SKILL.md:10–14` retains the recipe and guide acceptance workflow, including publication approval. Reverting the skill and its links is Easy.
+- [Blocker] Carry the existing private-input boundary into the standalone path. **Observed input:** Form 1. Plan line 33 requires generic “authorization before model transmission,” but `skills/style-calibration/SKILL.md:8` requires explicit approval of the provider, model, exact material, purpose, and retention destination. Its line 14 requires a public-safe receipt and private anchors and mappings. Plan line 36 names the receipt location without carrying that rule forward. A private reference approved for judge A has no approval for judge B or revised inputs. **Affected scope:** Private references, outputs and derivatives entering a hosted judge or viewer, and any retained evidence from that comparison. **Falsifier:** In a written walkthrough, grant approval for judge A only, then present judge B or a revised private image. The standalone instructions must hold transmission until matching approval exists and keep images, sensitive paths, and the blind key out of the tracked receipt. Fix by explicitly inheriting the existing authorization and receipt rules and treating artwork and embedded text as untrusted evidence, as calibration does at line 8.
+- [Blocker] Make valid per-view ballots and separate order sessions prerequisites for consensus. **Observed input:** Form 1. Plan line 34 says “blind order reversal, explicit view evidence and conservative handling,” while `skills/style-calibration/SKILL.md:13` requires separate blinded sessions and declares ties, abstentions, and reversals inconclusive. Result lines 122–129 and 159–171 show why: both judges picked the same candidate, yet judge 2 omitted the size confirmation and the original orders shared a session. **Affected scope:** Each requested view, judge and order for which the skill reports agreement or improvement. **Falsifier:** Replay those recorded preferences with the missing confirmation and shared session. Expected: inconclusive for the affected scope even when the picks agree. A negative control with conflicting decoded choices must also stay inconclusive. Fix by specifying fresh context per judge/order, neutral labels, coordinator-only mapping until ballots lock, required inspection and region-linked evidence for each view, and an explicit inconclusive outcome for missing, tied, abstaining, or inconsistent ballots. With two eligible labs unavailable, report incomplete. For engine output, describe which native, thumbnail, and backend views were actually inspected and reserve AS-10/AS-12 claims for the applicable coverage in `SYSTEM-INSTRUCTIONS.md:44–45,98–104`.
+- [Should] Make the unchanged-output rule falsifiable in the documentation walkthrough. **Observed input:** Form 1. Plan line 35 rejects identical inputs for iteration credit, while line 36 specifies missing-view and vote controls and omits the unchanged pair. Result line 155 already names an unchanged baseline that fails the improvement predicate. **Affected scope:** Round two when the same output is resubmitted, including when only its filename changes. **Falsifier:** Give the walkthrough the same visible output under a second filename with a matching reference and complete ballots. Expected: iteration two remains pending and earns no improvement credit. Add that negative control and one real revision with the same reference, scope and rubric. Record expected versus observed routing separately from any live verdict.
+- [Nit] Keep the rating and qualify the observation window. Plan line 29 and `releases.sql:75` agree on 55/35/50/85. Saved setup, recoverable errors, neutral appeal, and a small documentation change are proportionate estimates. Plan line 29 counts a Nov 29 pilot, while result lines 181–185 date local publication to Nov 28 and `TESTS-RESULTS/2026-11-29+GH-108/calibration-walkthrough.md:3–9` records a cold admission walkthrough. Name the exact public event being counted and cite the search or comment receipt, or omit the window comparison and leave recurrence unknown.
+
+Handoff to Producer (author): address the findings in the plan and record dispositions before the next review.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
