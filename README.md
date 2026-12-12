@@ -305,10 +305,44 @@ npx --yes --package=@google/design.md@0.4.0 designmd lint docs/design-md/DESIGN.
 CLI 0.4.0 does not reject duplicate H2 headings, so also check section order and uniqueness yourself
 and inspect the actual renders. Passing lint is not an accessibility check or Google certification.
 
+### Reviewing a design and calibrating a recipe
+
+Use [`/design-judge`](skills/design-judge/SKILL.md) to improve **the design in front of you**.
+Use [`/style-calibration`](skills/style-calibration/SKILL.md) when the same improvement
+should carry over to **future designs in the family**.
+
+| | `/design-judge` | `/style-calibration` |
+|---|---|---|
+| Start with | A reference and the current output | An approved family guide, reference artwork, a versioned recipe and fresh content |
+| Review | Two independent judges from different labs. Choose desktop, mobile or both. | Measure one mismatch against a fixed target. Use the judges for blinded comparisons and check both rendering backends. |
+| Budget | Two iterations by default. Critique the current design, then verify an actual revision against the same reference. | Agree on a budget before changing the guide or recipe. |
+| Result | Prioritized fixes, remaining differences and regressions by view | An approved guide rule and a new recipe version, verified on a second fixture |
+
+For example, if the illustration overwhelms the headline, ask `/design-judge` to
+identify where the balance differs and check the revised proportions. If the
+problem recurs with different copy, use `/style-calibration` to define a sizing
+rule and test it on fresh content before publishing.
+
+Starting from reference artwork? Use [`/reference-intake`](skills/reference-intake/SKILL.md)
+to derive a family guide, then [`/design-intake`](skills/design-intake/SKILL.md)
+to turn the brief into a fixture and render it. Review the result with
+`/design-judge`. Move on to `/style-calibration` only for a reusable change.
+
+### Three.js camera sketches (alpha testing)
+
+The [offline Three.js sketch tool](tools/three-sketch/) helps you plan a 3D
+reference image. Compare a 24 mm and an 85 mm lens while keeping the subject
+the same size in frame to see how perspective changes. The tool produces a
+clay render and object masks locally. Run `node tools/three-sketch/verify.mjs`
+to check the prototype. [Live image-generation trials and recipe integration](PROJECT/2-WORKING/GH-132-THREE-SKETCH.md)
+remain future work. The standard renderer still uses Satori and Chromium.
+
 ### Agent skills in this repo
 
 | Skill | What it does |
 |---|---|
+| [`/reference-intake`](skills/reference-intake/SKILL.md) | Derives a family guide from reference artwork and reserves unseen examples for validation. |
+| [`/design-judge`](skills/design-judge/SKILL.md) | Compares reference and current output on desktop, mobile or both with two independent judges. Defaults to an initial critique and a revision check. |
 | [`skills/style-calibration`](skills/style-calibration/SKILL.md) | Calibrates a family guide and versioned recipe against authorized reference evidence. |
 | [`skills/design-intake`](skills/design-intake/SKILL.md) | Turns a `DESIGN.md` into a `design-intake` fixture, separate artwork prompts and a data-only recipe. Starts with `node tools/intake.mjs capabilities`. |
 | [`skills/design-diagram`](skills/design-diagram/SKILL.md) | Takes a topic to a reviewed example folder and a ready pull request, using the RAG example as the pattern. |
@@ -596,7 +630,7 @@ tools/
   spike/                     GH-1 backend comparison, Inter font, and the test suite (spike/test/)
   asset-gen-spike/           optional paid asset-generation adapters (Gemini Nano Banana 3, Higgsfield, PNG pre-ingest)
 examples/                    dated example bundles: fixtures, renders, provenance
-skills/                      agent skills (design-intake, design-diagram, hallmark, impeccable, higgsfield-cli, gemini-image)
+skills/                      agent skills for reference intake, authoring, review and calibration
 REVIEW/                      finished output for human review (contents gitignored)
 docs/                        DESIGN.md sample and review, catalog and PDF references
 PROJECT/                     planning documents (inbox, working, completed)
