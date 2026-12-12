@@ -23,7 +23,8 @@ A resized desktop image cannot establish responsive mobile behavior. For a
 static poster, agree on viewing sizes and label these as scaled inspections.
 
 List every required combination of view, backend and presentation size before
-dispatch. Include this list in every critique and comparison request. Name
+dispatch. Give each request only the rows for the view and backend it
+shows, including every required size for that pair. Name
 each size explicitly (for example, native 1000 × 1000 and 400px wide).
 For engine reviews include the applicable AS inspections in §4. Source
 dimensions alone never confirm a scaled inspection.
@@ -56,7 +57,12 @@ replacement route. Confirm any paid budget before dispatch.
 
 ## 3. Run the cycle
 
-Default to **two iterations per cycle** unless the operator specifies another
+When called from style-calibration step 4, use §§1–2 with the already frozen
+inputs, rubric and budget. Go straight to **Blind comparison** for each
+required baseline/candidate pair. Skip standalone critiques and edits.
+Return preferences and gaps to step 4 for its separate acceptance checks.
+
+For standalone feedback, default to **two iterations per cycle** unless the operator specifies another
 count. Lock the same judges and criteria throughout. A changed panel or target
 requires a fresh baseline. An order swap is part of one iteration.
 
@@ -72,7 +78,9 @@ other ballots, author identity, source paths or proposed fixes. For each criteri
 > with a visible success check. Return match, gap or abstain. Distinguish
 > measurements from estimates.
 
-Lock both responses before synthesis. Rank agreed gaps by reader impact.
+Check each judge's critique against its assigned rows before synthesis.
+Missing confirmation or evidence for a required size makes the affected
+critique inconclusive. Lock both responses before synthesis. Rank agreed gaps by reader impact.
 Preserve dissent with its evidence. Give the author the highest-impact
 correction and what to preserve. For example, “On mobile the title wraps
 to three lines versus two in the reference. Typeset the heading to restore
@@ -86,30 +94,43 @@ or re-encode. Recheck unchanged views for regressions without awarding them
 improvement. Resume with the frozen inputs, decisions and remaining budget.
 
 **Iteration 2 — verify.** First repeat the independent reference critique on
-the revision without revealing earlier feedback. Then test improvement against
-the prior output. For each changed view and backend:
+every selected view and backend without revealing earlier feedback. Report
+pixel-identical pairs as unchanged after the regression check. For each
+changed pair compare the revision against the prior output below.
+
+### Blind comparison
+
+Run once per assigned view and backend. Judge each criterion separately.
 
 1. Keep the anchor identified. Strip identifying clues. Randomize the first
    order and swap the images for the second. Label by position every time
    (first A, second B), so A in order one becomes B in order two and vice
-   versa. Before dispatch the coordinator privately records both mappings. Use a fresh, isolated session for
+   versa. Before dispatch the coordinator privately records both mappings.
+   Use a fresh, isolated session for
    **each judge and order**, separate from the critiques. Never reveal earlier
    choices, iteration numbers or which image is newer.
 2. Ask “Which image more closely matches the reference on this criterion?
    For every listed view, backend and presentation size, explicitly confirm
    inspection of all three images at that size, cite visible evidence in the
    same region and return A, B, tie or abstain. Flag any uninspected row.”
-3. Check both critiques and every order of each judge’s ballot against the
-   frozen list. A missing row or missing size confirmation makes that result
+3. Check each judge's ballot in each order against the assigned rows
+   for this pair. This comparison requires no standalone critiques. A missing row or missing size confirmation makes that result
    inconclusive and blocks a preference for the full requested scope, even
-   with unanimous picks. Lock all four ballots before decoding. Require both judges to pick the same
+   with unanimous picks. Lock all four ballots before decoding. Require
+   both judges to pick the same
    underlying image in both orders for a preference. A prior-output win flags
    a regression. For every judgment, missing inspection confirmation, absent
    evidence, shared context, disagreement, ties, abstentions or order reversals
    make the affected result **inconclusive**. Never average away a failed gate
    or a mobile regression. A preference alone cannot prove a target was met.
 
-For a longer authorized cycle repeat the revision and verification steps
+Reconcile the full frozen list before reporting. Standalone cycles require
+both judges’ critiques for every pair each iteration, plus all four ballots
+for each changed pair in verification. Direct calibration requires only the
+four ballots per requested pair. Preserve valid local findings when another
+pair lacks coverage. Mark the incomplete scope inconclusive.
+
+For a longer authorized standalone cycle repeat the revision and verification steps
 against the best supported prior output. Stop at the agreed count, exhausted
 budget, missing evidence or unresolved conflict. Report the reason and any
 remaining work. Never start another cycle automatically.

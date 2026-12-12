@@ -48,3 +48,21 @@ the amended prompts and position keys, holding all other inputs constant.
 The original prompts allowed native dimensions to stand in for inspection
 and left label reassignment implicit. The revised instructions reject each
 omission independently. Skill quick_validate.py passed again.
+
+## Round 2 controls on the amended instructions
+
+Repeated the manual walkthrough and skill validation (valid). These are
+hypothetical votes, with separate sessions, full size confirmation and regional
+evidence unless stated.
+
+- Direct calibration. Expected preference without standalone critiques.
+  In §3 the frozen Satori pair goes to Blind comparison after §§1–2.
+  With B then A mapping to the candidate, B/A from each judge covers all
+  four ballots. The direct coverage rule admits that preference with zero
+  critiques and returns to step 4. Missing a required size still fails.
+- Both views, desktop alone changed. Expected desktop preference and mobile
+  unchanged. With complete critiques by both judges for both iterations,
+  four consistent desktop ballots cover only the desktop rows. The pixel-identical
+  mobile pair gets the regression recheck and no ballot. The reconciliation
+  rule accounts for both. Omitting a required desktop size makes desktop
+  inconclusive while preserving the mobile finding.

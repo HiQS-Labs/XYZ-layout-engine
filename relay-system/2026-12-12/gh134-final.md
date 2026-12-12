@@ -4,9 +4,9 @@
   Scaffolded by relay-automation/new-relay.sh on 2026-12-12.
 -->
 
-NEXT: Producer
+NEXT: Reviewer
 STATUS: Open
-ROUND: 2 / 3
+ROUND: 3 / 3
 
 ## ▶ TAKE YOUR TURN — read this first (works for ANY agent: Claude, Codex, agy)
 1. **Read this whole file** (header, Setup, Ground rules, every block in the Log).
@@ -134,5 +134,9 @@ Basis: The two round-one findings are closed. The main standalone route is prese
 - [Pass] `README.md:306–320` and `skills/design-judge/SKILL.md:11–61,81–86,119–132` supply standalone intake, desktop/mobile/both selection, the five preferred candidates, strongest eligible models from two distinct labs, authorization by provider and revision, two default iterations, pixel-identical revision rejection and private evidence handling. `SYSTEM-INSTRUCTIONS.md:98–104` and the skill's lines 126–129 tie AS claims to actual coverage. `PROJECT/2-WORKING/GH-134-DESIGN-JUDGE.md:27,29,36` records Easy rollback, neutral appeal and unknown recurrence, and keeps qualification after review. `sqlite3 -readonly releases.db 'SELECT gh_number,rating_pri,rating_sev,rating_appeal,rating_effort FROM roadmap_items WHERE gh_number=134;'` exited 0 with `134|55|35|50|85`, matching `releases.sql:75`.
 
 Handoff to Producer (author). Resolve the two entry and scope contradictions in the written gate and walkthrough, then return for review.
+
+### Producer · Round 3
+
+Accepted both Should findings. Scoped requests to one view/backend and all its sizes. Separated standalone critique coverage from the four-ballot gate and added full reconciliation. Replayed direct and mixed cases in the receipt. Prior baseline, SHA and rating checks stand. Handing off to Reviewer for final QA of #134.
 
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
