@@ -34,6 +34,12 @@ Added an offline-verified, runtime-agnostic Gemini Nano Banana 3 (`gemini-nano-b
 - Extended `tools/asset-gen-spike/verify.mjs` with PNG/normalizer/5-filter/bomb/4K-vs-8K/redaction controls and Nano Banana `selftest` (11 control groups + 3 explicit guard mutations), and added one ancillary-chunk guard assertion inside the existing PNG check in `tools/spike/test/canaries.test.mjs` (0 new `test()` calls).
 - Recorded `gemini-nano-banana-3` as `UNVERIFIED (offline code only; live pixel proof pending)` in `SOP.md` and deferred `skills/gemini-image/SKILL.md` until an operator-authorized live pixel spike passes. Verification: `pnpm test` (4/4 canaries PASS within 120s budget), `node tools/asset-gen-spike/verify.mjs` (PASS, including 12 offline control groups and 3 guard mutations), `node tools/catalog.mjs verify`, `./utils/pdda/pdda.sh run`, and `releases_app.py check` (receipts in `TESTS-RESULTS/2026-12-08+GH-126/smoke.md`). Easy reversal: revert the feature branch.
 
+## 2026-12-07 — Require operator approval before adding new tests (#123)
+
+Added an explicit governance rule to `AGENTS.md` (`## Engineering standards`): *Do not add new tests without human operator request, review, and approval.* Clarified that the gate covers new test files, new `test()` cases, appending new test blocks/sub-cases into existing canaries (`tools/spike/test/canaries.test.mjs`), and new CI gates, and aligned the adjacent `test-budget.json` bullet. Easy reversal: Markdown only.
+
+Operator review keeps the fixed test budget available for material risks. Verified the rule covers additions to existing canaries and new CI gates.
+
 ## 2026-12-07 — Calibrate post-merge canary deadline and pin macos-15 (#121)
 
 Measured the unchanged 4-canary suite on GitHub-hosted `macos-15` (`darwin/arm64/24.6.0`, run `47896330145`): all 4 canaries passed in `83.4s` (C1 `76.6s`, C2 `0.11s` with `12/12` byte-identical digests and 216 boxes within `0.5px`, C3 `0.28s`, C4 `6.02s`). Raised `test-budget.json` `maxSeconds` `60 -> 120` (~44% hosted headroom, no CI-only override) after run `47888515023` timed out at `60s`, pinned `.github/workflows/post-merge-canaries.yml` from `macos-latest` (`macos-26-arm64`, which hit 15m runner acquisition timeouts on runs `47888953969` and `47893803382`) to `macos-15`, and updated `README.md` to match. Easy reversal: revert the single commit.
@@ -45,6 +51,18 @@ Added `.github/workflows/post-merge-canaries.yml`: runs the unchanged 4-canary s
 ## 2026-12-06 — Higgsfield retry-avoidance guardrails (#115)
 
 Added two prompting rules (AS-15, AS-16) to `SYSTEM-INSTRUCTIONS.md`, a transparent-input preflight, a stop-and-touchup spend rule and an evidence-scope note to `SOP.md`, and five linked traps (6 to 10) to the `higgsfield-cli` skill. Each rule has one home; upload consent (trap 4) is unchanged. Easy reversal: Markdown only. Verification: `utils/pdda/pdda.sh run` (no errors) and the manual check in `TESTS-RESULTS/2026-12-06+GH-115/smoke.md`; Codex final QA in `relay-system/2026-12-06/gh115-final.md`.
+
+## 2026-12-05 — Daily Planner opens the Software Factory shift (#113)
+
+Named Daily Planner at start of day and showed its carryover and checkout coordination role. The operator selects work and sets limits. **Easy** to reverse within the example. Both renders and the tagged PDF passed. All three red controls failed by name, and PDDA reported 0 errors and 43 existing warnings.
+
+## 2026-12-05 — Software Factory shift and handoff (#113)
+
+Reframed the public diagram around an illustrative eight-hour shift. The single serial belt shows A landing with separate approval, B held for refreshed preparation, and C reaching verified PR handoff. A full-width record gives the next operator the evidence and remaining work. The bet is that readers can trace C past B’s hold and identify who acts next without inferring parallel builds or throughput. **Easy** to reverse within the example. Both PNGs and the tagged PDF passed, and all three red controls failed by name. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements and phone inspection limits. The cold-read test and human review remain pending.
+
+## 2026-12-04 — XYZ Forge Software Factory diagram (#113)
+
+Added a public schematic with a nine-stage conveyor, an exact-head approval gate before separately authorized landing, and secondary recovery and feedback lanes. The bet is that readers can follow the handoff without inferring automatic admission or merge. **Easy** to reverse in the self-contained example. Both renderers and the tagged PDF passed, and all three controls failed by name before a clean rerun. PDDA reported 0 errors and 43 existing warnings. The [example README](examples/2026-12-04-software-factory/README.md) records the AS measurements, visual checks and phone-width limits. Human visual and workflow review are pending.
 
 ## 2026-11-29 — Reusable calibration skill (#108)
 

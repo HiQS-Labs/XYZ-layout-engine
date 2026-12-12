@@ -1,0 +1,1191 @@
+{
+  "renderer": "Shared root tools/render.mjs renderSatori / renderPlaywright functions; vendored Barlow Condensed fonts",
+  "generatedAt": "2026-12-05T23:32:53.797Z",
+  "width": 2400,
+  "height": 1660,
+  "as12": {
+    "S": 1660,
+    "px": {
+      "headline": 153,
+      "subhead": 53,
+      "section": 43,
+      "body": 38
+    },
+    "distinctSizes": [
+      153,
+      53,
+      43,
+      38
+    ],
+    "headlinePctOfS": 0.0922,
+    "bodyPctOfS": 0.0229,
+    "headlineToBody": 4.03,
+    "headlinePctOfWidth": 0.549,
+    "capHeightPx": 107.1,
+    "maxGraphicHeightPx": 304,
+    "maxGraphicToCap": 2.84,
+    "minIconLabelRatio": 0.86
+  },
+  "stages": [
+    "issue",
+    "conveyor",
+    "kickstart",
+    "pickup",
+    "jog",
+    "qa",
+    "handoff",
+    "merge",
+    "radar",
+    "workhorse",
+    "antistall",
+    "unstuck"
+  ],
+  "imageNodes": [
+    "asset_issue",
+    "asset_conveyor",
+    "asset_kickstart",
+    "asset_pickup",
+    "asset_jog",
+    "asset_qa",
+    "asset_handoff",
+    "asset_merge",
+    "asset_radar",
+    "asset_workhorse",
+    "asset_antistall",
+    "asset_unstuck"
+  ],
+  "textIds": [
+    "eyebrow",
+    "title",
+    "subtitle",
+    "opening_title",
+    "resume",
+    "issue_title",
+    "issue_desc",
+    "conveyor_title",
+    "conveyor_desc",
+    "kickstart_title",
+    "kickstart_desc",
+    "delivery_title",
+    "pickup_marker",
+    "pickup_title",
+    "pickup_desc",
+    "jog_marker",
+    "jog_title",
+    "jog_desc",
+    "qa_title",
+    "qa_desc",
+    "handoff_marker",
+    "handoff_title",
+    "handoff_desc",
+    "merge_marker",
+    "merge_title",
+    "merge_desc",
+    "hold",
+    "refresh",
+    "stop",
+    "limits",
+    "record_title",
+    "record_desc",
+    "record_a_title",
+    "record_a_desc",
+    "record_b_title",
+    "record_b_desc",
+    "record_c_title",
+    "record_c_desc",
+    "recovery_title",
+    "workhorse_title",
+    "workhorse_desc",
+    "antistall_title",
+    "antistall_desc",
+    "unstuck_title",
+    "unstuck_desc",
+    "scale_note",
+    "footer_credit"
+  ],
+  "artifactDigests": {
+    "png": "b7211d11ace6ff07a3f284cfe78086bf5cc59ab09fb70c0c3326e8664a2ad55e",
+    "svg": "511123318437d97dcc5811fccf54a7f1f966fec755f847f705179971ea2f6473",
+    "html": "a8ee86ec949f80854584c43f4906dd81934ffc06a74c716374a6ba4457103447",
+    "chromiumPng": "63451704c42404dc7bcbbc8f4b2bd1303dc982e99c05d4c33243d75eb48739d4"
+  },
+  "satoriBounds": {
+    "canvas": {
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 1660
+    },
+    "tracks": {
+      "x": 0,
+      "y": 0,
+      "width": 2400,
+      "height": 1660
+    },
+    "header": {
+      "x": 90,
+      "y": 20,
+      "width": 2220,
+      "height": 306
+    },
+    "eyebrow": {
+      "x": 90,
+      "y": 20,
+      "width": 2220,
+      "height": 51
+    },
+    "title": {
+      "x": 90,
+      "y": 75,
+      "width": 2220,
+      "height": 184
+    },
+    "subtitle": {
+      "x": 90,
+      "y": 263,
+      "width": 2220,
+      "height": 63
+    },
+    "opening_title_box": {
+      "x": 90,
+      "y": 331,
+      "width": 760,
+      "height": 63
+    },
+    "opening_title": {
+      "x": 90,
+      "y": 331,
+      "width": 261,
+      "height": 63
+    },
+    "resume_box": {
+      "x": 1380,
+      "y": 340,
+      "width": 604,
+      "height": 51
+    },
+    "resume": {
+      "x": 1466,
+      "y": 340,
+      "width": 518,
+      "height": 51
+    },
+    "issue": {
+      "x": 90,
+      "y": 398,
+      "width": 710,
+      "height": 159
+    },
+    "asset_issue": {
+      "x": 90,
+      "y": 398,
+      "width": 50,
+      "height": 50
+    },
+    "issue_title": {
+      "x": 158,
+      "y": 403,
+      "width": 634,
+      "height": 52
+    },
+    "issue_desc": {
+      "x": 158,
+      "y": 463,
+      "width": 634,
+      "height": 88
+    },
+    "conveyor": {
+      "x": 830,
+      "y": 398,
+      "width": 710,
+      "height": 159
+    },
+    "asset_conveyor": {
+      "x": 830,
+      "y": 398,
+      "width": 50,
+      "height": 50
+    },
+    "conveyor_title": {
+      "x": 898,
+      "y": 403,
+      "width": 634,
+      "height": 52
+    },
+    "conveyor_desc": {
+      "x": 898,
+      "y": 463,
+      "width": 634,
+      "height": 88
+    },
+    "kickstart": {
+      "x": 1570,
+      "y": 398,
+      "width": 710,
+      "height": 159
+    },
+    "asset_kickstart": {
+      "x": 1570,
+      "y": 398,
+      "width": 50,
+      "height": 50
+    },
+    "kickstart_title": {
+      "x": 1638,
+      "y": 403,
+      "width": 634,
+      "height": 52
+    },
+    "kickstart_desc": {
+      "x": 1638,
+      "y": 463,
+      "width": 634,
+      "height": 88
+    },
+    "delivery_title_box": {
+      "x": 90,
+      "y": 564,
+      "width": 760,
+      "height": 63
+    },
+    "delivery_title": {
+      "x": 90,
+      "y": 564,
+      "width": 343,
+      "height": 63
+    },
+    "pickup": {
+      "x": 90,
+      "y": 634,
+      "width": 380,
+      "height": 282
+    },
+    "asset_pickup": {
+      "x": 114,
+      "y": 646,
+      "width": 58,
+      "height": 58
+    },
+    "pickup_marker": {
+      "x": 321,
+      "y": 648,
+      "width": 127,
+      "height": 51
+    },
+    "pickup_title": {
+      "x": 114,
+      "y": 700,
+      "width": 336,
+      "height": 64
+    },
+    "pickup_desc": {
+      "x": 114,
+      "y": 772,
+      "width": 336,
+      "height": 88
+    },
+    "jog": {
+      "x": 550,
+      "y": 634,
+      "width": 380,
+      "height": 282
+    },
+    "asset_jog": {
+      "x": 574,
+      "y": 646,
+      "width": 58,
+      "height": 58
+    },
+    "jog_marker": {
+      "x": 747,
+      "y": 648,
+      "width": 161,
+      "height": 51
+    },
+    "jog_title": {
+      "x": 574,
+      "y": 700,
+      "width": 336,
+      "height": 64
+    },
+    "jog_desc": {
+      "x": 574,
+      "y": 772,
+      "width": 336,
+      "height": 88
+    },
+    "qa": {
+      "x": 1010,
+      "y": 634,
+      "width": 380,
+      "height": 282
+    },
+    "asset_qa": {
+      "x": 1034,
+      "y": 646,
+      "width": 58,
+      "height": 58
+    },
+    "qa_title": {
+      "x": 1034,
+      "y": 700,
+      "width": 336,
+      "height": 64
+    },
+    "qa_desc": {
+      "x": 1034,
+      "y": 772,
+      "width": 336,
+      "height": 132
+    },
+    "handoff": {
+      "x": 1470,
+      "y": 634,
+      "width": 380,
+      "height": 282
+    },
+    "asset_handoff": {
+      "x": 1494,
+      "y": 646,
+      "width": 58,
+      "height": 58
+    },
+    "handoff_marker": {
+      "x": 1632,
+      "y": 648,
+      "width": 196,
+      "height": 51
+    },
+    "handoff_title": {
+      "x": 1494,
+      "y": 700,
+      "width": 336,
+      "height": 64
+    },
+    "handoff_desc": {
+      "x": 1494,
+      "y": 772,
+      "width": 336,
+      "height": 132
+    },
+    "merge": {
+      "x": 1930,
+      "y": 634,
+      "width": 380,
+      "height": 282
+    },
+    "asset_merge": {
+      "x": 1954,
+      "y": 646,
+      "width": 58,
+      "height": 58
+    },
+    "merge_marker": {
+      "x": 2078,
+      "y": 648,
+      "width": 210,
+      "height": 51
+    },
+    "merge_title": {
+      "x": 1954,
+      "y": 700,
+      "width": 336,
+      "height": 64
+    },
+    "merge_desc": {
+      "x": 1954,
+      "y": 772,
+      "width": 336,
+      "height": 132
+    },
+    "hold_box": {
+      "x": 363,
+      "y": 927,
+      "width": 840,
+      "height": 102
+    },
+    "hold": {
+      "x": 363,
+      "y": 927,
+      "width": 840,
+      "height": 51
+    },
+    "refresh": {
+      "x": 363,
+      "y": 979,
+      "width": 840,
+      "height": 45
+    },
+    "limits_box": {
+      "x": 1420,
+      "y": 927,
+      "width": 890,
+      "height": 102
+    },
+    "stop": {
+      "x": 1420,
+      "y": 927,
+      "width": 890,
+      "height": 51
+    },
+    "limits": {
+      "x": 1420,
+      "y": 979,
+      "width": 890,
+      "height": 45
+    },
+    "shift_record": {
+      "x": 90,
+      "y": 1040,
+      "width": 2220,
+      "height": 304
+    },
+    "asset_radar": {
+      "x": 127,
+      "y": 1063,
+      "width": 58,
+      "height": 58
+    },
+    "record_header": {
+      "x": 200,
+      "y": 1062,
+      "width": 2026,
+      "height": 63
+    },
+    "record_title": {
+      "x": 200,
+      "y": 1062,
+      "width": 494,
+      "height": 63
+    },
+    "record_desc": {
+      "x": 726,
+      "y": 1071,
+      "width": 775,
+      "height": 45
+    },
+    "record_a": {
+      "x": 128,
+      "y": 1152,
+      "width": 674,
+      "height": 190
+    },
+    "record_a_title": {
+      "x": 128,
+      "y": 1170,
+      "width": 674,
+      "height": 63
+    },
+    "record_a_desc": {
+      "x": 128,
+      "y": 1239,
+      "width": 674,
+      "height": 90
+    },
+    "record_b": {
+      "x": 850,
+      "y": 1152,
+      "width": 674,
+      "height": 190
+    },
+    "record_b_title": {
+      "x": 850,
+      "y": 1170,
+      "width": 674,
+      "height": 63
+    },
+    "record_b_desc": {
+      "x": 850,
+      "y": 1239,
+      "width": 674,
+      "height": 90
+    },
+    "record_c": {
+      "x": 1572,
+      "y": 1152,
+      "width": 674,
+      "height": 190
+    },
+    "record_c_title": {
+      "x": 1572,
+      "y": 1170,
+      "width": 674,
+      "height": 63
+    },
+    "record_c_desc": {
+      "x": 1572,
+      "y": 1239,
+      "width": 674,
+      "height": 90
+    },
+    "recovery_title_box": {
+      "x": 90,
+      "y": 1370,
+      "width": 2220,
+      "height": 51
+    },
+    "recovery_title": {
+      "x": 90,
+      "y": 1370,
+      "width": 342,
+      "height": 51
+    },
+    "workhorse": {
+      "x": 90,
+      "y": 1419,
+      "width": 710,
+      "height": 110
+    },
+    "asset_workhorse": {
+      "x": 90,
+      "y": 1419,
+      "width": 50,
+      "height": 50
+    },
+    "workhorse_title": {
+      "x": 158,
+      "y": 1424,
+      "width": 634,
+      "height": 52
+    },
+    "workhorse_desc": {
+      "x": 158,
+      "y": 1484,
+      "width": 634,
+      "height": 44
+    },
+    "antistall": {
+      "x": 830,
+      "y": 1419,
+      "width": 710,
+      "height": 110
+    },
+    "asset_antistall": {
+      "x": 830,
+      "y": 1419,
+      "width": 50,
+      "height": 50
+    },
+    "antistall_title": {
+      "x": 898,
+      "y": 1424,
+      "width": 634,
+      "height": 52
+    },
+    "antistall_desc": {
+      "x": 898,
+      "y": 1484,
+      "width": 634,
+      "height": 44
+    },
+    "unstuck": {
+      "x": 1570,
+      "y": 1419,
+      "width": 710,
+      "height": 110
+    },
+    "asset_unstuck": {
+      "x": 1570,
+      "y": 1419,
+      "width": 50,
+      "height": 50
+    },
+    "unstuck_title": {
+      "x": 1638,
+      "y": 1424,
+      "width": 634,
+      "height": 52
+    },
+    "unstuck_desc": {
+      "x": 1638,
+      "y": 1484,
+      "width": 634,
+      "height": 44
+    },
+    "footer": {
+      "x": 90,
+      "y": 1546,
+      "width": 2220,
+      "height": 85
+    },
+    "scale_note": {
+      "x": 90,
+      "y": 1546,
+      "width": 1054,
+      "height": 85
+    },
+    "footer_credit": {
+      "x": 2020,
+      "y": 1546,
+      "width": 290,
+      "height": 85
+    }
+  },
+  "chromiumText": {
+    "eyebrow": {
+      "x": 90,
+      "y": 19,
+      "width": 182.73,
+      "height": 52,
+      "text": "XYZ FORGE",
+      "scrollWidth": 2220,
+      "clientWidth": 2220,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "title": {
+      "x": 90,
+      "y": 73.73,
+      "width": 1317.23,
+      "height": 184,
+      "text": "THE SOFTWARE FACTORY",
+      "scrollWidth": 2220,
+      "clientWidth": 2220,
+      "scrollHeight": 184,
+      "clientHeight": 184,
+      "lineCount": 1
+    },
+    "subtitle": {
+      "x": 90,
+      "y": 261.33,
+      "width": 891.25,
+      "height": 64,
+      "text": "One eight-hour shift, from issue queue to handoff",
+      "scrollWidth": 2220,
+      "clientWidth": 2220,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "opening_title": {
+      "x": 90,
+      "y": 330,
+      "width": 260.88,
+      "height": 64,
+      "text": "START OF DAY",
+      "scrollWidth": 261,
+      "clientWidth": 261,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "resume": {
+      "x": 1466.95,
+      "y": 339,
+      "width": 517.05,
+      "height": 52,
+      "text": "Next shift opens from this record",
+      "scrollWidth": 517,
+      "clientWidth": 517,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "issue_title": {
+      "x": 158,
+      "y": 402,
+      "width": 204.13,
+      "height": 52,
+      "text": "Daily Planner",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "issue_desc": {
+      "x": 158,
+      "y": 461.59,
+      "width": 609.88,
+      "height": 90.08,
+      "text": "Surface carryover and conflicts. Operator picks work and sets limits.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 89,
+      "clientHeight": 88,
+      "lineCount": 2
+    },
+    "conveyor_title": {
+      "x": 898,
+      "y": 402,
+      "width": 352.22,
+      "height": 52,
+      "text": "Prepare with Conveyor",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "conveyor_desc": {
+      "x": 898,
+      "y": 461.59,
+      "width": 563.28,
+      "height": 90.08,
+      "text": "Capture, rate and write a Preflight Contract. Admission happens at pickup.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 89,
+      "clientHeight": 88,
+      "lineCount": 2
+    },
+    "kickstart_title": {
+      "x": 1638,
+      "y": 402,
+      "width": 259.81,
+      "height": 52,
+      "text": "Name one owner",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "kickstart_desc": {
+      "x": 1638,
+      "y": 461.59,
+      "width": 519.5,
+      "height": 90.08,
+      "text": "Kickstart sets a durable owner. Flywheel advances eligible work.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 89,
+      "clientHeight": 88,
+      "lineCount": 2
+    },
+    "delivery_title": {
+      "x": 90,
+      "y": 563,
+      "width": 342.55,
+      "height": 64,
+      "text": "DURING THE SHIFT",
+      "scrollWidth": 343,
+      "clientWidth": 343,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "pickup_marker": {
+      "x": 321.14,
+      "y": 647,
+      "width": 126.86,
+      "height": 52,
+      "text": "B · HOLD",
+      "scrollWidth": 127,
+      "clientWidth": 127,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "pickup_title": {
+      "x": 114,
+      "y": 699,
+      "width": 308.05,
+      "height": 64,
+      "text": "Check at pickup",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "pickup_desc": {
+      "x": 114,
+      "y": 770.59,
+      "width": 318.91,
+      "height": 90.08,
+      "text": "Jog rechecks admission. A and C qualify.",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 89,
+      "clientHeight": 88,
+      "lineCount": 2
+    },
+    "jog_marker": {
+      "x": 747.47,
+      "y": 647,
+      "width": 160.53,
+      "height": 52,
+      "text": "1 · A  /  2 · C",
+      "scrollWidth": 161,
+      "clientWidth": 161,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "jog_title": {
+      "x": 574,
+      "y": 699,
+      "width": 247.41,
+      "height": 64,
+      "text": "Build serially",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "jog_desc": {
+      "x": 574,
+      "y": 770.59,
+      "width": 328.22,
+      "height": 90.08,
+      "text": "One build at a time. C can proceed while B is held.",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 89,
+      "clientHeight": 88,
+      "lineCount": 2
+    },
+    "qa_title": {
+      "x": 1034,
+      "y": 699,
+      "width": 290.81,
+      "height": 64,
+      "text": "Verify commits",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "qa_desc": {
+      "x": 1034,
+      "y": 770.59,
+      "width": 319.33,
+      "height": 134.16,
+      "text": "relay-xyz or independent QA checks each exact commit.",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 133,
+      "clientHeight": 132,
+      "lineCount": 3
+    },
+    "handoff_marker": {
+      "x": 1632.42,
+      "y": 647,
+      "width": 195.58,
+      "height": 52,
+      "text": "C · PR READY",
+      "scrollWidth": 196,
+      "clientWidth": 196,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "handoff_title": {
+      "x": 1494,
+      "y": 699,
+      "width": 244.02,
+      "height": 64,
+      "text": "Hand off PRs",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "handoff_desc": {
+      "x": 1494,
+      "y": 770.59,
+      "width": 298.66,
+      "height": 134.16,
+      "text": "Flywheel ends at viable PRs and a terminal handoff.",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 133,
+      "clientHeight": 132,
+      "lineCount": 3
+    },
+    "merge_marker": {
+      "x": 2078.84,
+      "y": 647,
+      "width": 209.16,
+      "height": 52,
+      "text": "A · APPROVED",
+      "scrollWidth": 209,
+      "clientWidth": 209,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "merge_title": {
+      "x": 1954,
+      "y": 699,
+      "width": 317.84,
+      "height": 64,
+      "text": "Authorize & land",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "lineCount": 1
+    },
+    "merge_desc": {
+      "x": 1954,
+      "y": 770.59,
+      "width": 332.17,
+      "height": 134.16,
+      "text": "Human approves A’s exact commit. Authorized merge-cleanup lands A.",
+      "scrollWidth": 336,
+      "clientWidth": 336,
+      "scrollHeight": 133,
+      "clientHeight": 132,
+      "lineCount": 3
+    },
+    "hold": {
+      "x": 363,
+      "y": 926,
+      "width": 308.36,
+      "height": 52,
+      "text": "B · STALE AT PICKUP",
+      "scrollWidth": 840,
+      "clientWidth": 840,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "refresh": {
+      "x": 363,
+      "y": 977.73,
+      "width": 532.58,
+      "height": 46,
+      "text": "Conveyor refreshes B. Recheck at pickup.",
+      "scrollWidth": 840,
+      "clientWidth": 840,
+      "scrollHeight": 45,
+      "clientHeight": 45,
+      "lineCount": 1
+    },
+    "stop": {
+      "x": 1420,
+      "y": 926,
+      "width": 626.17,
+      "height": 52,
+      "text": "UNKNOWN OUTCOME · STOP & RECONCILE",
+      "scrollWidth": 890,
+      "clientWidth": 890,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "limits": {
+      "x": 1420,
+      "y": 977.73,
+      "width": 614.58,
+      "height": 46,
+      "text": "Keep safety gates, approval scope and budgets.",
+      "scrollWidth": 890,
+      "clientWidth": 890,
+      "scrollHeight": 45,
+      "clientHeight": 45,
+      "lineCount": 1
+    },
+    "record_title": {
+      "x": 200,
+      "y": 1061,
+      "width": 493.92,
+      "height": 64,
+      "text": "CLOSEOUT · SHIFT RECORD",
+      "scrollWidth": 494,
+      "clientWidth": 494,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "record_desc": {
+      "x": 725.92,
+      "y": 1069.84,
+      "width": 774.22,
+      "height": 46,
+      "text": "Radar measures outcomes. Keep evidence and next owners.",
+      "scrollWidth": 774,
+      "clientWidth": 774,
+      "scrollHeight": 45,
+      "clientHeight": 45,
+      "lineCount": 1
+    },
+    "record_a_title": {
+      "x": 128,
+      "y": 1169,
+      "width": 208.45,
+      "height": 64,
+      "text": "A · LANDED",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "record_a_desc": {
+      "x": 128,
+      "y": 1237.53,
+      "width": 649.77,
+      "height": 90.83,
+      "text": "Approved commit and merge receipt. Radar closes out the result.",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 90,
+      "clientHeight": 90,
+      "lineCount": 2
+    },
+    "record_b_title": {
+      "x": 850,
+      "y": 1169,
+      "width": 154.34,
+      "height": 64,
+      "text": "B · HELD",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "record_b_desc": {
+      "x": 850,
+      "y": 1237.53,
+      "width": 595.09,
+      "height": 90.83,
+      "text": "Stale pickup evidence. Conveyor refreshes the packet.",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 90,
+      "clientHeight": 90,
+      "lineCount": 2
+    },
+    "record_c_title": {
+      "x": 1572,
+      "y": 1169,
+      "width": 443.94,
+      "height": 64,
+      "text": "C · AWAITING APPROVAL",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 63,
+      "clientHeight": 63,
+      "lineCount": 1
+    },
+    "record_c_desc": {
+      "x": 1572,
+      "y": 1237.53,
+      "width": 616.3,
+      "height": 90.83,
+      "text": "Verified PR and exact commit. Operator decides whether to land.",
+      "scrollWidth": 674,
+      "clientWidth": 674,
+      "scrollHeight": 90,
+      "clientHeight": 90,
+      "lineCount": 2
+    },
+    "recovery_title": {
+      "x": 90,
+      "y": 1369,
+      "width": 341.86,
+      "height": 52,
+      "text": "RECOVERY & SUPPORT",
+      "scrollWidth": 342,
+      "clientWidth": 342,
+      "scrollHeight": 51,
+      "clientHeight": 51,
+      "lineCount": 1
+    },
+    "workhorse_title": {
+      "x": 158,
+      "y": 1423,
+      "width": 189.77,
+      "height": 52,
+      "text": "WORKHORSE",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "workhorse_desc": {
+      "x": 158,
+      "y": 1482.59,
+      "width": 475.39,
+      "height": 46,
+      "text": "Own serial, evidence-backed repairs.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 45,
+      "clientHeight": 44,
+      "lineCount": 1
+    },
+    "antistall_title": {
+      "x": 898,
+      "y": 1423,
+      "width": 181.03,
+      "height": 52,
+      "text": "ANTI-STALL",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "antistall_desc": {
+      "x": 898,
+      "y": 1482.59,
+      "width": 438.45,
+      "height": 46,
+      "text": "Classify stalls and route each one.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 45,
+      "clientHeight": 44,
+      "lineCount": 1
+    },
+    "unstuck_title": {
+      "x": 1638,
+      "y": 1423,
+      "width": 142.94,
+      "height": 52,
+      "text": "UNSTUCK",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 52,
+      "clientHeight": 52,
+      "lineCount": 1
+    },
+    "unstuck_desc": {
+      "x": 1638,
+      "y": 1482.59,
+      "width": 501,
+      "height": 46,
+      "text": "Advance one step. Re-drive the engine.",
+      "scrollWidth": 634,
+      "clientWidth": 634,
+      "scrollHeight": 45,
+      "clientHeight": 44,
+      "lineCount": 1
+    },
+    "scale_note": {
+      "x": 90,
+      "y": 1545,
+      "width": 1053.97,
+      "height": 46,
+      "text": "Public schematic · Illustrative eight-hour shift with fictional issues and outcomes.",
+      "scrollWidth": 1054,
+      "clientWidth": 1054,
+      "scrollHeight": 85,
+      "clientHeight": 85,
+      "lineCount": 1
+    },
+    "footer_credit": {
+      "x": 2016.31,
+      "y": 1545,
+      "width": 293.69,
+      "height": 46,
+      "text": "XYZ LAYOUT ENGINE",
+      "scrollWidth": 294,
+      "clientWidth": 294,
+      "scrollHeight": 85,
+      "clientHeight": 85,
+      "lineCount": 1
+    }
+  },
+  "findings": []
+}

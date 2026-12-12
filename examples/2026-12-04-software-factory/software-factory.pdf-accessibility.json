@@ -1,0 +1,1012 @@
+{
+  "sequence": [
+    {
+      "type": "P",
+      "id": "eyebrow",
+      "text": "XYZ FORGE"
+    },
+    {
+      "type": "H1",
+      "id": "title",
+      "text": "THE SOFTWARE FACTORY"
+    },
+    {
+      "type": "P",
+      "id": "subtitle",
+      "text": "One eight-hour shift, from issue queue to handoff"
+    },
+    {
+      "type": "Figure",
+      "id": "tracks",
+      "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+    },
+    {
+      "type": "H2",
+      "id": "opening_title",
+      "text": "START OF DAY"
+    },
+    {
+      "type": "P",
+      "id": "resume",
+      "text": "Next shift opens from this record"
+    },
+    {
+      "type": "H3",
+      "id": "issue_title",
+      "text": "Daily Planner"
+    },
+    {
+      "type": "P",
+      "id": "issue_desc",
+      "text": "Surface carryover and conflicts. Operator picks work and sets limits."
+    },
+    {
+      "type": "H3",
+      "id": "conveyor_title",
+      "text": "Prepare with Conveyor"
+    },
+    {
+      "type": "P",
+      "id": "conveyor_desc",
+      "text": "Capture, rate and write a Preflight Contract. Admission happens at pickup."
+    },
+    {
+      "type": "H3",
+      "id": "kickstart_title",
+      "text": "Name one owner"
+    },
+    {
+      "type": "P",
+      "id": "kickstart_desc",
+      "text": "Kickstart sets a durable owner. Flywheel advances eligible work."
+    },
+    {
+      "type": "H2",
+      "id": "delivery_title",
+      "text": "DURING THE SHIFT"
+    },
+    {
+      "type": "P",
+      "id": "pickup_marker",
+      "text": "B · HOLD"
+    },
+    {
+      "type": "H3",
+      "id": "pickup_title",
+      "text": "Check at pickup"
+    },
+    {
+      "type": "P",
+      "id": "pickup_desc",
+      "text": "Jog rechecks admission. A and C qualify."
+    },
+    {
+      "type": "P",
+      "id": "jog_marker",
+      "text": "1 · A  /  2 · C"
+    },
+    {
+      "type": "H3",
+      "id": "jog_title",
+      "text": "Build serially"
+    },
+    {
+      "type": "P",
+      "id": "jog_desc",
+      "text": "One build at a time. C can proceed while B is held."
+    },
+    {
+      "type": "H3",
+      "id": "qa_title",
+      "text": "Verify commits"
+    },
+    {
+      "type": "P",
+      "id": "qa_desc",
+      "text": "relay-xyz or independent QA checks each exact commit."
+    },
+    {
+      "type": "P",
+      "id": "handoff_marker",
+      "text": "C · PR READY"
+    },
+    {
+      "type": "H3",
+      "id": "handoff_title",
+      "text": "Hand off PRs"
+    },
+    {
+      "type": "P",
+      "id": "handoff_desc",
+      "text": "Flywheel ends at viable PRs and a terminal handoff."
+    },
+    {
+      "type": "P",
+      "id": "merge_marker",
+      "text": "A · APPROVED"
+    },
+    {
+      "type": "H3",
+      "id": "merge_title",
+      "text": "Authorize & land"
+    },
+    {
+      "type": "P",
+      "id": "merge_desc",
+      "text": "Human approves A’s exact commit. Authorized merge-cleanup lands A."
+    },
+    {
+      "type": "P",
+      "id": "hold",
+      "text": "B · STALE AT PICKUP"
+    },
+    {
+      "type": "P",
+      "id": "refresh",
+      "text": "Conveyor refreshes B. Recheck at pickup."
+    },
+    {
+      "type": "P",
+      "id": "stop",
+      "text": "UNKNOWN OUTCOME · STOP & RECONCILE"
+    },
+    {
+      "type": "P",
+      "id": "limits",
+      "text": "Keep safety gates, approval scope and budgets."
+    },
+    {
+      "type": "H2",
+      "id": "record_title",
+      "text": "CLOSEOUT · SHIFT RECORD"
+    },
+    {
+      "type": "P",
+      "id": "record_desc",
+      "text": "Radar measures outcomes. Keep evidence and next owners."
+    },
+    {
+      "type": "H3",
+      "id": "record_a_title",
+      "text": "A · LANDED"
+    },
+    {
+      "type": "P",
+      "id": "record_a_desc",
+      "text": "Approved commit and merge receipt. Radar closes out the result."
+    },
+    {
+      "type": "H3",
+      "id": "record_b_title",
+      "text": "B · HELD"
+    },
+    {
+      "type": "P",
+      "id": "record_b_desc",
+      "text": "Stale pickup evidence. Conveyor refreshes the packet."
+    },
+    {
+      "type": "H3",
+      "id": "record_c_title",
+      "text": "C · AWAITING APPROVAL"
+    },
+    {
+      "type": "P",
+      "id": "record_c_desc",
+      "text": "Verified PR and exact commit. Operator decides whether to land."
+    },
+    {
+      "type": "H2",
+      "id": "recovery_title",
+      "text": "RECOVERY & SUPPORT"
+    },
+    {
+      "type": "H3",
+      "id": "workhorse_title",
+      "text": "WORKHORSE"
+    },
+    {
+      "type": "P",
+      "id": "workhorse_desc",
+      "text": "Own serial, evidence-backed repairs."
+    },
+    {
+      "type": "H3",
+      "id": "antistall_title",
+      "text": "ANTI-STALL"
+    },
+    {
+      "type": "P",
+      "id": "antistall_desc",
+      "text": "Classify stalls and route each one."
+    },
+    {
+      "type": "H3",
+      "id": "unstuck_title",
+      "text": "UNSTUCK"
+    },
+    {
+      "type": "P",
+      "id": "unstuck_desc",
+      "text": "Advance one step. Re-drive the engine."
+    },
+    {
+      "type": "P",
+      "id": "scale_note",
+      "text": "Public schematic · Illustrative eight-hour shift with fictional issues and outcomes."
+    },
+    {
+      "type": "P",
+      "id": "footer_credit",
+      "text": "XYZ LAYOUT ENGINE"
+    }
+  ],
+  "contrast": [
+    {
+      "id": "eyebrow",
+      "tag": "p",
+      "text": "XYZ FORGE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.15,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "title",
+      "tag": "h1",
+      "text": "THE SOFTWARE FACTORY",
+      "fontSize": 153,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "subtitle",
+      "tag": "p",
+      "text": "One eight-hour shift, from issue queue to handoff",
+      "fontSize": 53,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "opening_title",
+      "tag": "h2",
+      "text": "START OF DAY",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "resume",
+      "tag": "p",
+      "text": "Next shift opens from this record",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 10.24,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "issue_title",
+      "tag": "h3",
+      "text": "Daily Planner",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "issue_desc",
+      "tag": "p",
+      "text": "Surface carryover and conflicts. Operator picks work and set",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "conveyor_title",
+      "tag": "h3",
+      "text": "Prepare with Conveyor",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "conveyor_desc",
+      "tag": "p",
+      "text": "Capture, rate and write a Preflight Contract. Admission happ",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "kickstart_title",
+      "tag": "h3",
+      "text": "Name one owner",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "kickstart_desc",
+      "tag": "p",
+      "text": "Kickstart sets a durable owner. Flywheel advances eligible w",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "delivery_title",
+      "tag": "h2",
+      "text": "DURING THE SHIFT",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "pickup_marker",
+      "tag": "p",
+      "text": "B · HOLD",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.75,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "pickup_title",
+      "tag": "h3",
+      "text": "Check at pickup",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "pickup_desc",
+      "tag": "p",
+      "text": "Jog rechecks admission. A and C qualify.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_marker",
+      "tag": "p",
+      "text": "1 · A  /  2 · C",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 11.45,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_title",
+      "tag": "h3",
+      "text": "Build serially",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "jog_desc",
+      "tag": "p",
+      "text": "One build at a time. C can proceed while B is held.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "qa_title",
+      "tag": "h3",
+      "text": "Verify commits",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "qa_desc",
+      "tag": "p",
+      "text": "relay-xyz or independent QA checks each exact commit.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_marker",
+      "tag": "p",
+      "text": "C · PR READY",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 11.45,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_title",
+      "tag": "h3",
+      "text": "Hand off PRs",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "handoff_desc",
+      "tag": "p",
+      "text": "Flywheel ends at viable PRs and a terminal handoff.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_marker",
+      "tag": "p",
+      "text": "A · APPROVED",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.75,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_title",
+      "tag": "h3",
+      "text": "Authorize & land",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "merge_desc",
+      "tag": "p",
+      "text": "Human approves A’s exact commit. Authorized merge-cleanup la",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 7.58,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "hold",
+      "tag": "p",
+      "text": "B · STALE AT PICKUP",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 5.15,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "refresh",
+      "tag": "p",
+      "text": "Conveyor refreshes B. Recheck at pickup.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "stop",
+      "tag": "p",
+      "text": "UNKNOWN OUTCOME · STOP & RECONCILE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "limits",
+      "tag": "p",
+      "text": "Keep safety gates, approval scope and budgets.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_title",
+      "tag": "h2",
+      "text": "CLOSEOUT · SHIFT RECORD",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_desc",
+      "tag": "p",
+      "text": "Radar measures outcomes. Keep evidence and next owners.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_a_title",
+      "tag": "h3",
+      "text": "A · LANDED",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_a_desc",
+      "tag": "p",
+      "text": "Approved commit and merge receipt. Radar closes out the resu",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_b_title",
+      "tag": "h3",
+      "text": "B · HELD",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_b_desc",
+      "tag": "p",
+      "text": "Stale pickup evidence. Conveyor refreshes the packet.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_c_title",
+      "tag": "h3",
+      "text": "C · AWAITING APPROVAL",
+      "fontSize": 53,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "record_c_desc",
+      "tag": "p",
+      "text": "Verified PR and exact commit. Operator decides whether to la",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 16.81,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "recovery_title",
+      "tag": "h2",
+      "text": "RECOVERY & SUPPORT",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "workhorse_title",
+      "tag": "h3",
+      "text": "WORKHORSE",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "workhorse_desc",
+      "tag": "p",
+      "text": "Own serial, evidence-backed repairs.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "antistall_title",
+      "tag": "h3",
+      "text": "ANTI-STALL",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "antistall_desc",
+      "tag": "p",
+      "text": "Classify stalls and route each one.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "unstuck_title",
+      "tag": "h3",
+      "text": "UNSTUCK",
+      "fontSize": 43,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 15.04,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "unstuck_desc",
+      "tag": "p",
+      "text": "Advance one step. Re-drive the engine.",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "scale_note",
+      "tag": "p",
+      "text": "Public schematic · Illustrative eight-hour shift with fictio",
+      "fontSize": 38,
+      "fontWeight": 400,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "id": "footer_credit",
+      "tag": "p",
+      "text": "XYZ LAYOUT ENGINE",
+      "fontSize": 38,
+      "fontWeight": 700,
+      "large": true,
+      "ratio": 6.78,
+      "required": 3,
+      "pass": true
+    }
+  ],
+  "visual": {
+    "changedPixels": 0,
+    "totalPixels": 3984000
+  },
+  "report": {
+    "pages": 1,
+    "pageSize": [
+      0,
+      0,
+      1800,
+      1245.12
+    ],
+    "marked": true,
+    "hasStructTree": true,
+    "lang": "en",
+    "title": "THE SOFTWARE FACTORY",
+    "displayDocTitle": true,
+    "tabsStructure": true,
+    "structureTypes": [
+      "Document",
+      "Figure",
+      "H1",
+      "H2",
+      "H3",
+      "NonStruct",
+      "P"
+    ],
+    "order": [
+      {
+        "type": "P",
+        "text": "XYZ FORGE"
+      },
+      {
+        "type": "H1",
+        "text": "THE SOFTWARE FACTORY"
+      },
+      {
+        "type": "P",
+        "text": "One eight-hour shift, from issue queue to handoff"
+      },
+      {
+        "type": "Figure",
+        "text": "",
+        "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+      },
+      {
+        "type": "H2",
+        "text": "START OF DAY"
+      },
+      {
+        "type": "P",
+        "text": "Next shift opens from this record"
+      },
+      {
+        "type": "H3",
+        "text": "Daily Planner"
+      },
+      {
+        "type": "P",
+        "text": "Surface carryover and conflicts. Operator pickswork and sets limits."
+      },
+      {
+        "type": "H3",
+        "text": "Prepare with Conveyor"
+      },
+      {
+        "type": "P",
+        "text": "Capture, rate and write a Preflight Contract.Admission happens at pickup."
+      },
+      {
+        "type": "H3",
+        "text": "Name one owner"
+      },
+      {
+        "type": "P",
+        "text": "Kickstart sets a durable owner. Flywheeladvances eligible work."
+      },
+      {
+        "type": "H2",
+        "text": "DURING THE SHIFT"
+      },
+      {
+        "type": "P",
+        "text": "B · HOLD"
+      },
+      {
+        "type": "H3",
+        "text": "Check at pickup"
+      },
+      {
+        "type": "P",
+        "text": "Jog rechecks admission.A and C qualify."
+      },
+      {
+        "type": "P",
+        "text": "1 · A / 2 · C"
+      },
+      {
+        "type": "H3",
+        "text": "Build serially"
+      },
+      {
+        "type": "P",
+        "text": "One build at a time. C canproceed while B is held."
+      },
+      {
+        "type": "H3",
+        "text": "Verify commits"
+      },
+      {
+        "type": "P",
+        "text": "relay-xyz or independentQA checks each exactcommit."
+      },
+      {
+        "type": "P",
+        "text": "C · PR READY"
+      },
+      {
+        "type": "H3",
+        "text": "Hand off PRs"
+      },
+      {
+        "type": "P",
+        "text": "Flywheel ends at viablePRs and a terminalhandoff."
+      },
+      {
+        "type": "P",
+        "text": "A · APPROVED"
+      },
+      {
+        "type": "H3",
+        "text": "Authorize & land"
+      },
+      {
+        "type": "P",
+        "text": "Human approves A’s exactcommit. Authorizedmerge-cleanup lands A."
+      },
+      {
+        "type": "P",
+        "text": "B · STALE AT PICKUP"
+      },
+      {
+        "type": "P",
+        "text": "Conveyor refreshes B. Recheck at pickup."
+      },
+      {
+        "type": "P",
+        "text": "UNKNOWN OUTCOME · STOP & RECONCILE"
+      },
+      {
+        "type": "P",
+        "text": "Keep safety gates, approval scope and budgets."
+      },
+      {
+        "type": "H2",
+        "text": "CLOSEOUT · SHIFT RECORD"
+      },
+      {
+        "type": "P",
+        "text": "Radar measures outcomes. Keep evidence and next owners."
+      },
+      {
+        "type": "H3",
+        "text": "A · LANDED"
+      },
+      {
+        "type": "P",
+        "text": "Approved commit and merge receipt. Radar closesout the result."
+      },
+      {
+        "type": "H3",
+        "text": "B · HELD"
+      },
+      {
+        "type": "P",
+        "text": "Stale pickup evidence. Conveyor refreshes thepacket."
+      },
+      {
+        "type": "H3",
+        "text": "C · AWAITING APPROVAL"
+      },
+      {
+        "type": "P",
+        "text": "Verified PR and exact commit. Operator decideswhether to land."
+      },
+      {
+        "type": "H2",
+        "text": "RECOVERY & SUPPORT"
+      },
+      {
+        "type": "H3",
+        "text": "WORKHORSE"
+      },
+      {
+        "type": "P",
+        "text": "Own serial, evidence-backed repairs."
+      },
+      {
+        "type": "H3",
+        "text": "ANTI-STALL"
+      },
+      {
+        "type": "P",
+        "text": "Classify stalls and route each one."
+      },
+      {
+        "type": "H3",
+        "text": "UNSTUCK"
+      },
+      {
+        "type": "P",
+        "text": "Advance one step. Re-drive the engine."
+      },
+      {
+        "type": "P",
+        "text": "Public schematic · Illustrative eight-hour shift with fictional issues and outcomes."
+      },
+      {
+        "type": "P",
+        "text": "XYZ LAYOUT ENGINE"
+      }
+    ],
+    "figures": [
+      {
+        "type": "Figure",
+        "text": "",
+        "alt": "The diagram follows three example issues through one eight-hour shift. Daily Planner surfaces carryover and potential checkout conflicts. The operator selects the work and sets its limits. A and C use one serial execution line, in that order. B is held at pickup for stale preparation. Conveyor refreshes B before a new pickup check. Independent QA verifies the exact commit, and human approval of that exact commit precedes separate landing. Closeout records A as landed, B as held with Conveyor, and C as awaiting a landing decision. The next operator starts from that record."
+      }
+    ]
+  },
+  "verdict": {
+    "pass": true,
+    "checks": {
+      "single page at the canvas size": true,
+      "tagged (MarkInfo /Marked true, StructTreeRoot)": true,
+      "document language set": true,
+      "title set and shown in the title bar": true,
+      "tab order follows structure": true,
+      "exactly one H1": true,
+      "headings do not skip levels": true,
+      "every figure has alt text": true,
+      "all non-decorative images are tagged figures": true,
+      "tag order matches the reading order (text decoded from the PDF)": true,
+      "all text meets WCAG AA contrast": true,
+      "semantic page paints like the plain export": true
+    },
+    "firstMismatch": null,
+    "contrastFailures": []
+  }
+}

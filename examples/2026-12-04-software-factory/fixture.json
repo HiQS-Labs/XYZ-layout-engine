@@ -1,0 +1,132 @@
+{
+  "eyebrow": "XYZ FORGE",
+  "title": "THE SOFTWARE FACTORY",
+  "subtitle": "One eight-hour shift, from issue queue to handoff",
+  "width": 2400,
+  "height": 1660,
+  "theme": {
+    "palette": {
+      "ground": "#F5F2EB",
+      "surface": "#FFFFFF",
+      "ink": "#161E27",
+      "muted": "#4A5563",
+      "rail": "#2C3B4B",
+      "rule": "#CEC6B6",
+      "accent": "#B53D1D"
+    },
+    "radius": 12,
+    "borderWidth": 2,
+    "type": {
+      "family": "Barlow Condensed",
+      "pct": {
+        "headline": 0.0922,
+        "subhead": 0.0319,
+        "section": 0.0259,
+        "body": 0.0229
+      }
+    }
+  },
+  "opening": {
+    "label": "START OF DAY",
+    "resume": "Next shift opens from this record",
+    "stations": [
+      {
+        "id": "issue",
+        "title": "Daily Planner",
+        "desc": "Surface carryover and conflicts. Operator picks work and sets limits."
+      },
+      {
+        "id": "conveyor",
+        "title": "Prepare with Conveyor",
+        "desc": "Capture, rate and write a Preflight Contract.\nAdmission happens at pickup."
+      },
+      {
+        "id": "kickstart",
+        "title": "Name one owner",
+        "desc": "Kickstart sets a durable owner.\nFlywheel advances eligible work."
+      }
+    ]
+  },
+  "delivery": {
+    "label": "DURING THE SHIFT",
+    "stations": [
+      {
+        "id": "pickup",
+        "title": "Check at pickup",
+        "desc": "Jog rechecks admission. A and C qualify.",
+        "marker": "B · HOLD"
+      },
+      {
+        "id": "jog",
+        "title": "Build serially",
+        "desc": "One build at a time. C can proceed while B is held.",
+        "marker": "1 · A  /  2 · C"
+      },
+      {
+        "id": "qa",
+        "title": "Verify commits",
+        "desc": "relay-xyz or independent QA\nchecks each exact commit."
+      },
+      {
+        "id": "handoff",
+        "title": "Hand off PRs",
+        "desc": "Flywheel ends at viable PRs\nand a terminal handoff.",
+        "marker": "C · PR READY"
+      },
+      {
+        "id": "merge",
+        "title": "Authorize & land",
+        "desc": "Human approves A’s exact commit.\nAuthorized merge-cleanup lands A.",
+        "marker": "A · APPROVED"
+      }
+    ],
+    "hold": "B · STALE AT PICKUP",
+    "refresh": "Conveyor refreshes B. Recheck at pickup.",
+    "stop": "UNKNOWN OUTCOME · STOP & RECONCILE",
+    "limits": "Keep safety gates, approval scope and budgets."
+  },
+  "record": {
+    "id": "radar",
+    "title": "CLOSEOUT · SHIFT RECORD",
+    "desc": "Radar measures outcomes. Keep evidence and next owners.",
+    "issues": [
+      {
+        "id": "a",
+        "title": "A · LANDED",
+        "desc": "Approved commit and merge receipt.\nRadar closes out the result."
+      },
+      {
+        "id": "b",
+        "title": "B · HELD",
+        "desc": "Stale pickup evidence.\nConveyor refreshes the packet."
+      },
+      {
+        "id": "c",
+        "title": "C · AWAITING APPROVAL",
+        "desc": "Verified PR and exact commit.\nOperator decides whether to land."
+      }
+    ]
+  },
+  "recovery": {
+    "label": "RECOVERY & SUPPORT",
+    "stations": [
+      {
+        "id": "workhorse",
+        "title": "WORKHORSE",
+        "desc": "Own serial, evidence-backed repairs."
+      },
+      {
+        "id": "antistall",
+        "title": "ANTI-STALL",
+        "desc": "Classify stalls and route each one."
+      },
+      {
+        "id": "unstuck",
+        "title": "UNSTUCK",
+        "desc": "Advance one step. Re-drive the engine."
+      }
+    ]
+  },
+  "disclaimer": "Public schematic · Illustrative eight-hour shift with fictional issues and outcomes.",
+  "credit": "XYZ LAYOUT ENGINE"
+}
