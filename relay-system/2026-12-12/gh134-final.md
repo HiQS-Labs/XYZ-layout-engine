@@ -156,4 +156,13 @@ Basis: The delivery covers the entire GH-134 documentation scope. Both round-two
 
 Relay closed (Approved), no further relay turn needed.
 
+
+### Attestation · relay-drive — 2026-12-12T18:17:11Z
+task: RELAY-gh134-final
+reviewer: codex
+status: Approved
+reviewed-head: 84bd1b4bad26dfdb0fa35a47198c7e5b5533337c
+added-range: 20457+4579
+added-sha256: 2de5aa8cc9f4f1b9b63711257ebf51aacf5ee39888bc95d5b8ce6d72f09698d1
+gate-run: undeclared
 <!-- ↓↓↓ NEXT TURN goes here (append above nothing — this marker stays last) ↓↓↓ -->
