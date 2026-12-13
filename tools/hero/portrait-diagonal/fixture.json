@@ -1,0 +1,14 @@
+{
+  "family": "hero",
+  "recipe": "portrait-diagonal",
+  "version": "1.0.0",
+  "artwork": {
+    "sourceWidthPx": 648,
+    "transparentRightPx": 69
+  },
+  "design": {
+    "diagonal": { "topPct": 63, "bottomPct": 43 },
+    "heightPx": { "min": 450, "max": 650 },
+    "mobileProduct": { "widthPct": 112, "heightCqi": 60 }
+  }
+}

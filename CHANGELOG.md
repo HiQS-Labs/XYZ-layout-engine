@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-12 — Hero recipe family: portrait-diagonal 1.0.0
+
+Added `compileHeroRecipe(fixture)` to the public package root (`tools/plugin-api.mjs`). It compiles
+a versioned hero fixture into one scoped `.xyz-hero--portrait-diagonal` rule of nine CSS custom
+properties, plus the `splitAt` breakpoint (768) and preview widths (1440/1024/390). The first recipe,
+[portrait-diagonal 1.0.0](tools/hero/portrait-diagonal/DESIGN.md), owns its layout rules and input
+bounds; artwork width and transparent right padding are required, and the diagonal, height range
+and mobile product size are optional bounded integers. Fixtures cannot carry CSS. Includes a neutral
+[fixture](tools/hero/portrait-diagonal/fixture.json), a static [reference consumer](tools/hero/portrait-diagonal/example.html),
+a dev CLI (`node tools/hero/cli.mjs <fixture> [--css]`) and [docs](docs/hero-recipes.md). The image
+recipe catalog and render pipeline are unchanged.
+
+The product offset can be negative so even a wide transparent margin leaves the visible edge on
+the intended inset. The API docs explain when the preview can expect cross-field errors.
+All four existing canaries passed, catalog verification found no errors, and PDDA reported zero
+errors and 43 existing warnings about issue sync and governance.
+
 ## 2026-12-12 — Starfreight cockpit prototype
 
 Added [Starfreight](examples/2026-12-12-starfreight/README.md), an offline cockpit

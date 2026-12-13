@@ -537,6 +537,7 @@ await publishForReview('my-project', ['out/page.png'], { note: 'Page 1' });
 |---|---|
 | `launchPlaywright()` | Starts the engine's Playwright Chromium and returns the browser; the caller closes it. |
 | `publishForReview(project, files, { note })` | **Replaces** `REVIEW/<project>/` in the engine checkout with copies of `files` and rebuilds `REVIEW/index.html`. That folder's contents are gitignored, so private output never enters this repository. |
+| `compileHeroRecipe(fixture)` | Synchronously compiles a versioned hero recipe fixture (for example `portrait-diagonal@1.0.0`) into `{ family, recipe, version, splitAt, previewWidths, css }`, where `css` is one scoped rule of CSS custom properties. Artwork and design values must be bounded integers. A `HeroRecipeError` lists problems from the first failing stage (fixture identity and keys, field bounds, then cross-field rules). See [docs/hero-recipes.md](docs/hero-recipes.md). |
 
 The package is ESM-only: use `import` (or `await import()` from CommonJS); synchronous
 `require('xyz-layout-engine')` fails with `ERR_REQUIRE_ASYNC_MODULE`. Run `pnpm install` in the engine
