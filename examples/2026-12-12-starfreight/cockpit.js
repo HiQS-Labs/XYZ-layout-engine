@@ -12,7 +12,7 @@ function cockpit(f, art) {
     U:'3f4040403f',V:'1f2040201f',W:'7f2018207f',X:'6314081463',Y:'0708700807',Z:'6151494543',
     0:'3e5149453e',1:'00427f4000',2:'6251494946',3:'2241494936',4:'1814127f10',
     5:'2745454539',6:'3e49494932',7:'0161190503',8:'3649494936',9:'264949493e',
-    '/':'6010080403','-':'0808080808','.':'0060600000','+':'08083e0808','>':'0041221408',
+    '%':'2313086462','/':'6010080403','-':'0808080808','.':'0060600000','+':'08083e0808','>':'0041221408',
     '<':'0008142241','[':'007f414100',']':'0041417f00',':':'0036360000'
   }
   let c
@@ -40,7 +40,7 @@ function cockpit(f, art) {
     for (let a=0;a<6.29;a+=.5/rx) box(x+rx*Math.cos(a),y+ry*Math.sin(a),1,1,col)
   }
   const state = {score:f.score, cash:f.credits, cargo:[...f.cargo], port:0, selected:0,
-    target:0, display:f.centerDisplay, trading:false, firing:true, message:'', alternate:false}
+    target:0, route:null, display:f.centerDisplay, trading:false, firing:true, message:'', alternate:false}
   const current = () => f.encounters[state.target]
   const dock = () => f.ports[state.port]
   const total = () => state.cargo.reduce((a,b)=>a+b,0)
@@ -53,6 +53,7 @@ function cockpit(f, art) {
     c.restore()
   }
   function flight() {
+    if (state.route) return c.drawImage(art[state.route],0,-12,W,270)
     if (state.trading) return sprite('station',166,137,182)
     const {craft,aim,wing,width} = current()
     sprite(craft,...wing,47,true)
@@ -60,7 +61,7 @@ function cockpit(f, art) {
     sprite(craft,...aim,width)
   }
   function shots() {
-    if (state.trading || !state.firing) return
+    if (state.route || state.trading || !state.firing) return
     const {aim:[x,y]} = current()
     const pulse = weaponName()==='PULSE'
     const col = pulse ? amber : blue
@@ -84,7 +85,47 @@ function cockpit(f, art) {
       line(end,ey-10,end,ey+10,white)
     }
   }
+  function guidance(route) {
+    const docking=state.route==='docking'
+    const [x,y]=route.aim
+    const readout=(title,value,left,color)=>{
+      box(left-4,18,92,33,'#010b19df')
+      label(title,left,22,ice)
+      label(value,left,33,color,2)
+    }
+    readout(docking?dock().name+' BAY '+route.bay:'VELOCITY',route.speed+' M/S',67,green)
+    readout(docking?'TO BERTH':'NEAREST ROCK',route.range+' M',339,amber)
+    // A flight director marks the safe path. Amber corners mark nearby rocks.
+    for (const [u,v,r] of route.hazards??[]) {
+      for (const a of [-1,1]) for (const b of [-1,1]) {
+        line(u+a*r,v+b*r,u+a*(r-6),v+b*r,amber)
+        line(u+a*r,v+b*r,u+a*r,v+b*(r-6),amber)
+      }
+    }
+    for (const side of [-1,1]) {
+      line(x+side*6,y,x+side*18,y,green)
+      line(x+side*18,y,x+side*18,y-4,green)
+      if (docking) {
+        for (let i=0;i<4;i++) {
+          const u=x+side*(27+i*9),v=y+17+i*10
+          line(u,v,u+side*5,v+5,green)
+          line(u,v,u+side*8,v,green)
+        }
+      } else {
+        for (let i=0;i<3;i++) {
+          const u=x+side*(31+i*9)
+          line(u,y,u+side*5,y-5,green)
+          line(u,y,u+side*5,y+5,green)
+        }
+      }
+    }
+    ring(x,y,4,4,green)
+    const status=docking?'CLEARED TO DOCK':'PROXIMITY ALERT'
+    box(179,190,122,17,'#010b19ed')
+    label(status,240,195,docking?green:amber,1,'center')
+  }
   function sight() {
+    if (state.route) return guidance(f.routes[state.route])
     label('SCORE',67,22,ice)
     label(String(state.score).padStart(6,'0'),67,33,green,2)
     label('CREDITS',414,22,ice,1,'right')
@@ -135,10 +176,10 @@ function cockpit(f, art) {
   }
   // The two side CRTs are angled in the shell artwork. Rotate their pixel grids
   // together and keep the central radar horizontal.
+  const panel = document.createElement('canvas')
+  panel.width=74
+  panel.height=54
   function monitor(side,draw) {
-    const panel = document.createElement('canvas')
-    panel.width=74
-    panel.height=54
     const main=c
     c=panel.getContext('2d')
     box(0,0,74,54,screen)
@@ -166,6 +207,7 @@ function cockpit(f, art) {
         label(value,72,y,green,1,'right')
         for(let k=0;k<14;k++) box(2+k*5,y+9,4,4,k>=Math.round(value*14/100)?phosphor:i?blue:green)
       }
+      if (state.route) return label(state.route==='docking'?'AUTO DOCK':'NAV ASSIST',2,41,amber)
       label(state.trading?'DOCKED':weaponName(),2,41,amber)
       label(state.trading?dock().name:'[C]',72,41,ice,1,'right')
     })
@@ -190,12 +232,28 @@ function cockpit(f, art) {
       })
       return
     }
+    if (state.route==='docking') {
+      label('ALIGNMENT',240,244,ice,1,'center')
+      for (const r of [7,15]) ring(240,270,r,r,phosphor)
+      line(214,270,266,270,green)
+      line(240,255,240,285,green)
+      ring(240,270,4,4,white)
+      label('ON AXIS',240,290,green,1,'center')
+      return
+    }
     for(let i=1;i<=3;i++) ring(240,270,12*i,6*i,phosphor)
     line(204,270,276,270,phosphor)
     line(240,251,240,289,phosphor)
     line(216,257,264,283,phosphor)
     line(216,283,264,257,phosphor)
     for (let i=0;i<5;i++) box(240-i,267+i,1+2*i,1,green)
+    if (state.route==='asteroids') {
+      label('BELT SCAN',240,244,ice,1,'center')
+      for (const [u,v] of f.routes.asteroids.hazards)
+        box(239+Math.round((u-240)/4),269+Math.round((v-135)/3),3,3,amber)
+      label('EVADE',240,290,amber,1,'center')
+      return
+    }
     for (const [x,y,h] of state.trading?[[240,261,6]]:[[245,263,9],[266,267,6],[255,279,5]]) {
       line(x,y,x,y-h,state.trading?green:amber)
       box(x-2,y-h-1,5,3,state.trading?green:amber)
@@ -226,7 +284,10 @@ function cockpit(f, art) {
     const s=state
     s.message=''
     if (key==='r') s.display=s.display==='cargo'?'radar':'cargo'
-    else if (key==='t') s.trading=!s.trading
+    else if (['a','d','f','t'].includes(key)) {
+      s.route=key==='a'?'asteroids':key==='d'?'docking':null
+      s.trading=key==='t' && !s.trading
+    }
     else if (s.trading) {
       const i=s.selected, price=dock().prices[i]
       if (key==='j') s.port=(s.port+1)%f.ports.length
@@ -255,7 +316,13 @@ function cockpit(f, art) {
       s.message='HIT +'+current().points
     }
   }
-  return {state,paint,act}
+  // Draw live frames directly without encoding each layer as a PNG.
+  function graphics(context) {
+    c=context
+    c.imageSmoothingEnabled=false
+    return {art,box,label,line,ring,monitor,sprite}
+  }
+  return {state,paint,act,graphics}
 }
 
 async function loadCockpit(f) {

@@ -178,5 +178,77 @@
       "alpha": true
     },
     "derived": "Scaled with Chromium canvas to the sprite resolution"
+  },
+  {
+    "file": "docking.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "16:9",
+      "background": "opaque",
+      "batch_size": 1,
+      "height": 756,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "Space station docking approach, first-person exterior environment plate. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. A vast industrial orbital port fills the view, seen head on, moments before entering its open central octagonal hangar. A dark opening at dead center framed by green guiding lamps and thick orange striped steel jaws. Inside the bay a luminous blue runway with twin rows of converging lights, cargo tugs and gantries. Huge intricate cobalt and silver hull panels, trusses, warm windows, cranes and side pylons recede toward the edges against black starry space. Very strong single point perspective. Full bleed landscape, no cockpit, HUD, lettering or border.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1344
+    },
+    "job_id": "767ccd07-7713-4485-a41c-126f423f426a",
+    "created_at": "2026-12-13T01:20:31.201027Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 603.75,
+      "after": 603.25
+    },
+    "original": {
+      "file": "docking.png (not committed)",
+      "sha256": "cc1a1897dfa4142e6e5d1dfc6183eebd5eff69a5f67998075a3e123ee54b43fb",
+      "bytes": 2247998,
+      "width": 1344,
+      "height": 756,
+      "alpha": false
+    },
+    "derived": "Scaled with Chromium canvas to 480 x 270"
+  },
+  {
+    "file": "asteroids.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "16:9",
+      "background": "opaque",
+      "batch_size": 1,
+      "height": 756,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "First person view racing through a dense asteroid belt in deep space, landscape environment plate. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Two enormous irregular pitted boulders cut off by the left and right edges of the frame, craggy charcoal rock, glancing copper orange sunlight on their tops, turquoise rimlight beneath. Dozens of smaller tumbling rocks of varied sizes form a dramatic diagonal stream from lower left to upper right receding into the distance, framing a navigable dark gap in the center. Distant ringed blue planet at upper left, fine stars and sapphire nebula. Full bleed, no cockpit, ships, text, borders or HUD.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1344
+    },
+    "job_id": "5669786a-6fc0-481a-af64-e4abe6fc6849",
+    "created_at": "2026-12-13T01:20:59.23261Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 603.25,
+      "after": 602.75
+    },
+    "original": {
+      "file": "asteroids.png (not committed)",
+      "sha256": "ad14181f8a6023adb6d223a7bf0b677fd1ce227f0a2edacd44c2eb3b103414ca",
+      "bytes": 1700490,
+      "width": 1344,
+      "height": 756,
+      "alpha": false
+    },
+    "derived": "Scaled with Chromium canvas to 480 x 270"
   }
 ]

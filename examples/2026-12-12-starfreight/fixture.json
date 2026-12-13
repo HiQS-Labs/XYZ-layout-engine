@@ -15,7 +15,14 @@
     { "name": "MANTIS", "weapon": "PULSE", "range": 840, "craft": "mantis", "aim": [261, 126], "width": 132, "wing": [352, 94], "points": 350 },
     { "name": "HORNET", "weapon": "ION", "range": 620, "craft": "hornet", "aim": [222, 120], "width": 116, "wing": [121, 126], "points": 600 }
   ],
+  "routes": {
+    "docking": { "bay": "04", "speed": 8, "range": 42, "aim": [240, 123] },
+    "asteroids": { "speed": 248, "range": 86, "aim": [218, 92],
+      "hazards": [[171,128,21], [324,118,18], [210,162,16]] }
+  },
   "assets": {
+    "docking": "assets/docking.png",
+    "asteroids": "assets/asteroids.png",
     "shell": "assets/shell.png",
     "space": "assets/space.png",
     "mantis": "assets/mantis.png",

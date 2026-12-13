@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-12 — Starfreight arcade demo
+
+Added a [30-second automatic flight](examples/2026-12-12-starfreight/README.md#arcade-demo)
+with a parallax starfield, two scripted intercepts, a procedural asteroid
+belt and docking at Vega. Enemy fire and asteroid collisions now shake the
+view, show the impact and reduce the shield gauge until the flight resets.
+Two warp jumps reveal the asteroid belt and Vega station through expanding
+portals. The standalone HTML uses JavaScript and Canvas 2D.
+
+## 2026-12-12 — Starfreight navigation mockups
+
+Added [docking and asteroid views](examples/2026-12-12-starfreight/README.md)
+with editable guidance marks, an alignment display and a hazard scanner.
+Press D or A in the offline cockpit to switch views.
+
 ## 2026-12-12 — Starfreight cockpit prototype
 
 Added [Starfreight](examples/2026-12-12-starfreight/README.md), an offline cockpit

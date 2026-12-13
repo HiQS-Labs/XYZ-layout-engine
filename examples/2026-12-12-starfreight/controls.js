@@ -3,7 +3,9 @@ const ready=loadCockpit(fixture).then(game=>{
   const stage=document.querySelector('#canvas')
   const trade=[['ArrowUp','↑'],['ArrowDown','↓'],['b','B Buy'],['s','S Sell'],['j','J Jump'],['t','T Launch']]
   const flight=[[' ','Space Fire'],['c','C Target'],['w','W Weapon'],['t','T Trade']]
-  for (const keys of [trade,flight]) keys.push(['r','R Display'])
+  const navigation=[['f','F Combat'],['t','T Trade']]
+  const modes=[['d','D Docking'],['a','A Asteroids'],['r','R Display']]
+  const keys=()=>[...(game.state.trading?trade:game.state.route?navigation:flight),...modes]
   let timer
   function draw() {
     for (const id of fixture.layers) {
@@ -14,7 +16,7 @@ const ready=loadCockpit(fixture).then(game=>{
   }
   function buttons() {
     nav.replaceChildren()
-    for(const [key,text] of game.state.trading?trade:flight) {
+    for(const [key,text] of keys()) {
       const button=document.createElement('button')
       button.textContent=text
       button.onclick=()=>send(key)
@@ -24,7 +26,7 @@ const ready=loadCockpit(fixture).then(game=>{
   function send(key) {
     clearTimeout(timer)
     game.act(key)
-    if(key==='t') buttons()
+    if(['t','d','a','f'].includes(key)) buttons()
     draw()
     if(key===' ') timer=setTimeout(()=>{
       game.state.firing=false
@@ -34,16 +36,17 @@ const ready=loadCockpit(fixture).then(game=>{
   }
   document.addEventListener('keydown',e=>{
     const key=e.key.length===1?e.key.toLowerCase():e.key
-    if(!(game.state.trading?trade:flight).some(([k])=>k===key)) return
+    if(!keys().some(([k])=>k===key)) return
     e.preventDefault()
     if(!e.repeat) send(key)
   })
   stage.onclick=e=>{
     const r=stage.getBoundingClientRect()
     const x=(e.clientX-r.left)*480/r.width, y=(e.clientY-r.top)*360/r.height
-    if(y>=197 && y<213 && x>190 && x<290 && !game.state.trading) return send(x<240?'w':'t')
+    if(!game.state.route && y>=197 && y<213 && x>190 && x<290 && !game.state.trading) return send(x<240?'w':'t')
     if(x>195 && x<285 && y>238 && y<305) return send('r')
     if(x>320 && y>250) return send('t')
+    if(game.state.route) return
     if(!game.state.trading) return send(y>250 && x<155?'c':y<240?' ':'')
     if(x<265 || x>411 || y<99 || y>192) return
     if(y<144) {

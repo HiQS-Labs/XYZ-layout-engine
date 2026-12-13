@@ -4,7 +4,7 @@ import { launchPlaywright, renderSatori, renderPlaywright } from '../../tools/re
 import { publishForReview } from '../../tools/review.mjs'
 
 import { createHash } from 'node:crypto'
-import { width, height, frames, scene, interactiveDocument } from './recipe.mjs'
+import { width, height, frames, scene, interactiveDocument, demoDocument } from './recipe.mjs'
 
 const here=import.meta.dirname
 const read=name=>fs.readFile(path.join(here,name))
@@ -22,7 +22,9 @@ for(const [id,file] of Object.entries(f.assets)) {
 }
 const out=name=>path.join(dir,name)
 const play=out('Starfreight.html')
-const files=[play]
+const demo=out('Starfreight-Demo.html')
+await fs.writeFile(demo,demoDocument(f,data,script,await read('demo.js')))
+const files=[demo,play]
 const html=interactiveDocument(f,data,script,controls)
 await fs.writeFile(play,html)
 const browser=await launchPlaywright()
@@ -45,11 +47,11 @@ try {
   }
 } finally {await browser.close()}
 const sha256={}
-for (const file of ['fixture.json','recipe.mjs','cockpit.js','controls.js','render.mjs',
+for (const file of ['fixture.json','demo.js','renders/Starfreight-Demo.html','recipe.mjs','cockpit.js','controls.js','render.mjs',
   ...Object.values(f.assets),'renders/Starfreight.html',
   ...Object.keys(frames).flatMap(name=>[`renders/${name}.png`,`renders/${name}-satori.png`])]) {
   sha256[file]=createHash('sha256').update(await read(file)).digest('hex')
 }
 const receipt={width,height,layers:f.layers,backends:['playwright','satori'],sha256}
 await fs.writeFile(path.join(here,'verification.json'),JSON.stringify(receipt,null,2)+'\n')
-await publishForReview('starfreight',files,{note:'Starfreight • Open the HTML to fly and trade. Fictional market. Nano Banana 3 art via Higgsfield.'})
+await publishForReview('starfreight',files,{note:'Starfreight • Open Starfreight-Demo for a 30-second loop or Starfreight for controls. Fictional market. Nano Banana 3 art via Higgsfield.'})
