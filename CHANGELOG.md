@@ -10,7 +10,12 @@ bounds; artwork width and transparent right padding are required, and the diagon
 and mobile product size are optional bounded integers. Fixtures cannot carry CSS. Includes a neutral
 [fixture](tools/hero/portrait-diagonal/fixture.json), a static [reference consumer](tools/hero/portrait-diagonal/example.html),
 a dev CLI (`node tools/hero/cli.mjs <fixture> [--css]`) and [docs](docs/hero-recipes.md). The image
-recipe catalog and render pipeline are unchanged. Easy reversal: revert the commit.
+recipe catalog and render pipeline are unchanged.
+
+The product offset can be negative so even a wide transparent margin leaves the visible edge on
+the intended inset. The API docs explain when the preview can expect cross-field errors.
+All four existing canaries passed, catalog verification found no errors, and PDDA reported zero
+errors and 43 existing warnings about issue sync and governance.
 
 ## 2026-12-12 — Starfreight cockpit prototype
 

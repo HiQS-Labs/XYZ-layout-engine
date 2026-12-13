@@ -44,7 +44,7 @@ stacks copy over the product. Preview widths: desktop 1440, tablet 1024, mobile 
 | `--xyz-hero-inset` | `max(6.4%, 20% - 180px)` | Outer inset shared by the copy and the product's visible edge. |
 | `--xyz-hero-copy-inset` | `min(var(--xyz-hero-inset), 50% - 354px)` | Left edge of the copy; pulls in near the breakpoint so a 708px measure still fits. |
 | `--xyz-hero-product-width` | `min(50.46%, 22.8% + 354px, 883.2px)` | Product width: 50.46% up to 1280px, slower growth above, capped at 883.2px. |
-| `--xyz-hero-product-right` | `max(1%, var(--xyz-hero-inset) - t / w * var(--xyz-hero-product-width))` | Right offset that cancels the artwork's transparent right padding (`t` of `w` source pixels). |
+| `--xyz-hero-product-right` | `calc(var(--xyz-hero-inset) - t / w * var(--xyz-hero-product-width))` | Can be negative so the transparent margin (`t` of `w` pixels) extends past the hero and the visible edge stays on the inset. |
 | `--xyz-hero-subject-left` | `calc(57.2% - clamp(59px, 6.64vw, 85px))` | Left edge of the portrait subject. |
 | `--xyz-hero-clip` | `polygon(0 0, 63% 0, 43% 100%, 0 100%)` | Clip path of the copy panel. |
 | `--xyz-hero-height` | `clamp(450px, 50.78125vw, 650px)` | Hero height; full at 1280px, so 1024px is 80% of it. |

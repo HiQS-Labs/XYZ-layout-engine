@@ -63,10 +63,11 @@ carry CSS or code.
 Property values stay raw (unresolved percentages and `var()` references), so a percentage resolves
 against the element that reads it, not the wrapper that declares it.
 
-**Errors**: an invalid fixture throws an `Error` named `HeroRecipeError`. Its `errors` array lists
-every problem found as `{ path, message }` (for example
-`{ path: 'artwork.transparentRightPx', message: 'must be at most half of artwork.sourceWidthPx (324)' }`),
-and its `message` joins them, so a live preview can show all problems at once.
+An invalid fixture throws an `Error` named `HeroRecipeError`. The compiler checks the fixture's
+identity and top-level keys first, then individual fields, then relationships between fields.
+It stops at the first failing stage. The `errors` array contains that stage's `{ path, message }`
+entries, and `message` joins them. A live preview should revalidate after edits because fixing a
+field can reveal another problem, such as right padding greater than half the artwork width.
 
 ## Versions
 

@@ -90,7 +90,7 @@ export default deepFreeze({
       ['--xyz-hero-inset', 'max(6.4%, 20% - 180px)'],
       ['--xyz-hero-copy-inset', 'min(var(--xyz-hero-inset), 50% - 354px)'],
       ['--xyz-hero-product-width', 'min(50.46%, 22.8% + 354px, 883.2px)'],
-      ['--xyz-hero-product-right', `max(1%, var(--xyz-hero-inset) - ${t} / ${w} * var(--xyz-hero-product-width))`],
+      ['--xyz-hero-product-right', `calc(var(--xyz-hero-inset) - ${t} / ${w} * var(--xyz-hero-product-width))`],
       ['--xyz-hero-subject-left', 'calc(57.2% - clamp(59px, 6.64vw, 85px))'],
       ['--xyz-hero-clip', `polygon(0 0, ${d.topPct}% 0, ${d.bottomPct}% 100%, 0 100%)`],
       ['--xyz-hero-height', `clamp(${h.min}px, ${vw}vw, ${h.max}px)`],
