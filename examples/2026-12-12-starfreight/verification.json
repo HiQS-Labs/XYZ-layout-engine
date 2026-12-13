@@ -1,0 +1,36 @@
+{
+  "width": 960,
+  "height": 720,
+  "layers": [
+    "space",
+    "flight",
+    "shots",
+    "sight",
+    "shell",
+    "console",
+    "instruments"
+  ],
+  "backends": [
+    "playwright",
+    "satori"
+  ],
+  "sha256": {
+    "fixture.json": "42750bbdf1e6d29bff952c8ce96be4986cb56fd11413ba888a47ad84ce7d8462",
+    "recipe.mjs": "aaf2f14cb03639526b18e1c2cc9c622bff1807f9b1eb81e8b93de584a3669868",
+    "cockpit.js": "a88261ac7549fa0149e0e34d842ec96ef9c66de34735674e0761b1105211acbb",
+    "controls.js": "ac70eab72c4faf42123e7cc15462eadab5e99e210956a632d1ef54df100abdca",
+    "render.mjs": "41a61db1e42632d093a5c24cbaa37a99ff8c9d1618b76dd50c1767e917f7ffbb",
+    "assets/shell.png": "6c80292152da9d50c74a966cac071a5c912e416700b133e19650f01fc19620e6",
+    "assets/space.png": "ed214da1b2b53bb28c027681934930c59c43e1ceb353c61e504b6723b6ae8c05",
+    "assets/mantis.png": "260d3f639498c20b3e2f7c46a2b5c16fb46149f9a36d172558a50c84377f9cc8",
+    "assets/hornet.png": "dd00c7d6ed85f8ab3f1b682922c74c85fffe841504e702d38e4dc5948e58b355",
+    "assets/station.png": "78b6469603e98c123920b6ba59d73e549cc27c70cd9e87c4328b30f0674b6c2c",
+    "renders/Starfreight.html": "5d7da24c9ace3fc36a937cc7aab5d99d88a5c2ec41caa90ab3a61631ff10257f",
+    "renders/intercept.png": "9397ae889767e227af500405277873ff8a5c37cf50e97c5c13ad86cdafaf9600",
+    "renders/intercept-satori.png": "72bc3c14042d97be70ec7bb83982797cab46700ac13435108575893ef7cfdb1a",
+    "renders/ion.png": "13956938d58dce1a64b5721ff8e6daf78755778e32a35c02d7e43cc17f53e0e7",
+    "renders/ion-satori.png": "c7ae2112d1e17bae2d43698a7f91c3d91ca503f23d506ec4b17391a4813cf3dd",
+    "renders/exchange.png": "d50ea6203f880a1f3f762978f7aaa0778dae6ddaaeaa6199faea0e8207b5d234",
+    "renders/exchange-satori.png": "11cf73fae071e9a8d8b02495315e4b420b58ac1fea88baa50d0a85264de69c48"
+  }
+}

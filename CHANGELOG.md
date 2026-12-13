@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Starfreight cockpit prototype
+
+Added [Starfreight](examples/2026-12-12-starfreight/README.md), an offline cockpit
+with two combat views and a two-port exchange. The example combines five
+Higgsfield Nano Banana 3 assets with editable flight instruments and renders
+the same layers through Playwright and Satori.
+
 ## 2026-12-12 — Reference design feedback (#134)
 
 Documented when to review a single output, when to calibrate a recipe and what the offline Three.js alpha supports.

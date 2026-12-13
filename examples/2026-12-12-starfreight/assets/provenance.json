@@ -1,0 +1,182 @@
+[
+  {
+    "file": "shell.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "4:3",
+      "background": "transparent",
+      "batch_size": 1,
+      "height": 864,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "First-person spaceship cockpit foreground FRAME sprite for compositing. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Wide unobstructed TRANSPARENT canopy opening occupies upper two thirds. Slim segmented cobalt steel canopy struts hug the extreme left and right edges and top corners. Bottom third is a chunky wraparound navy blue metal flight console with three large empty rectangular black monitors facing viewer straight on, central instrument binnacle raised, lit mechanical orange toggle switches, emerald indicator lamps, vents, bolts, wiring, striped hazard paint. Console extends to bottom edge. Symmetrical, saturated blue highlights. Transparent background, empty window, no scenery, text, HUD or hands.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1152
+    },
+    "job_id": "057bbeba-5a4c-437e-9e55-7258db1fe65c",
+    "created_at": "2026-12-13T00:54:00.968218Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 605.75,
+      "after": 605.25
+    },
+    "original": {
+      "file": "shell.png (not committed)",
+      "sha256": "15638098843f024d6c1cd4d0060f1d9a572dc213edbf0d79aa13cd126e1aeda7",
+      "bytes": 1611901,
+      "width": 1152,
+      "height": 864,
+      "alpha": true
+    },
+    "derived": "Scaled with Chromium canvas to the sprite resolution"
+  },
+  {
+    "file": "space.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "4:3",
+      "background": "opaque",
+      "batch_size": 1,
+      "height": 864,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "First person space game background plate. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Deep black starfield with a sweeping diagonal wispy cobalt and teal nebula behind a huge crescent ocean planet cropped at the far left edge, thin blazing turquoise atmospheric rim, striated cloud bands, tiny rocky moon. Center and right mostly dark clear open space dotted with fine stars. Landscape edge to edge, no ships, cockpit, interface or text.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1152
+    },
+    "job_id": "fb72f18f-63ec-4a3f-9ba8-ee8f644c1442",
+    "created_at": "2026-12-13T00:53:40.686332Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 606.25,
+      "after": 605.75
+    },
+    "original": {
+      "file": "space.png (not committed)",
+      "sha256": "0156f472ec23c1e5d4933ceb2d76643c7bc32387b2defa34ec6e68c16d4b2b78",
+      "bytes": 1115825,
+      "width": 1152,
+      "height": 864,
+      "alpha": false
+    },
+    "derived": "Scaled with Chromium canvas to the sprite resolution"
+  },
+  {
+    "file": "mantis.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "3:2",
+      "background": "transparent",
+      "batch_size": 1,
+      "height": 832,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "One isolated enemy space fighter game sprite, front view banking slightly, full silhouette. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Aggressive mechanical insect starship, wide recurved blade wings swept forward like a praying mantis, segmented jade green and turquoise armored plates over dark mechanical greebles, a single glowing orange glass eye at the heart, bright yellow plasma engine cores. Wide, dramatic foreshortening. Transparent background, no backdrop, no shadow, no text.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1248
+    },
+    "job_id": "555e10ba-c896-4975-98ce-7477a510b253",
+    "created_at": "2026-12-13T00:54:34.721186Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 605.25,
+      "after": 604.75
+    },
+    "original": {
+      "file": "mantis.png (not committed)",
+      "sha256": "0d65c92c0bd3889e005dca96a2cf7717eae656ea15a038e4bbb0c343fa798ded",
+      "bytes": 1687305,
+      "width": 1248,
+      "height": 832,
+      "alpha": true
+    },
+    "derived": "Scaled with Chromium canvas to the sprite resolution"
+  },
+  {
+    "file": "hornet.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "3:2",
+      "background": "transparent",
+      "batch_size": 1,
+      "height": 832,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "One isolated enemy space fighter game sprite, front three quarter view banking right, full silhouette. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Alien gunmetal and vivid tangerine armored hornet interceptor, three long sharp swept triangular fins, glowing green insect cockpit, twin turbine engine pods with blue ion glow. Transparent background, no backdrop, no shadow, no text.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1248
+    },
+    "job_id": "785f1266-6d10-425e-aed6-ea179d05c6e0",
+    "created_at": "2026-12-13T00:55:05.164157Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 604.75,
+      "after": 604.25
+    },
+    "original": {
+      "file": "hornet.png (not committed)",
+      "sha256": "3a77225181e43fb9fcd18cb5413415515ab09f131c3ffb6b875c515701c8dc98",
+      "bytes": 1647545,
+      "width": 1248,
+      "height": 832,
+      "alpha": true
+    },
+    "derived": "Scaled with Chromium canvas to the sprite resolution"
+  },
+  {
+    "file": "station.png",
+    "provider": "higgsfield-cli",
+    "model": "nano_banana_3",
+    "variant": null,
+    "params": {
+      "aspect_ratio": "3:2",
+      "background": "transparent",
+      "batch_size": 1,
+      "height": 832,
+      "medias": [],
+      "output_format": "png",
+      "prompt": "One isolated orbital trading station game sprite, three quarter view. 1995 32-bit computer space sim pixel art, hand clustered square pixels at 480 pixel wide game resolution, rich stepped palette ramps, selective checkerboard dithering, dark navy shadows and ice blue rim light from upper left. Immense industrial spinning spaceport shaped like a tilted elliptical wheel, white and cobalt steel struts around a central cylindrical tower, orange cargo containers, tiny glowing green docking bay, antennae and rows of tiny amber lit windows for scale. Entire object in frame, transparent background including the gaps between spokes, no shadow, no text.",
+      "reference_elements": [],
+      "resolution": "1k",
+      "thinking_level": "medium",
+      "width": 1248
+    },
+    "job_id": "0605fd47-1305-4d94-839a-7b4ddd95bb7d",
+    "created_at": "2026-12-13T00:55:25.778562Z",
+    "credits": {
+      "estimated": 0.5,
+      "measured": 0.5,
+      "before": 604.25,
+      "after": 603.75
+    },
+    "original": {
+      "file": "station.png (not committed)",
+      "sha256": "aac219f6d27496bbd2622d470558953561ffabe6d070afcc8765a207480c0672",
+      "bytes": 2379519,
+      "width": 1248,
+      "height": 832,
+      "alpha": true
+    },
+    "derived": "Scaled with Chromium canvas to the sprite resolution"
+  }
+]

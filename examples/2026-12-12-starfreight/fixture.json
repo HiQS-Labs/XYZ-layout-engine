@@ -1,0 +1,26 @@
+{
+  "theme": { "palette": {
+    "blue": "#329cff", "ice": "#aeedff",
+    "green": "#54ff99", "amber": "#ff9438", "white": "#fff4ce",
+    "phosphor": "#0c5056", "screen": "#01141d"
+  }},
+  "centerDisplay": "radar", "shield": 92, "drive": 74,
+  "score": 18450, "credits": 2640, "capacity": 12, "cargo": [2, 0, 4],
+  "goods": ["ION ORE", "MED GEL", "ICE"],
+  "ports": [
+    { "name": "VEGA", "prices": [84, 136, 32] },
+    { "name": "RHEA", "prices": [116, 98, 49] }
+  ],
+  "encounters": [
+    { "name": "MANTIS", "weapon": "PULSE", "range": 840, "craft": "mantis", "aim": [261, 126], "width": 132, "wing": [352, 94], "points": 350 },
+    { "name": "HORNET", "weapon": "ION", "range": 620, "craft": "hornet", "aim": [222, 120], "width": 116, "wing": [121, 126], "points": 600 }
+  ],
+  "assets": {
+    "shell": "assets/shell.png",
+    "space": "assets/space.png",
+    "mantis": "assets/mantis.png",
+    "hornet": "assets/hornet.png",
+    "station": "assets/station.png"
+  },
+  "layers": ["space", "flight", "shots", "sight", "shell", "console", "instruments"]
+}
