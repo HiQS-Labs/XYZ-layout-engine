@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero portrait-diagonal 1.0.0 — reference consumer</title>
+<style>
+/* Output of compileHeroRecipe(tools/hero/portrait-diagonal/fixture.json), pasted verbatim.
+   portrait-diagonal@1.0.0 is immutable, so this rule never changes; a new version gets a new example. */
+.xyz-hero--portrait-diagonal {
+  --xyz-hero-inset: max(6.4%, 20% - 180px);
+  --xyz-hero-copy-inset: min(var(--xyz-hero-inset), 50% - 354px);
+  --xyz-hero-product-width: min(50.46%, 22.8% + 354px, 883.2px);
+  --xyz-hero-product-right: max(1%, var(--xyz-hero-inset) - 69 / 648 * var(--xyz-hero-product-width));
+  --xyz-hero-subject-left: calc(57.2% - clamp(59px, 6.64vw, 85px));
+  --xyz-hero-clip: polygon(0 0, 63% 0, 43% 100%, 0 100%);
+  --xyz-hero-height: clamp(450px, 50.78125vw, 650px);
+  --xyz-hero-mobile-product-width: 112%;
+  --xyz-hero-mobile-product-height: 60cqi;
+}
+
+/* Reference consumer structure. Illustrative only: a real consumer owns its markup, palette and type,
+   and reads the properties above with var() on the elements they position. No script is needed. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 400; src: url("../../fonts/barlow-condensed/BarlowCondensed-Regular.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../../fonts/barlow-condensed/BarlowCondensed-Bold.ttf"); }
+:root { --ink: #1d1d1b; --paper: #f4f1ea; --stage: #cfc8b8; --accent: #c8512b; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Barlow Condensed", sans-serif; }
+
+.xyz-hero { position: relative; container-type: inline-size; overflow: hidden; height: var(--xyz-hero-height); background: var(--stage); }
+.xyz-hero__subject { position: absolute; top: 0; left: var(--xyz-hero-subject-left); height: 100%; aspect-ratio: 3 / 4; }
+.xyz-hero__panel { position: absolute; inset: 0; clip-path: var(--xyz-hero-clip); background: var(--ink); }
+.xyz-hero__copy { position: absolute; top: 50%; left: var(--xyz-hero-copy-inset); width: 32%; transform: translateY(-50%); color: var(--paper); }
+.xyz-hero__copy h1 { margin: 0 0 16px; font-size: clamp(40px, 5.2vw, 76px); font-weight: 700; line-height: 0.95; text-transform: uppercase; }
+.xyz-hero__copy p { margin: 0; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; }
+.xyz-hero__product { position: absolute; bottom: 0; right: var(--xyz-hero-product-right); width: var(--xyz-hero-product-width); display: block; }
+.xyz-hero svg { display: block; width: 100%; height: 100%; }
+
+@media (width < 768px) {
+  .xyz-hero { height: auto; }
+  .xyz-hero__subject { display: none; }
+  .xyz-hero__panel { position: relative; clip-path: none; }
+  .xyz-hero__copy { position: static; width: auto; transform: none; padding: 32px 20px; }
+  .xyz-hero__product { position: relative; right: auto; left: 50%; translate: -50% 0; width: var(--xyz-hero-mobile-product-width); height: var(--xyz-hero-mobile-product-height); }
+}
+</style>
+</head>
+<body>
+<section class="xyz-hero xyz-hero--portrait-diagonal" aria-label="Hero layout placeholder">
+  <!-- Placeholder subject: a 3:4 portrait box. -->
+  <div class="xyz-hero__subject" aria-hidden="true">
+    <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax meet"><circle cx="150" cy="120" r="62" fill="#8a8170"/><path d="M40 400 C40 250 90 200 150 200 S260 250 260 400 Z" fill="#8a8170"/></svg>
+  </div>
+  <div class="xyz-hero__panel">
+    <div class="xyz-hero__copy">
+      <h1>Placeholder headline</h1>
+      <p>Layout sample for portrait-diagonal 1.0.0. Copy, subject and product art are neutral stand-ins.</p>
+    </div>
+  </div>
+  <!-- Placeholder product cutout: 648 units wide with a 69-unit transparent right margin, matching the fixture's artwork. -->
+  <div class="xyz-hero__product" aria-hidden="true">
+    <svg viewBox="0 0 648 300" preserveAspectRatio="xMaxYMax meet"><rect x="0" y="60" width="579" height="240" rx="24" fill="var(--accent)"/></svg>
+  </div>
+</section>
+</body>
+</html>

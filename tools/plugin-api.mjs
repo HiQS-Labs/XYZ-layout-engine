@@ -13,3 +13,6 @@
 export { launchPlaywright } from './render.mjs';
 // Replaces REVIEW/<project>/ in the engine checkout with the given files and rebuilds REVIEW/index.html.
 export { publishForReview } from './review.mjs';
+// Compiles a versioned hero recipe fixture into one scoped CSS rule of custom properties (synchronous,
+// deterministic, development time). Family docs: docs/hero-recipes.md.
+export { compileHeroRecipe } from './hero/compile.mjs';
